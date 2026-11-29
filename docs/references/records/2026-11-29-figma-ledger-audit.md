@@ -38,7 +38,7 @@
 | ⑬ | 字体从 Inter 换到 Mona Sans | **已给推荐**，会让整页字形变一遍 | T2 |
 | ⑭ | 说明页标题改纯英文 | **已给推荐** | S5 |
 | ⑮ | 头像 fixture 统一成真人照片 | **已给推荐** | S7 |
-| ⑰ | 卡片头部四个图标动作用什么壳 | 图标用 Oreo Icon 已定；要定的是壳的归属。**推荐 A**：把 `_Message Action Item` 升为公开件 `Icon Action` 两处共用（24×24，规格与 Ledger 头部一致）。B 保留私有前缀但共用，C Ledger 自己做一个 | 4.7.1 |
+| ⑰ | 卡片头部四个图标动作用什么壳 | 图标用 Oreo Icon 已定；要定的是壳的归属。**推荐 A**：把 `_Message Action Item` 升为公开件 `Icon Action` 两处共用（24×24，与卡片头部高 40 相容）。B 保留私有前缀但共用，C Ledger 自己做一个 | 4.7.1 |
 
 **不是取舍、是依赖别人的 2 项**（见 D6）
 
@@ -700,7 +700,7 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
   - **会不会改变现有实例的渲染**：理论上不会 —— Figma 新增变体属性时，所有现有变体都要填一个值，现有实例继承默认值。只要把 `Size=Default`(32) 设成默认，现有使用方保持 32。风险在于默认值取的是变体排列里的第一个，重排顺序会改默认，所以加完要逐个确认现有实例没有跳尺寸。
   - **有多少使用方：没查清。** 光 ❖ Button 页上就有 7 个实例，但跨文件引用 MCP 查不到（和 ⑦ 的前置条件 1 同一个限制）。拍板前建议在 Figma 里看一下这个母版的使用情况。
   - **如果你不想动它**：那 `Ledger/Icon button` 就不能删，改成让它只保留「24 尺寸的 ghost 图标按钮」这一个职责，并在描述里写明它是 `❖ Icon Button` 的小尺寸补充、等库内补齐后合并。
-- ⑰ **卡片头部那四个图标动作（··· / 👍 / 👎 / ✕）用什么壳？** 图标用 `Oreo Icon/*` 已定（⑯），要定的是壳的归属。流水行内的图标不需要壳（hover 由行给，照 Menu 的做法）；但头部这四个是并排的独立点击目标，Menu 没有这个形态。**我推荐 A：把 `_Message Action Item`（`5565:6577`）升为公开件 `Icon Action`，Ledger 和 Message Actions 共用** —— 它实测 24×24 / padding `Space/x2` / radius 6 / 图标 16，尺寸与 Ledger 头部完全一致，状态齐（Default / Hover / Press / Disabled），`Overlay: None / Tooltip / Menu` 正好覆盖「`···` 开菜单、其余 tooltip 或无」，而且默认图标本来就是 `Oreo Icon/copy`。代价是归属从 Message Actions 挪到库级。B 是保留 `_` 前缀但两处共用（命名与实际不符）；C 是 Ledger 自己做一个同规格的（这个库里「小图标动作」就有第四份了）。详见 4.7.1。
+- ⑰ **卡片头部那四个图标动作（··· / 👍 / 👎 / ✕）用什么壳？** 图标用 `Oreo Icon/*` 已定（⑯），要定的是壳的归属。流水行内的图标不需要壳（hover 由行给，照 Menu 的做法）；但头部这四个是并排的独立点击目标，Menu 没有这个形态。**我推荐 A：把 `_Message Action Item`（`5565:6577`）升为公开件 `Icon Action`，Ledger 和 Message Actions 共用** —— 它实测 24×24 / padding `Space/x2` / radius 6 / 图标 16，与卡片头部高 40 相容，状态齐（Default / Hover / Press / Disabled），`Overlay: None / Tooltip / Menu` 正好覆盖「`···` 开菜单、其余 tooltip 或无」，而且默认图标本来就是 `Oreo Icon/copy`。代价是归属从 Message Actions 挪到库级。B 是保留 `_` 前缀但两处共用（命名与实际不符）；C 是 Ledger 自己做一个同规格的（这个库里「小图标动作」就有第四份了）。详见 4.7.1。
 - ⑩ ~~**A1 下「进行中 → 完成」怎么表达？**~~ **已定（2026-11-29）：走 (c)** —— Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码（`activity-label` 的 `ShimmerText` / `SwapLabel`）。`Ledger Row` 锁在 36 变体、全套 55。兜底：实测不够明显就只给那两三个真有运行态的 Type 补 running 变体，**不加全局 `Lifecycle` 轴**。(a)(b) 的留档见 4.2.2。
 
 ### 我已经给了推荐，你否决即可
@@ -821,4 +821,6 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
   - **决策点 ⑫ 关闭**：`Radius/Capsule` 实测 = **999**（`get_variable_defs` on `4901:7662`），确实是满圆角，pill 直接绑它，不新增 token。
   - 同一次读数把 `Space/*` 的刻度也拿全了（x1=2 / x2=4 / x3=6 / x4=8 / x5=10 / x6=12 / x8=16），T3 从「改绑 Space/*」具体到逐个裸值的落点：Event Trigger 的 px 10 → `Space/x5`、py 4 与 gap 4 → `Space/x2`、Human takeover 的 pl 6 → `Space/x3`、chip 的 pl 2 → `Space/x1`；chip 的 gap 3 / pr 3 不在刻度上，归 `Space/x2`。
   - **新增 T7（P1）**：Ledger 绑的 `Color/Text/Tertiary` 是 **#8a8a8a**，而本库 Theme 的同名 token 是 **#838383**（两边其余同名颜色都一致）。Ledger 的 Meta 和全部行内图标都压在这一档上，所以如果是 remote 副本，T1 的结论对 Tertiary 不成立。另一种解释（两个页面解析了不同模式）写进了限制一节 —— MCP 读不到变量所属集合，要在 Figma 里确认。
+  - 按「判错件的数值不作规格」这条原则又扫了一遍全文，改掉两处还在依赖它的论证：① 4.7.1 原来用「和 `Ledger/Icon button` 的 24 完全一致」来论证复用 `_Message Action Item`，而那个件正在被删 —— 改成用卡片头部高 **40**（`6220:20469` / `6220:20654`）来定 24，原来那条降级为旁证；② 4.7 里的「卡片宽 581 所以不挤」补上一句，说明 581 是当前的固定宽度、T5 会把它改成 Fill container，改完只会更宽。
+  - 同时给原则加了一条例外说明：**「把现有裸值绑到最近的 token」（T3 做的）不在此列** —— 那是保持观感把数值接进刻度，只影响这个件自己；禁止的是拿它当规格去推共享组件或别的决策。
 
