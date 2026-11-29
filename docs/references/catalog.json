@@ -514,7 +514,7 @@
         "读 Figma 绑定要看 paint.boundVariables.color 或 boundVariables.fills[i] 本身；首版误判为全未绑定，同日已更正。",
         "可见性、动作集合、时间戳归属这类行为级分歧要先在任务卡定稿，再做任一端的对齐。"
       ],
-      "status": "建议（2026-11-29）；未改 Figma 与组件代码，待 reviewer 确认五项决策。",
+      "status": "部分已实施（2026-11-29）：Message / Message Actions / Follow-up 三页可直接修的项已在 Figma 改掉；五项行为决策、Focus 态与 Follow-up 的提交后状态仍待设计。",
       "limits": "Figma 侧只读节点属性与截图，未读原型交互；代码侧只跑 Oreo 亮/暗主题，未覆盖窄屏、键盘、减少动态效果。",
       "evidence": "evidence/figma-agent-message-20261129/",
       "path": "records/2026-11-29-figma-agent-message-audit.md"
