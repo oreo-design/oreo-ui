@@ -11,20 +11,20 @@
 
 ## 决策台账
 
-用户逐条拍板，这里是当前状态（最后更新 2026-11-29）。详细理由见各自的小节。
+用户逐条拍板，这里是当前状态（最后更新 2026-11-29）。详细理由见各自的小节。变体口径随决策变动，当前为 **`Ledger Row` 36 / 全套 55**。
 
-**已定 2 项**
+**已定 3 项**
 
 | # | 事项 | 定下来的是什么 | 出处 |
 | --- | --- | --- | --- |
-| ③ | `Ledger Row` 的变体结构 | **走 A1**：保留 `Type` 语义轴（12 个取值）× `State` 3 态 = 36 变体，属性与变体轴并存。A2 留档 | [4.2](#42-ledger-row公开件由-ledgerevent-改) / 4.2.1 |
+| ① | 人名 pill 可不可点 | **可点，但不是筛选器，点击落点不由组件负责** —— 组件只表达可供性。`Count` × `State: Default / Hover / Press` = 6 变体，**不做 Selected**，Focus 归 ⑬。嵌套点击区：行 hover 不撤、chip 叠一层 | 4.1 / 4.1.1 |
+| ③ | `Ledger Row` 的变体结构 | **走 A1**：保留 `Type` 语义轴（12 个取值）× `State` 3 态 = 36 变体，属性与变体轴并存。A2 留档 | 4.2 / 4.2.1 |
 | ⑩ | 「进行中 → 完成」怎么表达 | **走 (c)**：Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码。兜底是局部补 running Type，不加全局轴 | 4.2.2 |
 
-**还开着 13 项**
+**还开着 12 项**
 
 | # | 事项 | 现在卡在哪 | 出处 |
 | --- | --- | --- | --- |
-| ① | Participant chip 可不可点、点了干什么；hover 是 chip 自身触发还是跟随整行 | 不可点的话 Press / Focus 四个变体作废；跟随整行的话 chip 连 `State` 轴都不用加 | 4.1 |
 | ② | `Collapsed run` 归 Ledger 还是归 ❖ Message | **先是事实问题**：母版不在本文件任何页面上，要先在 Figma 里查来源。没查清之前 4.3 整节悬空 | 4.3 / D3 |
 | ④ | Voice chat 的 Recording 真做播放条还是删掉这个预设 | 现在它和 Expanded 逐层一致，描述承诺的播放条不存在 | 4.6 |
 | ⑤ | 删 Transcript bubble 后要不要给 `_Message Bubble` 加 `Size: Compact` | 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松 | 4.7 |
@@ -216,7 +216,7 @@ section 里的实例统计（`6227:22991` 子树）：
 
 | # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
 | --- | --- | --- | --- | --- | --- |
-| V1 | `Ledger/Participant chip` 只有 `Count` 轴，**没有状态轴**，灰底写死在默认态 | `6220:20606` 只有 `Count=1` / `Count=Group`；填充 `Color/Bg/Subtle` 挂在两个变体自身 | 你要的「默认无底色、hover 才有」现在无法表达 | **P1** | 加 `State: Default / Hover`（可点的话再加 Press / Focus）；Default 填充设为无，Hover 才上底色。盒模型两态保持一致，避免 hover 位移（见 4.1） |
+| V1 | `Ledger/Participant chip` 只有 `Count` 轴，**没有状态轴**，灰底写死在默认态 | `6220:20606` 只有 `Count=1` / `Count=Group`；填充 `Color/Bg/Subtle` 挂在两个变体自身 | 你要的「默认无底色、hover 才有」现在无法表达 | **P1** | 已定（决策点 ①）：加 `State: Default / Hover / Press`，Default 填充设为无；不做 Selected；三态盒模型一致，避免位移。见 4.1 与 4.1.1 |
 | V2 | `Ledger/Event` 把 13 个业务语义做成 13 个变体，但 13 个变体的结构完全相同（Icon + Label + Meta），只有图标、文案、色调不同 | `6220:20540` 下 13 个 symbol，`get_design_context` 显示它们共用同一份 Trigger / Icon / Label / Meta 布局 | 新增一种事件要加一个变体；33 个实例的文案只能双击进去改；语义被锁死在设计稿里，代码侧无法参数化 | **P1** | 折成 `Ledger Row`：变体轴只留 `Tone: Neutral / Warning / Error` × `State: Default / Hover`（6 个），图标走实例替换、文案走文本属性、Meta 走文本 + 布尔。13 个 Type 改成说明页上的预设示例 |
 | V3 | 全部 7 个母版集里，只有 `Ledger/Icon button` 有实例替换属性、只有 `Ledger/Transcript bubble` 有文本属性；Event / Voice chat / Participant 系列**一个属性都没有** | `get_design_context` 得到的 props：`LedgerEvent{type}`、`LedgerVoiceChat{state}`、`LedgerParticipantChip{count}` | 右栏改不了任何文案，全部要钻进实例覆写；说明页 66 个实例都是这么堆出来的 | **P1** | 每个公开件至少给：`Label`（文本）、`Meta`（文本）、`Show meta`（布尔）、`Icon`（实例替换）；Participant 行给 `Participant`（实例替换到 chip） |
 | V4 | 「交接」这件事在两个母版集里各做了一遍，语法还不一样：`Event / Human takeover` 是「Linh took over from Ava」，`Participant event / Handoff` 是「Ava → Linh」 | `6220:20561` vs `6220:20624` | 同一个业务概念两个归属，用的人不知道该拿哪个 | P1 | 归到 `Ledger Participant Row` 一个组件，用 `Type` 或文本属性区分措辞；`Event` 里删掉 Human takeover |
@@ -276,22 +276,42 @@ section 里的实例统计（`6227:22991` 子树）：
 
 ### 4.1 `_Ledger Participant Chip`（私有原子，由 `Ledger/Participant chip` 改）
 
-| 项 | 现状 | 建议 |
+**已定：chip 可点，但不是筛选器，点击落点不由这个组件负责**（2026-11-29，决策点 ① 关闭）。组件只表达「这里可点」这个可供性，点下去发生什么由使用方定义。
+
+| 项 | 现状 | 定稿 |
 | --- | --- | --- |
-| 变体轴 | `Count: 1 / Group` | `Count: 1 / Group` × `State: Default / Hover` |
-| 变体数 | 2 | **4** |
+| 变体轴 | `Count: 1 / Group` | `Count: 1 / Group` × `State: Default / Hover / Press` |
+| 变体数 | 2 | **6** |
 | 属性 | 无 | `Name`（文本）、`Avatar`（实例替换）、`Show avatar`（布尔） |
 | Default 填充 | `Color/Bg/Subtle` | **无填充** |
 | Hover 填充 | — | `Color/Bg/Subtle`（把今天的样子挪成 hover 的样子） |
+| Press 填充 | — | `Color/Interaction/Press` |
 | radius | 999 裸值 | 绑已有的 `Radius/Capsule` |
-| gap / padding | 3 / 2 / 3 / 2 裸值 | `Space/x2`(4) / `Space/x1`(2)，**两态盒模型完全一致** |
+| gap / padding | 3 / 2 / 3 / 2 裸值 | `Space/x2`(4) / `Space/x1`(2)，**三态盒模型完全一致** |
 
-三点要讲清楚：
+- **不做 `Selected`。** 不筛选就没有持续选中态；加了就是替使用方发明状态。
+- **不在这里做 `Focus`。** 全库都还没有 Focus 变体，归库级决策点 ⑬。
+- **Default 无底色时，pill 的内边距仍然占位**（左 2 + 右 3），行内会比纯文本多约 5px 呼吸。这是故意的：三态盒模型不变，hover / press 才不会把整行文字推开。位移比那 5px 更伤。
+- **`Count=Group` 现在没有可替换的目标**：本库自己的 Avatar stack 还没有母版集（D6）。
 
-1. **Default 无底色时，pill 的内边距仍然占位**（左 2 + 右 3），行内会比纯文本多约 5px 呼吸。这是故意的：盒模型不变，hover 才不会把整行文字推开。位移比 5px 的额外呼吸更伤，所以我建议保留占位。
-2. **先只做 4 个变体，不做 Press / Focus。** 它们取决于决策点 ①：chip 到底可不可点。不可点的话这 4 个变体直接作废。
-3. **还有一个前置问题**：hover 是 chip 自己触发，还是「整行 hover 时 chip 跟着上底」？如果是后者，chip 连 `State` 轴都不需要 —— 父行的 Hover 变体直接指定子实例的样子就行。这一条并进决策点 ①。
-4. **`Count=Group` 现在没有可替换的目标**：Avatar stack 还没有母版集（D6）。
+**写进组件描述的交互契约**：可点；点击行为由使用方定义；**不承载选中态**；不是筛选器。
+
+#### 4.1.1 嵌套点击区：chip 在可点的行里，两层 hover 怎么分
+
+chip 可点之后，`Ledger Participant Row` 和 `Ledger Row`（Human takeover 那类）自己也有 `State=Hover`（pill 底 + chevron，点行展开详情卡），于是出现一个可点元素套在另一个可点元素里。两种分法都能成立，必须选一种，否则做出来会打架。
+
+**定：行保持高亮，chip 再叠一层（不是行让位）。** 鼠标移到 chip 上时，行的 hover 底和 chevron 都**不撤**，chip 在它上面再上一层自己的底。
+
+四个理由：
+
+1. **让位会闪。** 行里常有两个 chip（`Ava → Linh`、`Linh took over from Ava`），鼠标从左扫到右会让行底灭—亮—灭—亮两轮。
+2. **行在 chip 之间的空隙里仍然可点**，affordance 不该在指针还在行内时消失 —— chevron 撤掉等于说「现在点不开了」，那是假的。
+3. **叠加后的层级是清楚的**：行 hover 是 `Color/Interaction/Hover`（2%），chip hover 是 `Color/Bg/Subtle`（5%），叠起来约 7%，chip 明显更「热」，读得出谁是当前落点。
+4. 这也是嵌套可点元素在别处的通常行为（可悬停列表行里的链接）。
+
+**Figma 侧怎么落**：不要为这个组合新开行变体。Figma 里嵌套实例的变体可以从外部覆写，所以行的 `State=Hover` 变体里把 chip 实例留在 `Default` 即可，「行 hover + chip hover」这个组合由覆写嵌套 chip 得到。说明页在 Participants 一节摆一个这样的示例就够了。
+
+**两个组件的描述都要写这一条**：`_Ledger Participant Chip` 写「在可点的行内使用时，行的 hover 不撤，chip 叠加自己的 hover」；`Ledger Participant Row` / `Ledger Row` 写「内含可点 chip 时，行 hover 保持，由 chip 表达更具体的落点」。
 
 ### 4.2 `Ledger Row`（公开件，由 `Ledger/Event` 改）
 
@@ -325,7 +345,7 @@ section 里的实例统计（`6227:22991` 子树）：
 
 #### 4.2.1 A2（收敛成 Tone）—— 考虑过，没选
 
-做法是把 12 个 Type 收成 `Tone` ×4 × `State` ×3 = 12 个变体，具体事件靠说明页的预设清单。留这段是为了以后回看时不用重新推一遍：
+做法是把 12 个 Type 收成 `Tone` ×4 × `State` ×3 = 12 个变体（全套 31），具体事件靠说明页的预设清单。留这段是为了以后回看时不用重新推一遍：
 
 | | A1（已选） | A2 |
 | --- | --- | --- |
@@ -351,7 +371,7 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 | Tone | Neutral，不变 | Neutral，不变 |
 | 变体数 | 不增加 —— 两端都是同一个 `Type=Tool call, State=Default` | |
 
-**所以 `Ledger Row` 停在 12×3 = 36，全套 53。**
+**所以 `Ledger Row` 停在 12×3 = 36，全套 55。**
 
 三条理由（定稿时的依据，别再重推一遍）：
 
@@ -367,9 +387,9 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 
 | 路线 | 做法 | 变体数（Ledger Row / 全套） | 为什么没选 |
 | --- | --- | --- | --- |
-| （a）加 Type | 拆出 `Tool call · running` 这类取值 | 13×3 = 39 / 56 | 有运行态的 Type 都要拆一遍，Type 轴会越来越长；而且代码里并没有这两个独立组件 |
-| （b）加生命周期轴 | `Type` × `Lifecycle: Running / Done` × `State` | 12×2×3 = 72 / 89 | 过头：12 个 Type 里只有两三个真有运行态，其余全是空变体 |
-| **（c）已选** | 图标 + 动效 | 12×3 = **36 / 53** | — |
+| （a）加 Type | 拆出 `Tool call · running` 这类取值 | 13×3 = 39 / 58 | 有运行态的 Type 都要拆一遍，Type 轴会越来越长；而且代码里并没有这两个独立组件 |
+| （b）加生命周期轴 | `Type` × `Lifecycle: Running / Done` × `State` | 12×2×3 = 72 / 91 | 过头：12 个 Type 里只有两三个真有运行态，其余全是空变体 |
+| **（c）已选** | 图标 + 动效 | 12×3 = **36 / 55** | — |
 
 ### 4.3 `Ledger Divider` + `Ledger Disclosure`（由 `Collapsed run` + `Event/Hidden events` 拆合）
 
@@ -491,7 +511,7 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 | `Ledger Disclosure` | ✅ | 4（Kind 2 × State 2） | `Collapsed run` + Event/Hidden events |
 | `Ledger Divider` | ✅ | 1（无轴） | `Collapsed run` 的 Timestamp 用法 |
 | `Ledger Card` | ✅ | 2（Tone） | Voice chat 卡片 + Event detail 的两份手抄头部 |
-| `_Ledger Participant Chip` | 私有 | 4（Count 2 × State 2） | `Ledger/Participant chip`（2） |
+| `_Ledger Participant Chip` | 私有 | 6（Count 2 × State 3） | `Ledger/Participant chip`（2） |
 | ~~`Ledger/Transcript bubble`~~ | 删 | — | → `❖ Message` |
 | ~~`Ledger/Icon button`~~ | 删 | — | → `❖ Icon Button` |
 | ~~`Ledger/Voice chat`~~ | 删 | — | → `Ledger Row` 预设 + `Ledger Card` 预设 |
@@ -502,11 +522,12 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 | | 母版集 | 变体总数 |
 | --- | --- | --- |
 | 现状 | 7 | 30 |
-| **A1（已选）** | 6 | **53** |
-| A2（未选，见 4.2.1） | 6 | 29 |
+| **A1（已选）** | 6 | **55** |
+| A2（未选，见 4.2.1） | 6 | 31 |
 
-53 = Row 36 + Participant Row 6 + Disclosure 4 + Divider 1 + Card 2 + Chip 4。
-（第一版写「30 → 22」，第二版写「A1 56 / A2 32」，都不对：前者凭印象，后者 Row 按 13 个 Type 算，没扣掉挪走的 Human takeover 和 Hidden events、也没算上并进来的 Voice chat。若 4.2.2 最后选了 (a)，Row 变 39、总数变 56。）
+55 = Row 36 + Participant Row 6 + Disclosure 4 + Divider 1 + Card 2 + Chip 6。
+（决策点 ① 定了 chip 可点之后，chip 从 4 个变体变成 6 个，总数由 53 改为 55。）
+（第一版写「30 → 22」，第二版写「A1 56 / A2 32」，都不对：前者凭印象，后者 Row 按 13 个 Type 算，没扣掉挪走的 Human takeover 和 Hidden events、也没算上并进来的 Voice chat。若 4.2.2 的兜底真的用上、局部补三个 running Type，Row 变 39、总数变 58。）
 
 也就是说：**这套方案不是「精简变体」。** A1 是拿变体数换语义完整 + 状态齐全（12 种事件 × 3 态，现在是 13 种 × 1 态）。真正的收益是另外三条，和数字无关：
 
@@ -545,7 +566,7 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 | 2 | **Row types** · 事件类型 | 12 个 Type 并排，每个标 Tone。**Tone 四档只在这一节讲一次** | `Ledger Row` |
 | 3 | **States** · 状态 | Default / Hover / Disabled（+ Selected 若行可选中）；以及 4.2.2 定下来的「进行中 → 完成」两端 | `Ledger Row` |
 | 4 | **Expansion** · 展开 | **新增**：行点开之后详情卡怎么出现 —— 行是否还在、卡片嵌在行里还是独立块、chevron 怎么转、收起后回到哪。这是 ledger 最核心的交互，现在母版和说明页都没定义 | `Ledger Row` + `Ledger Card` |
-| 5 | **Participants** · 参与者 | 上半：chip 的 `Count=1 / Group` × `Default / Hover`（**这一节回答你的第 1 点**）；下半：Single / Handoff 两种行 | `_Ledger Participant Chip`、`Ledger Participant Row` |
+| 5 | **Participants** · 参与者 | 上半：chip 的 `Count=1 / Group` × `Default / Hover / Press`（**这一节回答你的第 1 点**）；中间：**嵌套点击区示例** —— 行 hover 与 chip hover 同时亮，说明两层怎么叠（4.1.1）；下半：Single / Handoff 两种行 | `_Ledger Participant Chip`、`Ledger Participant Row` |
 | 6 | **Grouping** · 分隔与折叠 | Divider（时间戳）与 Disclosure（Run / System events，带 hover） | `Ledger Divider`、`Ledger Disclosure` |
 | 7 | **Voice chat** · 语音 | 行预设 Collapsed / Live；卡片预设 Transcript / Empty / Recording | `Ledger Row`、`Ledger Card` |
 | 8 | **Detail cards** · 展开详情 | Tool call（Arguments / Result / Webhook）与 Compliance blocked（Tone=Error） | `Ledger Card` |
@@ -595,7 +616,7 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 
 ### 会改变做法的（必须先定）
 
-1. **Participant chip 可点吗？点了干什么？** 要 hover 就等于承诺可点。另外：hover 是 chip 自己触发，还是整行 hover 时 chip 跟着上底？后者的话 chip 连 State 轴都不用加。
+1. ~~**Participant chip 可点吗？点了干什么？**~~ **已定（2026-11-29）：可点，但不是筛选器，点击落点不由组件负责** —— 组件只表达可供性。`State: Default / Hover / Press`（6 变体），不做 Selected，Focus 归 ⑬。嵌套点击区怎么分见 4.1.1（行保持高亮、chip 叠一层）。
 2. **`Collapsed run` 归谁？** 这首先是个事实问题而不是取舍 —— 它被用了 14 次，母版（`6068:16113`）不在本文件任何页面上（D3，和 D1 同因，多半也是外部库粘进来的）。先在 Figma 界面里选中实例看右栏来源，再定归 Ledger（拆成 Divider + Disclosure）还是归 ❖ Message。**来源没查清之前 4.3 整节悬空。**
 3. ~~**`Ledger Row` 选 A1 还是 A2？**~~ **已定（2026-11-29）：走 A1**，保留 `Type` 语义轴（12 个取值）+ 补齐属性。A2 的权衡留档在 4.2.1。
 4. **Recording 真做播放条还是删掉？** 现在它和 Expanded 逐层一致。
@@ -604,7 +625,7 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 7. **删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版** —— 删了不可逆，而且本次没能核查它们在本文件之外有没有实例。你点头我才算定。顺带：`❖ Icon Button` 如果没有 24 / ghost，允许我去补它吗？
 8. **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
 9. **「进阶场景」四个 Row 合并成一节、只留 2–3 个场景** —— 这是在裁你原本要教的内容，确认一下。
-10. ~~**A1 下「进行中 → 完成」怎么表达？**~~ **已定（2026-11-29）：走 (c)** —— Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码（`activity-label` 的 `ShimmerText` / `SwapLabel`）。`Ledger Row` 锁在 36 变体、全套 53。兜底：实测不够明显就只给那两三个真有运行态的 Type 补 running 变体，**不加全局 `Lifecycle` 轴**。(a)(b) 的留档见 4.2.2。
+10. ~~**A1 下「进行中 → 完成」怎么表达？**~~ **已定（2026-11-29）：走 (c)** —— Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码（`activity-label` 的 `ShimmerText` / `SwapLabel`）。`Ledger Row` 锁在 36 变体、全套 55。兜底：实测不够明显就只给那两三个真有运行态的 Type 补 running 变体，**不加全局 `Lifecycle` 轴**。(a)(b) 的留档见 4.2.2。
 
 ### 我已经给了推荐，你否决即可
 
@@ -699,4 +720,8 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
   - 写明 **`Color/Status/Progress` / `Progress Subtle` 在 Ledger 里不使用**（Tone 表下的提示 + T1 的变量清单各一处），免得以后有人看到 Theme 里有这个 token 又加回来。
   - 把 `activity-label` 的 `ShimmerText` / `SwapLabel` 作为 (c) 的实现依据写进 §7，并在 4.2.2 里要求写进 `Ledger Row` 的组件描述 —— Figma 只画静态两端这件事要有出处。
   - 文首新增**决策台账**：15 项里已定 2（③ A1、⑩ (c)）、还开着 13、另有 2 项是依赖别人的，每条带出处链接。
+- 2026-11-29（第五次修订，用户定下 chip 可点之后）：
+  - §4.1 按决策点 ① 写定：`Count` × `State: Default / Hover / Press` = 6 变体，Default 无填充 / Hover `Color/Bg/Subtle` / Press `Color/Interaction/Press`，三态盒模型一致。**不做 Selected**（不筛选就没有持续选中态，加了是替使用方发明状态），Focus 归库级决策点 ⑬。交互契约写进组件描述：可点、落点由使用方定义、不承载选中态。
+  - **新增 4.1.1 处理嵌套点击区**（chip 可点带出来的直接后果，不是新的产品取舍，所以自己定了）：chip 套在同样可点的行里，定为**行保持高亮、chip 再叠一层**，而不是行让位。理由是让位会在一行两个 chip 时闪两轮、行在 chip 之间的空隙仍可点所以 chevron 不该撤、2% + 5% 叠起来层级读得出谁是落点。Figma 侧不为这个组合新开行变体，靠覆写嵌套 chip 的变体得到；两个组件的描述都要写这条。
+  - 变体口径随之更新：chip 4 → 6，全套 **53 → 55**（兜底路线 (a) 则是 58）。§4.2 / 4.2.2 / 4.10 / 5.2 / V1 / 台账同步。
 
