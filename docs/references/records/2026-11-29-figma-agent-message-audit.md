@@ -159,7 +159,13 @@ Figma 侧通过 MCP 插件 API 读取可见节点属性（填充、描边、字�
 
 ## 采用状态
 
-建议（2026-11-29）。本文只审查，未修改 Figma 节点，也未改 `src/components/message`；待 Design reviewer 对五项决策给结论后再进入实现。
+- 2026-11-29 下午：用户要求修前三页，已在 Figma 里直接改掉下列项（只动三页的母版与说明 section，未改组件代码）：
+  - Message：M4（Actions 实例左边距统一为 4，母版与实例都绑 `Space/x2`）、M5（caption 改「No identity」，游离实例移到 ↪ Design @Nicole 页并改名）、六个 Avatar slot 改为 auto-layout。M3 撤回：17 层图片填充和描边来自 ❖ Avatar 母版本身，不是 Message 的覆写。
+  - Message Actions：S1（Item Hover 底色改绑本地 `Interaction/Hover`；评价菜单重建为 ❖ Menu + 两个 Menu Item 实例，原手搭菜单及其 remote 变量一并移除）、A4（同上）、A3（时间戳改挂 `Body/Small`，Time 帧 hug，三个「Icons」帧改名 Time）、A5（`_Message Action Item` 新增 Press / Selected / Disabled 变体；Good / Bad response 的 thumbs 改用 Selected）、A6（Tooltip 从 Hover 变体移出，作为示例层的绝对定位实例放在 Hover action 示例下）、A7（三个 Visibility 示例改为 ❖ Message 实例，Bubble=False、无头像与名字、Show actions 开，携带原文与原 State；示例帧改名 Default / Hover / Hover action / Tap / Bad response / Reading）。
+  - Follow-up：F2（Multiple 五个状态改用库 Checkbox Small 实例，Selected 用 Active；Single Selected 改为 `Bg/Subtle` 底 + `Text/Primary` 箭头）、S2（15 个序号徽标底色改绑 `Bg/Subtle`；旧手绘勾随复选框一起移除）、F3 部分（`_Follow-up Custom Answer` 新增 Status=Input 变体：pencil-line 图标 + `Text/Primary` 正文，按设计师的脱离帧复刻）、F5（Response 默认值与两处脱离帧文案改为 `…`）、F6（Overview 示例换成 Follow-up Questions 实例，不再缩放）、F7（三个组件描述改为用法 + 属性，关键词留在末行）。
+  - F4 撤回：❖ Button 母版的禁用态只有 `Status=Press, Disabled=True` 这一种，Follow-up 没有用错，是 Button 库的命名问题。
+- 未动、仍待决策或设计：M1 / A1 / A2 / A8 五项决策；Focus 态（库内 Button / Icon Button 也没有 Focus 变体，需先定库规范）；Follow-up 的 submitted / answered / loading / error 态与进度 chevron 的按钮化；M6（Design 子页无关母版迁移）与 S4（🔵 / 🚧 图例）归 owner。
+- 改后截图在 `evidence/figma-agent-message-20261129/figma-after/`。
 
 ## 证据与验证限制
 
@@ -193,8 +199,10 @@ Figma 侧通过 MCP 插件 API 读取可见节点属性（填充、描边、字�
 | `code/light-*.png` / `code/dark-*.png` | `/message` Doc 视图的 pair / actions / actions-hover / avatar / flat section 裁切，以及 Playground 整页 | headless Chromium，视口 1280×900，deviceScaleFactor 2，Oreo 主题亮 / 暗（暗色通过根节点 `theme-dark`） |
 | `code/light-confirmation-peer.png` | `/confirmation` Doc 视图 Basic section | 同上，亮色 |
 | `code/computed-styles.json` | 用户气泡、动作按钮、动作行、头像列的 computed style | 同上，亮 / 暗 |
+| `figma-after/*.png` | 修复后的 Figma 截图：Message Identity 示例、Message Actions 母版集 / Item 母版集 / Feedback 示例 / Visibility 示例 / Hover action 示例、Follow-up Option 母版集 / Custom Answer 母版集 / Overview 示例 | Figma MCP 导出，2026-11-29 修复后 |
 
 ## 后续修订
 
 - 2026-11-29：首次记录。
+- 2026-11-29（第二次修订）：按用户要求在 Figma 里修复前三页可直接修的项，见「采用状态」；新增 `figma-after/` 截图。
 - 2026-11-29（同日修订）：首版误判「三组颜色全部未绑变量」，原因是脚本只读了 `boundVariables.fills[i].color`，而别名在 `boundVariables.fills[i]` 本身；用户指出后重扫三页，颜色绑定实际基本完整。S1 改为 remote 变量问题，S2 改为语义错位绑定，相关段落与结论同步更正。

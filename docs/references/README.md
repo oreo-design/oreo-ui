@@ -5,7 +5,7 @@
 
 ## 从这里找
 
-- [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md)：Message / Message Actions / Follow-up / Ledger 四页对照 Theme 变量与代码实现，列出 remote 变量混用、状态缺口、组件复用与五项待决策。
+- [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md)：Message / Message Actions / Follow-up / Ledger 四页对照 Theme 变量与代码实现，列出 remote 变量混用、状态缺口、组件复用与五项待决策；三页可直接修的项已在 Figma 改掉。
 
 - [Juliette：引用与来源联动](records/2026-11-23-shedsgns-citation-reader.md)：行内摘录预览、原句高亮、来源反向定位与完整阅读模板。
 
