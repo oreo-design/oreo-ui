@@ -504,14 +504,14 @@
       "thread": null,
       "summary": "对 Figma 库 Agent · Message 分组下四个 🔵 页（Message、Message Actions、Follow-up questions、Ledger）做只读设计评审，并与 src/components/message 及 Theme 变量对照。",
       "observations": [
-        "三组组件的颜色全部是原始色值，未绑定 Theme 的 Color/* 变量；间距与圆角已绑定 Space/Radius。",
+        "三组组件的颜色基本都绑了本文件 Theme 的 Color/* 变量；Message Actions 有 6 处颜色 / 圆角指向其他库的 remote 变量（hover 0.04 vs 本地 0.02），Follow-up 序号徽标底色绑了 Interaction/Press。",
         "Message 变体模型（Bubble × Side × Style + Name/Time）与代码 role × variant 不同；气泡填充、圆角、内边距两端各一套。",
         "Message Actions 在 Figma 是常驻 + hover 时间戳、rate 菜单、朗读；代码是 hover 淡入、内联 👍/👎、regenerate、copy ✓。",
         "Follow-up questions 无代码对应，复选框手绘未用库 Check box，缺 Input / Answered / Focus 等状态。",
         "Ledger 页与其 Design 子页为空。"
       ],
       "lessons": [
-        "审 Figma 组件先看 boundVariables，颜色不绑变量时暗色模式与代码 token 都无从谈起。",
+        "读 Figma 绑定要看 paint.boundVariables.color 或 boundVariables.fills[i] 本身；首版误判为全未绑定，同日已更正。",
         "可见性、动作集合、时间戳归属这类行为级分歧要先在任务卡定稿，再做任一端的对齐。"
       ],
       "status": "建议（2026-11-29）；未改 Figma 与组件代码，待 reviewer 确认五项决策。",
