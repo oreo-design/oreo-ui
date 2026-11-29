@@ -13,14 +13,15 @@
 
 用户逐条拍板，这里是当前状态（最后更新 2026-11-29）。详细理由见各自的小节。变体口径随决策变动，当前为 **`Ledger Row` 36 / 全套 55**。
 
-**已定 4 项**
+**已定 5 项**
 
 | # | 事项 | 定下来的是什么 | 出处 |
 | --- | --- | --- | --- |
 | ① | 人名 pill 可不可点 | **可点，但不是筛选器，点击落点不由组件负责** —— 组件只表达可供性。`Count` × `State: Default / Hover / Press` = 6 变体，**不做 Selected**，Focus 归 ⑬。嵌套点击区：行 hover 不撤、chip 叠一层 | 4.1 / 4.1.1 |
 | ③ | `Ledger Row` 的变体结构 | **走 A1**：保留 `Type` 语义轴（12 个取值）× `State` 3 态 = 36 变体，属性与变体轴并存。A2 留档 | 4.2 / 4.2.1 |
-| ⑦ | 删 `Ledger/Transcript bubble` 与 `Ledger/Icon button` | **删，改用 `❖ Message` 与 `❖ Icon Button`**。属写入阶段动作，两条前置：先查本文件之外的引用（有就先替换再删）、`❖ Icon Button` 先要有 24 尺寸（归 ⑯）。**⑯ 没定之前 icon button 不要删** | 4.7 |
+| ⑦ | 删 `Ledger/Transcript bubble` 与 `Ledger/Icon button` | **删**。Transcript bubble 换 `❖ Message`；Icon button 换成「`Oreo Icon/*` + ⑰ 定下来的壳」，**不是**换 `❖ Icon Button`。属写入阶段动作，前置只剩一条：先查本文件之外的引用，有就先替换再删 | 4.7 / 4.7.1 |
 | ⑩ | 「进行中 → 完成」怎么表达 | **走 (c)**：Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码。兜底是局部补 running Type，不加全局轴 | 4.2.2 |
+| ⑯ | 要不要给 `❖ Icon Button` 加 24 尺寸 | **不加，不碰这个共享件** —— 照 `❖ Menu` 的做法，图标直接用 `Oreo Icon/*`，不包按钮壳。⑦ 的第 2 条前置随之作废 | 4.7.1 |
 
 **还开着 12 项**
 
@@ -37,7 +38,7 @@
 | ⑬ | 字体从 Inter 换到 Mona Sans | **已给推荐**，会让整页字形变一遍 | T2 |
 | ⑭ | 说明页标题改纯英文 | **已给推荐** | S5 |
 | ⑮ | 头像 fixture 统一成真人照片 | **已给推荐** | S7 |
-| ⑯ | 要不要给 `❖ Icon Button` 加 24 尺寸 | **改的是已发布的共享组件**，影响所有使用方。已核实它有 Ghost、没有 Size 轴、28 变体全是 32。不加的话 ⑦ 的 icon button 那半边就落不了地 | 4.7 / §6 ⑯ |
+| ⑰ | 卡片头部四个图标动作用什么壳 | 图标用 Oreo Icon 已定；要定的是壳的归属。**推荐 A**：把 `_Message Action Item` 升为公开件 `Icon Action` 两处共用（24×24，规格与 Ledger 头部一致）。B 保留私有前缀但共用，C Ledger 自己做一个 | 4.7.1 |
 
 **不是取舍、是依赖别人的 2 项**（见 D6）
 
@@ -441,7 +442,7 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 | 删 | 换成 | 换法 |
 | --- | --- | --- |
 | `Ledger/Transcript bubble`（`6220:20446`） | `❖ Message` / `_Message Bubble`（`5851:6408`） | `Bubble=True`、`Emphasis=True/False`、不显示头像与名字 |
-| `Ledger/Icon button`（`6220:20441`） | `❖ Icon Button`（**`23:11978`**） | `Type=Ghost`、`Shape=Rounded`，尺寸见下面的前置条件 2 |
+| `Ledger/Icon button`（`6220:20441`） | **不换成 `❖ Icon Button`** —— 按决策点 ⑯，直接用 `Oreo Icon/*`，壳的归属见 ⑰ | 见 4.7.1 |
 
 **这是写入阶段（write pass）的动作，不是现在就动手。** 少了下面任何一条前置条件都不许真删：
 
@@ -449,16 +450,52 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 - 在 Figma 里对两个母版右键 → 看使用情况 / 在 Assets 面板查实例数；
 - 有外部引用的，**先把那些实例替换成库内件，再删母版**，不要先删再补。
 
-**前置条件 2 —— `❖ Icon Button` 得先具备 24 尺寸。** 已核实（`23:11978`）：
+~~**前置条件 2 —— `❖ Icon Button` 得先具备 24 尺寸。**~~ **作废**（决策点 ⑯ 已定：不动 `❖ Icon Button`）。保留一句核实结果供以后参考：那个集是 `23:11978`，轴为 `Type: Primary / Secondary / Ghost` × `Shape` × `Status` × `Disabled` × `is Floating`，28 个变体全是 32×32，有 Ghost、没有 Size 轴 —— 所以它本来就不是 Ledger 这个 24 场景的落点。
 
-- ✅ **Ghost 有**：轴是 `Type: Primary / Secondary / Ghost` × `Shape: Rounded / Rectangle` × `Status: Default / Hover / Press` × `Disabled` × `is Floating`，共 28 个变体。
-- ❌ **24 没有**：这个集**根本没有 Size 轴**，28 个变体全是 32×32。而 Ledger 的头部按钮是 24×24。
-
-所以直接换过去会把头部按钮从 24 撑到 32，卡片头部高度 40 容不下。扩展 `❖ Icon Button` 这件事已经从 ⑦ 里拆出来，单列为**决策点 ⑯**（见 §6）—— 它改的是一个已发布的共享组件，影响面和「删 Ledger 自己的件」不是一个量级，要你单独拍板。
-
-**⑯ 没定之前，`Ledger/Icon button` 不要删。**
+删 `Ledger/Icon button` 现在只卡前置条件 1。
 
 如果 `❖ Message` 的 24 圆角 / 16-10 内距在紧凑转写里太松，给 `_Message Bubble` 加 `Size: Default / Compact`，不要留第二个气泡组件（决策点 ⑤）。
+
+
+#### 4.7.1 图标不包按钮壳：照 ❖ Menu 的做法
+
+**已定：不加 24 尺寸、不碰 `❖ Icon Button`，直接用 `Oreo Icon/*`**（2026-11-29，决策点 ⑯ 关闭）。参照 `❖ Menu` 的做法。
+
+Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu Item` 的图标位是一个名叫 `Icon Slot` 的 **slot**，里面直接放 `Oreo Icon/*` 实例（如 `Oreo Icon/thumbs-up`），**没有任何按钮壳**；hover 反馈由 `Menu Item` 这一行自己给。
+
+| 用在哪 | 怎么做 | 壳 |
+| --- | --- | --- |
+| **流水行内的图标**（Event / Participant row 的 leading icon） | `Oreo Icon/*` 实例，16×16，走 `Icon` 实例替换属性 | **不要壳**。hover 由 `Ledger Row` 这一行给（4.1.1 已经定了行级 hover 怎么叠） |
+| **卡片头部的 ··· / 👍 / 👎 / ✕** | 图标一律 `Oreo Icon/*`，16×16 | **需要壳** —— 见下 |
+
+**为什么头部那四个不一样**：Menu Item 是**整行一个点击目标**，图标只是装饰；而卡片头部那四个是**四个并排的独立点击目标**，各自要有自己的 hover / press 命中区。Menu 没有这个形态，所以不能照抄。壳用什么，是决策点 ⑰。
+
+##### 决策点 ⑰ 的推荐：复用 `_Message Action Item`
+
+库里最近的先例是 `_Message Action Item`（`5565:6577`）。实测它的规格：
+
+- **24×24，padding 绑 `Space/x2`(4)，radius 6（裸值，没绑变量），图标 16×16。** 尺寸和 Ledger 头部按钮完全一致。
+- 轴：`Status: Default / Hover / Press / Disabled` × `Overlay: None / Tooltip / Menu`，12 个变体。
+- **默认图标已经是 `Oreo Icon/copy`（`5318:515`）** —— 它本来就在 Oreo Icon 上，不用迁。
+- `Icon` 是实例替换属性；Menu 那档另有一个 `Rate icon` 替换槽。
+- 它自己的组件描述里写着：「Overlay declares what the action reveals on hover: Tooltip for labelled actions, Menu for rate, **None when the row supplies its own affordance**」。
+
+**我推荐复用它**，四个理由：
+
+1. **场景就是同一个** —— 「消息旁边一排小图标动作」，连 24 这个尺寸都一样。
+2. **状态已经齐了**（Default / Hover / Press / Disabled），Ledger 不用重做一遍。
+3. **Overlay 轴正好对得上 Ledger 的需求**：`···` 要开菜单（Overlay=Menu）、👍/👎/✕ 要 tooltip 或什么都不要（Tooltip / None）。
+4. **不复用就是第四份实现**。这个库里「小图标动作」已经有三份了（`Ledger/Icon button` 24/r8、`_Message Action Item` 24/r6、`❖ Icon Button` 32），审计的 V10 / I4 就是在说这件事。再加一个只会更糟。
+
+**但这件事要你拍板，因为它改的是归属，不是 Ledger 自己的事**：`_Message Action Item` 现在是 `Message Actions` 的**私有原子**（`_` 前缀）。Ledger 直接拿来用，它就变成两个组件共用的件了。三种处理：
+
+| | 做法 | 代价 |
+| --- | --- | --- |
+| **A（推荐）** | 升为公开件 `Icon Action`，Message Actions 和 Ledger 都消费它 | 归属从 Message Actions 挪到库级；以后改它要考虑两个消费方。描述和文档位置要跟着搬 |
+| B | 保留 `_` 前缀但承认它是共享原子，两处都用 | 命名和实际不符（`_` 在这个库里表示私有），以后看文件的人会误以为只有 Message Actions 在用 |
+| C | Ledger 自己定义一个同规格的小图标动作原子 | 第四份实现，而且两份会慢慢走偏 |
+
+另外不管选哪个，有一条要顺手修：**`_Message Action Item` 的 radius 6 是裸值**，没绑变量。Theme 里有 `Radius/Control Tiny`，落地时核一下它是不是 6。
 
 ### 4.8 图标映射与尺寸
 
@@ -486,6 +523,8 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 
 注意 lucide 原版的 `triangle-alert` 在这套集里叫 `triangle-exclamation-point`，照着原名搜会搜不到。
 
+**壳：流水行内的图标不包任何按钮壳**（4.7.1），直接是 `Oreo Icon/*` 实例，hover 由 `Ledger Row` 这一行给。
+
 **尺寸：全部用 16，不要再降到 14。** 理由是 Oreo Icon 的画法是 48 框 / stroke 3（`5243:414`），只有 16 和 32 能落在整数上 —— 16 → 笔画 1.0px、方形主体 12px；14 → 0.875px、主体 10.5px，全是半像素。而且「降到 14 和现有 chevron 对齐」这个理由站不住：那个 14px chevron 正是要被删掉的旧集里的。
 
 | 位置 | 现状 | 建议 |
@@ -504,10 +543,10 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 | --- | --- | --- |
 | 行内图标 | `Color/Text/Tertiary` #8a8a8a | 不变 |
 | 行内图标（有 Tone 的） | remote `Status/Error` | 本地 `Color/Status/*`（见 4.2） |
-| 头部按钮图标 默认 | `Color/Text/Secondary` #646464 | **不变** |
-| 头部按钮图标 hover | `Color/Text/Primary` #000 | **不变** |
+| 头部图标动作 默认（⑰ 的壳里） | `Color/Text/Secondary` #646464 | **不变** |
+| 头部图标动作 hover | `Color/Text/Primary` #000 | **不变** |
 | 卡片标题里的 audio-lines | `Color/Text/Tertiary` #8a8a8a | **改 `Color/Text/Secondary`**，和同一行的按钮齐平 |
-| 头部按钮 hover 底 | remote `fill/Nav-Hover` | `Color/Interaction/Hover` |
+| 头部图标动作 hover 底 | remote `fill/Nav-Hover` | `Color/Interaction/Hover`（若选 ⑰ 的 A/B，直接继承 `_Message Action Item` 的取值） |
 
 颜色这块只需要动一处。上一版写「头部图标是纯黑，默认降到 Tertiary」是错的 —— 逐变体读过之后，默认态本来就是 Secondary、hover 才到 Primary，这个梯度是对的。真正不齐的是**卡片标题行内部**：audio-lines 用 Tertiary，紧挨着的 👍/👎 用 Secondary，标题图标反而比操作按钮浅。另外也不要把头部按钮降到 Tertiary：#8a8a8a 在 `Color/Bg/Subtle` 的卡片头上对比度只有约 3.08:1，刚压着非文本 3:1 的线（Dark Oreo 下未验证），而且会和 Meta 时间戳同色 —— 关闭是不可恢复操作，不该和元数据同重。
 
@@ -643,12 +682,13 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 - ⑦ ~~**删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版**~~ **已定（2026-11-29）：删，改用 `❖ Message` 与 `❖ Icon Button`**。属写入阶段动作，两条前置条件见 4.7：① 先查本文件之外的引用、有外部引用就先替换再删；② `❖ Icon Button` 得先有 24 尺寸（归 ⑯）。⑯ 没定之前 `Ledger/Icon button` 不要删。
 - ⑧ **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
 - ⑨ **「进阶场景」四个 Row 合并成一节、只留 2–3 个场景** —— 这是在裁你原本要教的内容，确认一下。
-- ⑯ **要不要给 `❖ Icon Button`（`23:11978`）加 24 尺寸？** 这是从 ⑦ 里拆出来的，因为它**改的是一个已发布的共享组件**，影响所有使用方，和删 Ledger 自己的件不是一个量级。
+- ⑯ ~~**要不要给 `❖ Icon Button`（`23:11978`）加 24 尺寸？**~~ **已定（2026-11-29）：不加，不碰这个共享件** —— 照 `❖ Menu` 的做法直接用 `Oreo Icon/*`（见 4.7.1）。下面保留当时核实到的现状供以后参考。 这是从 ⑦ 里拆出来的，因为它**改的是一个已发布的共享组件**，影响所有使用方，和删 Ledger 自己的件不是一个量级。
   - **现状（已核实）**：轴是 `Type: Primary / Secondary / Ghost` × `Shape: Rounded / Rectangle` × `Status: Default / Hover / Press` × `Disabled: False / True` × `is Floating: False / True`，**28 个变体，全部 32×32，没有 Size 轴**。Ghost 有，24 没有。
   - **要加什么**：一条 `Size` 轴。建议沿用 `❖ Button`（`23:11448`）已有的词汇 `Size: Default / Medium / Small`（那边 Default=32、Medium=29、Small=24），不要另起 `24 / 32` 这种数字命名 —— 库里已经有一套了。只做 Ledger 需要的组合（Ghost × Rounded × 三态）就是 +3 个变体；做全就是 ×2 = 56 个。
   - **会不会改变现有实例的渲染**：理论上不会 —— Figma 新增变体属性时，所有现有变体都要填一个值，现有实例继承默认值。只要把 `Size=Default`(32) 设成默认，现有使用方保持 32。风险在于默认值取的是变体排列里的第一个，重排顺序会改默认，所以加完要逐个确认现有实例没有跳尺寸。
   - **有多少使用方：没查清。** 光 ❖ Button 页上就有 7 个实例，但跨文件引用 MCP 查不到（和 ⑦ 的前置条件 1 同一个限制）。拍板前建议在 Figma 里看一下这个母版的使用情况。
   - **如果你不想动它**：那 `Ledger/Icon button` 就不能删，改成让它只保留「24 尺寸的 ghost 图标按钮」这一个职责，并在描述里写明它是 `❖ Icon Button` 的小尺寸补充、等库内补齐后合并。
+- ⑰ **卡片头部那四个图标动作（··· / 👍 / 👎 / ✕）用什么壳？** 图标用 `Oreo Icon/*` 已定（⑯），要定的是壳的归属。流水行内的图标不需要壳（hover 由行给，照 Menu 的做法）；但头部这四个是并排的独立点击目标，Menu 没有这个形态。**我推荐 A：把 `_Message Action Item`（`5565:6577`）升为公开件 `Icon Action`，Ledger 和 Message Actions 共用** —— 它实测 24×24 / padding `Space/x2` / radius 6 / 图标 16，尺寸与 Ledger 头部完全一致，状态齐（Default / Hover / Press / Disabled），`Overlay: None / Tooltip / Menu` 正好覆盖「`···` 开菜单、其余 tooltip 或无」，而且默认图标本来就是 `Oreo Icon/copy`。代价是归属从 Message Actions 挪到库级。B 是保留 `_` 前缀但两处共用（命名与实际不符）；C 是 Ledger 自己做一个同规格的（这个库里「小图标动作」就有第四份了）。详见 4.7.1。
 - ⑩ ~~**A1 下「进行中 → 完成」怎么表达？**~~ **已定（2026-11-29）：走 (c)** —— Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码（`activity-label` 的 `ShimmerText` / `SwapLabel`）。`Ledger Row` 锁在 36 变体、全套 55。兜底：实测不够明显就只给那两三个真有运行态的 Type 补 running 变体，**不加全局 `Lifecycle` 轴**。(a)(b) 的留档见 4.2.2。
 
 ### 我已经给了推荐，你否决即可
@@ -753,4 +793,9 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
   - **核实了 `❖ Icon Button` 的现状，顺带更正一个节点 id**：真正的母版集是 **`23:11978`**（在 ❖ Button 页），不是之前从 `search_design_system` 的 assetId 里抄来的 `716:2678`（那个 id 在本文件取不到）。它有 `Type: Primary / Secondary / Ghost` × `Shape` × `Status` × `Disabled` × `is Floating` 共 28 个变体，**Ghost 有、Size 轴没有、全部 32×32**。所以前置条件 2 是真的卡着。
   - **新增决策点 ⑯「要不要给 `❖ Icon Button` 加 24 尺寸」**，从 ⑦ 里拆出来单列：改的是已发布共享组件，影响面另算。写清了要加什么（沿用 `❖ Button` 已有的 `Size: Default / Medium / Small` 词汇，Small=24，只做 Ledger 需要的组合是 +3 变体、做全是 56）、会不会改变现有渲染（默认值设成 Default=32 则不会，但要防变体重排改掉默认）、以及使用方数量没查清这个限制。
   - V10 / I4 同步更正节点 id 与「库内那个是 32、对不上 Ledger 的 24」这个事实。
+- 2026-11-29（第七次修订，用户否掉扩展 `❖ Icon Button` 之后）：
+  - **决策点 ⑯ 关闭：不加 24 尺寸、不碰 `❖ Icon Button`**，照 `❖ Menu` 的做法直接用 `Oreo Icon/*`。§4.7 的第 2 条前置随之作废（核实结果保留供参考），删 `Ledger/Icon button` 现在只卡「先查本文件之外的引用」这一条。
+  - **新增 4.7.1**：把「图标包不包壳」分成两种情形 —— 流水行内的图标不要壳（照 Menu：`Menu Item` 的 `Icon Slot` 里直接放 `Oreo Icon/*`，hover 由行给）；卡片头部那四个是并排的独立点击目标，Menu 没有这个形态，需要壳。
+  - **新增决策点 ⑰「头部图标动作用什么壳」**，给了推荐但没替用户定归属：推荐复用 `_Message Action Item`（`5565:6577`）并升为公开件。实测它 24×24 / padding 绑 `Space/x2`(4) / radius 6（裸值）/ 图标 16，**默认图标已经是 `Oreo Icon/copy`**，轴是 `Status: Default / Hover / Press / Disabled` × `Overlay: None / Tooltip / Menu`，而且它自己的描述就写着「None when the row supplies its own affordance」。三条路 A（升公开件，推荐）/ B（保留 `_` 但共用）/ C（Ledger 自己做）的代价都写了。
+  - 顺带记一条：`_Message Action Item` 的 radius 6 是裸值没绑变量，Theme 里有 `Radius/Control Tiny`，落地时核一下数值。
 
