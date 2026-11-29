@@ -22,16 +22,18 @@
         "说明 section 里 ❖ Message 实例 0 个，所有气泡是 17 份 Free/_Prompt Box 脱离拷贝；266 个 frame 里 121 个是 Frame 2147… 自动命名；Footer 放的是实例清单而非母版集。",
         "Voice chat 的 State=Recording 与 State=Expanded 子树逐层一致，组件描述承诺的播放条并不存在。",
         "本库 Theme 已有而 Ledger 没用上的：Color/Status/Progress / Success / Warning、Color/Interaction/Press、Color/Border/Focus、Radius/Capsule。",
-        "chip 可点带出嵌套点击区问题（可点元素套在可点的行里），定为行 hover 不撤、chip 叠一层；Figma 侧靠覆写嵌套实例的变体得到这个组合，不为它新开行变体。"
+        "chip 可点带出嵌套点击区问题（可点元素套在可点的行里），定为行 hover 不撤、chip 叠一层；Figma 侧靠覆写嵌套实例的变体得到这个组合，不为它新开行变体。",
+        "库内 ❖ Icon Button 的真实母版集是 23:11978（search_design_system 的 assetId 给的 716:2678 在本文件取不到）：Type × Shape × Status × Disabled × is Floating 共 28 变体，有 Ghost 但没有 Size 轴、全部 32×32，对不上 Ledger 头部的 24。"
       ],
       "lessons": [
         "get_metadata 返回 invalid node selection 只说明该节点不挂在任何 canvas 页下（Figma 就是这样存外部库组件的本地 stub），不等于母版被删；要判断存在与归属，改用 get_design_context 读使用它的节点，它会给出主组件名、node id 和组件描述。",
         "search_design_system 只索引已发布库，对本地组件同样返回空，不能当存在性证据。",
         "get_variable_defs 对母版集调用会把所有变体的变量合并返回；要判断某个状态的取值必须逐个变体节点读，否则会把 hover 的颜色当成默认色。",
         "图标「太重」要量不要看：导出 SVG 量 outline 两条平行边的垂距，1.333 vs 1.0 一次说清。",
-        "Figma 组件属性定义在母版集层面、与变体轴并存，「加属性」和「砍变体轴」是两件独立的事，不要写成二选一。"
+        "Figma 组件属性定义在母版集层面、与变体轴并存，「加属性」和「砍变体轴」是两件独立的事，不要写成二选一。",
+        "search_design_system 返回的 assetId 里那段 node id 不一定能在当前文件取到，引用前先用 get_metadata 验一次。"
       ],
-      "status": "部分已决（2026-11-29）：只读审计，未改 Figma 未改代码。经两轮独立复核改稿（更正 6 处事实、调整 8 处方案结构）。15 项决策里已定 3 项 —— ① 人名 pill 可点但非筛选器、落点不归组件（Count × Default/Hover/Press = 6 变体，不做 Selected）；③ Ledger Row 走 A1（保留 Type 语义轴，12 取值 × 3 态 = 36 变体）；⑩「进行中 → 完成」走 (c)（loader 图标 + shimmer，切换交给代码的 activity-label，不加变体）。全套 55 变体。其余 12 项待拍板，另有 2 项依赖他人（Oreo Icon 进发布层、本库 Avatar stack 出母版）。文档首部有决策台账。",
+      "status": "部分已决（2026-11-29）：只读审计，未改 Figma 未改代码。经两轮独立复核改稿。16 项决策里已定 4 项 —— ① 人名 pill 可点但非筛选器、落点不归组件（6 变体，不做 Selected）；③ Ledger Row 走 A1（Type 12 取值 × 3 态 = 36 变体）；⑦ 删 Transcript bubble 与 Icon button 改用库内件（写入阶段动作，两条前置：先查外部引用、Icon Button 先要有 24 尺寸）；⑩「进行中 → 完成」走 loader 图标 + shimmer、切换交给代码。全套 55 变体。其余 12 项待拍板，含新拆出的 ⑯「给 ❖ Icon Button 加 24 尺寸」。文档首部有决策台账。",
       "limits": "只读，未读原型交互与 Smart Animate；无 Dark Oreo 截图；外部件的库归属是依据 node id 空间与组件描述推断，MCP 侧读不到归属字段；笔画只实测 5 个图标；未核查两个待删母版在本文件之外的实例；代码侧无 ledger 组件，没有视觉比对。",
       "evidence": "evidence/figma-ledger-20261129/",
       "path": "records/2026-11-29-figma-ledger-audit.md"
