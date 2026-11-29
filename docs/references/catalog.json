@@ -5,6 +5,33 @@
   "coverage": "Recovered relevant conversations and existing repository research; not a complete account export.",
   "records": [
     {
+      "id": "2026-11-29-figma-ledger-audit",
+      "title": "Figma · Ledger 组件审计与两份方案",
+      "date": "2026-11-29",
+      "category": "Agent 工作流",
+      "sources": [
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=6068-15761"
+      ],
+      "thread": null,
+      "summary": "对 Figma 库 ❖ Ledger 子页（Design @Yiqi）做只读审计：7 个母版集、说明 section、变量绑定与图标来源，并给出变体结构方案与展示面板组织方案两份提案。",
+      "observations": [
+        "7 个母版集 30 个变体，语义几乎全压在 Type / State 轴上；Event 13 个 Type 结构完全相同，且全系列没有文本属性。",
+        "Ledger 依赖的 17 个主组件（16 个图标 + Avatar Stack Item）在本文件任何一页都取不到，也不在任何已发布库里；Collapsed run 母版同样取不到却被用了 14 次。",
+        "行内图标来自非 Oreo Icon 的一套：16px 下笔画 1.333px，比 Oreo Icon 的 1.0px 粗 33%；头部图标绑 Text/Primary(#000)，行内绑 Text/Tertiary(#8a8a8a)。",
+        "Participant chip 只有 Count 轴，灰底写死在默认态，没有状态轴，无法表达「默认无底、hover 才有底」。",
+        "说明 section 里 ❖ Message 实例 0 个，所有气泡是 17 份 Free/_Prompt Box 脱离拷贝；266 个 frame 里 121 个是 Frame 2147… 自动命名；Footer 放的是实例清单而非母版集。",
+        "Voice chat 的 State=Recording 与 State=Expanded 子树逐层一致，组件描述承诺的播放条并不存在。"
+      ],
+      "lessons": [
+        "判断一个主组件是否还活着：get_metadata 取 id + search_design_system 查已发布库，两头都空再下结论，并留一个对照组证明不是工具够不着。",
+        "图标「太重」要量不要看：导出 SVG 量 outline 两条平行边的垂距，就能把 1.333 vs 1.0 说清楚。"
+      ],
+      "status": "提案（2026-11-29）：只读审计，未改 Figma 未改代码；12 项待用户拍板，其中 6 项会改变做法。",
+      "limits": "只读，未读原型交互与 Smart Animate；无 Dark Oreo 截图；母版取不到的原因（已删 vs 外部未发布文件）无法从 MCP 侧区分；代码侧无 ledger 组件，没有视觉比对。",
+      "evidence": "evidence/figma-ledger-20261129/",
+      "path": "records/2026-11-29-figma-ledger-audit.md"
+    },
+    {
       "id": "2026-07-27-beui",
       "title": "beUI：产品分层、源码分发与可操作的设计语言",
       "date": "2026-07-27",
