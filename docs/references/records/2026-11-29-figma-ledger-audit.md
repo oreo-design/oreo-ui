@@ -9,6 +9,44 @@
 
 ---
 
+## 决策台账
+
+用户逐条拍板，这里是当前状态（最后更新 2026-11-29）。详细理由见各自的小节。
+
+**已定 2 项**
+
+| # | 事项 | 定下来的是什么 | 出处 |
+| --- | --- | --- | --- |
+| ③ | `Ledger Row` 的变体结构 | **走 A1**：保留 `Type` 语义轴（12 个取值）× `State` 3 态 = 36 变体，属性与变体轴并存。A2 留档 | [4.2](#42-ledger-row公开件由-ledgerevent-改) / 4.2.1 |
+| ⑩ | 「进行中 → 完成」怎么表达 | **走 (c)**：Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码。兜底是局部补 running Type，不加全局轴 | 4.2.2 |
+
+**还开着 13 项**
+
+| # | 事项 | 现在卡在哪 | 出处 |
+| --- | --- | --- | --- |
+| ① | Participant chip 可不可点、点了干什么；hover 是 chip 自身触发还是跟随整行 | 不可点的话 Press / Focus 四个变体作废；跟随整行的话 chip 连 `State` 轴都不用加 | 4.1 |
+| ② | `Collapsed run` 归 Ledger 还是归 ❖ Message | **先是事实问题**：母版不在本文件任何页面上，要先在 Figma 里查来源。没查清之前 4.3 整节悬空 | 4.3 / D3 |
+| ④ | Voice chat 的 Recording 真做播放条还是删掉这个预设 | 现在它和 Expanded 逐层一致，描述承诺的播放条不存在 | 4.6 |
+| ⑤ | 删 Transcript bubble 后要不要给 `_Message Bubble` 加 `Size: Compact` | 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松 | 4.7 |
+| ⑥ | Tone 四档（Neutral / Success / Warning / Error）+「只染图标、Error 例外」 | 等确认，尤其 Error 这个例外 | 4.2 |
+| ⑦ | 删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 两个公开母版 | 不可逆，且没核查过它们在本文件之外有没有实例 | 4.7 |
+| ⑧ | 库级 focus ring 规范 | `Color/Border/Focus` 变量已有，但全库没一个组件有 Focus 变体，是库级决定 | 4.9 |
+| ⑨ | 「进阶场景」四个 Row 合并成一节、只留 2–3 个场景 | 等于裁掉说明页原本要教的内容 | 5.2 |
+| ⑪ | 交接措辞统一成整句式 | **已给推荐**，否决即可 | 4.4 / 6 |
+| ⑫ | pill 圆角绑已有的 `Radius/Capsule` | **已给推荐**，只需确认 Capsule 的数值是满圆角 | 4.1 / T3 |
+| ⑬ | 字体从 Inter 换到 Mona Sans | **已给推荐**，会让整页字形变一遍 | T2 |
+| ⑭ | 说明页标题改纯英文 | **已给推荐** | S5 |
+| ⑮ | 头像 fixture 统一成真人照片 | **已给推荐** | S7 |
+
+**不是取舍、是依赖别人的 2 项**（见 D6）
+
+| 事项 | owner |
+| --- | --- |
+| 2055 个 `Oreo Icon/*` 还住在 🚧 lucide 2.0 页上，Foundations 的 `🌀 Icon` 是空页 —— 不进发布层，Ledger 换完图标也发不了 | @Nicole |
+| 本库自己的 Avatar stack 还没有母版集，chip 的 `Count=Group` 没有可替换目标 | @Yiqi |
+
+---
+
 ## 1. 审计范围与依据
 
 页 `❖ Ledger 🔵`（`6068:15760`）本身仍是空画布；全部内容在子页 `↪ Design @Yiqi`（`6068:15761`），画布上有两个顶层对象：
@@ -203,7 +241,7 @@ section 里的实例统计（`6227:22991` 子树）：
 
 | # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
 | --- | --- | --- | --- | --- | --- |
-| T1 | 大量 remote 变量混进来，不跟随本文件 Theme 的 Oreo / Dark Oreo 模式：`text/xs/font-size`、`text/xs/line-height`、`12pt/regular`、`line height/12`、`line height/14`、`Body/Medium`、`radius-md`、`radius-full`、`fill/Nav-Hover`、`fill/Gray`、`bg/body`、`border/Divider`、`border/Default`、`border-width/w-100`、`Icon/Primary`、`Status/Error`、`Status/Error-bg`、`text-sm`、`font/family/font-sans`(**Geist**)、`font/line-height/leading-5`、`font/weight/font-normal`、`text-sm/leading-normal/normal` | `get_variable_defs` on `6227:22991` 与 `6220:20440` | 切 Dark Oreo 时这些节点不动；Ledger 会和库里其它组件对不上 | **P1** | 全部改绑本文件 Theme。已确认本库 Theme **变量**集合里有现成的：`Color/Status/Error`、`Color/Status/Error Subtle`、`Color/Status/Progress`、`Color/Status/Success`、`Color/Status/Warning`、`Color/Interaction/Hover`、`Color/Interaction/Press`、`Color/Border/Focus`、`Radius/Capsule`、`Radius/Container`、`Radius/Control`。注意 `Label/Small` / `Body/Large` **不是变量而是已发布的文字样式**（`styles/text/Label/Small`），那是「挂样式」不是「绑变量」，两种操作返工成本不同 |
+| T1 | 大量 remote 变量混进来，不跟随本文件 Theme 的 Oreo / Dark Oreo 模式：`text/xs/font-size`、`text/xs/line-height`、`12pt/regular`、`line height/12`、`line height/14`、`Body/Medium`、`radius-md`、`radius-full`、`fill/Nav-Hover`、`fill/Gray`、`bg/body`、`border/Divider`、`border/Default`、`border-width/w-100`、`Icon/Primary`、`Status/Error`、`Status/Error-bg`、`text-sm`、`font/family/font-sans`(**Geist**)、`font/line-height/leading-5`、`font/weight/font-normal`、`text-sm/leading-normal/normal` | `get_variable_defs` on `6227:22991` 与 `6220:20440` | 切 Dark Oreo 时这些节点不动；Ledger 会和库里其它组件对不上 | **P1** | 全部改绑本文件 Theme。已确认本库 Theme **变量**集合里有现成的：`Color/Status/Error`、`Color/Status/Error Subtle`、`Color/Status/Success`、`Color/Status/Warning`、`Color/Interaction/Hover`、`Color/Interaction/Press`、`Color/Border/Focus`、`Radius/Capsule`、`Radius/Container`、`Radius/Control`。两点注意：① `Label/Small` / `Body/Large` **不是变量而是已发布的文字样式**（`styles/text/Label/Small`），那是「挂样式」不是「绑变量」，返工成本不同；② `Color/Status/Progress` 虽然存在，但 Ledger **不用**（决策点 ⑩ 走 (c)，进行中靠图标 + 动效，见 4.2.2） |
 | T2 | 字体四套并存：Ledger 正文 **Inter**（`12pt/regular` / `Body/Medium`），库是 **Mona Sans**（`Label/Small` / `Body/Large`），一处 **Geist**（`text-sm/leading-normal/normal`），Event detail 的代码块是 **Roboto Mono** 12/18 写死（`6220:20647`、`6220:20651`） | 同上；`❖ Message` 用 `Body/Large` Mona Sans | 同一个库里四种字体 | **P1** | 12px 挂 `Label/Small`，14px 挂 `Body/Large`；代码块挂库里的 `Code/*` 样式；Geist 那条查清来源后移除 |
 | T3 | 裸值：chip 的 radius 999、gap 3、pl 2 / pr 3 / py 2；Event Trigger 的 gap 4 / px 10 / py 4（Human takeover 的 pl 6）；Transcript bubble 的 radius 18 / padding 12 / 8；Event detail Body 的 16 / 24；`took over from` 那层文字的 12px / 16 行高完全没绑 | `get_design_context` 输出里这些值是字面量而非 `var(...)` | 调间距刻度时 Ledger 不跟 | P1 | 间距改绑 `Space/x1..x8`（3 这种非刻度值先归到 x2=4）；pill 圆角直接绑**已经存在**的 `Radius/Capsule`（本库 Theme 的 radius 变量共 7 个：Capsule / Container / Card Large / Card Medium / Card Small / Control / Control Tiny，上一版误以为只有三个、还提议新增一个 `Radius/Pill`，是错的；Capsule 的具体数值本次没读到，落地前看一眼） |
 | T4 | 语义错位：`Ledger/Transcript bubble` 的 Agent 气泡底色绑的是 **`Color/Border/Subtle`**（描边 token 当面色用） | `6220:20449` 填充 `var(--color/border/subtle, rgba(0,0,0,0.09))` | 调描边色会连带改气泡底 | P1 | 随 V9 一起消失；若保留则改绑 `Color/Bg/Subtle` |
@@ -282,6 +320,8 @@ section 里的实例统计（`6227:22991` 子树）：
 四个 token 在本库 Theme（Pro）里都已存在（已核）。**施加范围统一成「只染图标」，Error 是唯一例外** —— 失败事件要在扫读一长串流水时跳出来，这是有意为之，写进组件描述。现状的问题是 Warning 这一档根本没做出来、Success 也没有，而 Error 现在绑的是 remote 的 `Status/Error`。
 
 > 上一版这张表里还有第五档 `Progress`。拿掉了 —— Progress 是**生命周期**，另外四档是**结果**，不是一个维度，混在一个 Tone 概念里是上一版的错。进行中怎么表达见 4.2.2。
+>
+> ⚠️ **`Color/Status/Progress` / `Progress Subtle` 在 Ledger 里不使用。** 这两个 token 在本库 Theme 里确实存在，但按决策点 ⑩ 的 (c)，进行中靠 loader 图标 + shimmer 表达，不靠颜色。看到 Theme 里有就想加回来的话，先回去读 4.2.2。
 
 #### 4.2.1 A2（收敛成 Tone）—— 考虑过，没选
 
@@ -297,23 +337,39 @@ section 里的实例统计（`6227:22991` 子树）：
 
 没选 A2 的理由：这套流水的事件种类是业务语义不是样式变体，而且代码侧同角色组件都是语义组件（§7），保留 `Type` 才接得上。另外「不折变体就加不了属性」这个说法本身不成立 —— Figma 的组件属性定义在母版集层面、与变体轴并存。
 
-#### 4.2.2 待决策：A1 下「进行中 → 完成」怎么表达
+#### 4.2.2 「进行中 → 完成」怎么表达
 
-**这是 A1 带来的一个没解决的冲突。** Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「正在跑」又是「跑完了」。而 ledger 是实时流水，这个切换是它的本职 —— 绕不过去。三条路：
+**已定：走 (c) —— Tone 不动，用图标 + 动效表达**（2026-11-29，决策点 ⑩ 关闭）。
 
-| 路线 | 做法 | 变体数（Ledger Row） | 代价 |
-| --- | --- | --- | --- |
-| （a）加 Type | 拆出 `Tool call · running` 等 | 13×3 = 39（总 56） | 有运行态的 Type 都要拆一遍，Type 轴会越来越长 |
-| （b）加生命周期轴 | `Type` × `Lifecycle: Running / Done` × `State` | 12×2×3 = 72（总 89） | 过头：12 个 Type 里只有两三个真有运行态，其余全是空变体 |
-| （c）图标 + 动效表达 | Tone 不动，进行中换 `Oreo Icon/loader-circle`、`Show meta` 关掉（还没有耗时可报）、label 用 shimmer | 12×3 = 36（总 53） | 进行中没有专属颜色，只靠图标和动效 |
+A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「正在跑」又是「跑完了」，而 ledger 是实时流水，这个切换是它的本职。定下来的做法：
 
-**我推荐（c）**，三个理由：
+| | 进行中 | 完成 |
+| --- | --- | --- |
+| Icon（实例替换） | `Oreo Icon/loader-circle` | 该 Type 的默认图标（Tool call → `Oreo Icon/wrench`） |
+| `Show meta` | **关**（还没有耗时可报） | 开（`· 1.2s`） |
+| Label | 进行中措辞（`Calling check_availability`），**走 shimmer** | 完成摘要（`Called check_availability`） |
+| Tone | Neutral，不变 | Neutral，不变 |
+| 变体数 | 不增加 —— 两端都是同一个 `Type=Tool call, State=Default` | |
 
-1. **代码侧已经是这么做的。** `src/components/activity-label/activity-label.tsx` 的 `ShimmerText` / `SwapLabel` 就是「进行中标签 → 完成摘要」的宽度动画切换，Tool Call 和 Reasoning 共用。Figma 用图标 + 文案表达静态两端、把切换交给代码，两边刚好对得上；(a)(b) 都会让 Figma 多出代码里并不存在的变体。
+**所以 `Ledger Row` 停在 12×3 = 36，全套 53。**
+
+三条理由（定稿时的依据，别再重推一遍）：
+
+1. **代码侧已经是这么做的。** `src/components/activity-label/activity-label.tsx` 的 `ShimmerText`（进行中的微光扫描）和 `SwapLabel`（两个标签交错让位 + 容器宽度动画，刻意不做原地交叉淡出，因为「Thinking → Thought for 6s」这类相近文案淡出来像闪烁）就是这套切换，Tool Call 和 Reasoning 已经共用。Figma 画静态两端、切换交给代码，两边刚好对得上；(a)(b) 都会让 Figma 多出代码里并不存在的变体。
 2. **只有少数 Type 有运行态**（Tool call、Knowledge base，也许还有 Compliance check），为它们在全局加一个轴不划算。
 3. **进行中本来就不该抢色。** 一长串流水里跳色的应该是失败，不是「正在跑」。
 
-代价要认：进行中不再有 `Color/Status/Progress` 这档颜色（这个 token 在 Ledger 里就不用了）。如果实测发现 loader 图标 + shimmer 不够明显，**再按 (a) 只给那两三个真有运行态的 Type 补 running 变体**，而不是回头加全局轴。
+**兜底（这是方案成立的前提之一，不是可选项）**：如果实测发现 loader 图标 + shimmer 不够明显，**只给那两三个真有运行态的 Type 补 running 变体**（即局部用 (a)），**不要回头加全局 `Lifecycle` 轴**。局部加三个 Type 是 +9 个变体，加全局轴是 +36 个。
+
+**要写进组件描述的**：`Ledger Row` 的描述里注明「进行中与完成是同一个变体的两种属性取值，切换由代码负责（见 `activity-label` 的 `ShimmerText` / `SwapLabel`），Figma 只给静态两端」。写出处是为了让后来的人知道 Figma 这边少画变体是有依据的，不是省事。
+
+##### (a)(b) 两条没选的路（留档）
+
+| 路线 | 做法 | 变体数（Ledger Row / 全套） | 为什么没选 |
+| --- | --- | --- | --- |
+| （a）加 Type | 拆出 `Tool call · running` 这类取值 | 13×3 = 39 / 56 | 有运行态的 Type 都要拆一遍，Type 轴会越来越长；而且代码里并没有这两个独立组件 |
+| （b）加生命周期轴 | `Type` × `Lifecycle: Running / Done` × `State` | 12×2×3 = 72 / 89 | 过头：12 个 Type 里只有两三个真有运行态，其余全是空变体 |
+| **（c）已选** | 图标 + 动效 | 12×3 = **36 / 53** | — |
 
 ### 4.3 `Ledger Divider` + `Ledger Disclosure`（由 `Collapsed run` + `Event/Hidden events` 拆合）
 
@@ -535,6 +591,8 @@ section 里的实例统计（`6227:22991` 子树）：
 
 ## 6. 需要你拍板的事项
 
+> 当前状态一览见文首的**决策台账**。③ 和 ⑩ 已定，下面保留它们的条目是为了让正文里的引用还能对上。
+
 ### 会改变做法的（必须先定）
 
 1. **Participant chip 可点吗？点了干什么？** 要 hover 就等于承诺可点。另外：hover 是 chip 自己触发，还是整行 hover 时 chip 跟着上底？后者的话 chip 连 State 轴都不用加。
@@ -546,7 +604,7 @@ section 里的实例统计（`6227:22991` 子树）：
 7. **删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版** —— 删了不可逆，而且本次没能核查它们在本文件之外有没有实例。你点头我才算定。顺带：`❖ Icon Button` 如果没有 24 / ghost，允许我去补它吗？
 8. **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
 9. **「进阶场景」四个 Row 合并成一节、只留 2–3 个场景** —— 这是在裁你原本要教的内容，确认一下。
-10. **A1 下「进行中 → 完成」怎么表达？**（选 A1 带出来的新问题，详见 4.2.2）Tone 焊死在 Type 上，同一条 `Tool call` 没法既是「正在跑」又是「跑完了」。(a) 拆出 `Tool call · running` 这类 Type（Row 39 / 总 56）、(b) 加一条全局 `Lifecycle` 轴（Row 72 / 总 89，过头）、(c) **我推荐**：Tone 不动，进行中换 loader 图标 + 关掉 Meta + label 走 shimmer（Row 停在 36 / 总 53），理由是代码侧 `activity-label` 已经是这么做的、只有两三个 Type 真有运行态、而且一长串流水里该跳色的是失败不是「正在跑」。代价是进行中没有专属颜色。
+10. ~~**A1 下「进行中 → 完成」怎么表达？**~~ **已定（2026-11-29）：走 (c)** —— Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码（`activity-label` 的 `ShimmerText` / `SwapLabel`）。`Ledger Row` 锁在 36 变体、全套 53。兜底：实测不够明显就只给那两三个真有运行态的 Type 补 running 变体，**不加全局 `Lifecycle` 轴**。(a)(b) 的留档见 4.2.2。
 
 ### 我已经给了推荐，你否决即可
 
@@ -567,7 +625,7 @@ section 里的实例统计（`6227:22991` 子树）：
 
 - Figma 侧：7 个母版集都用 Auto Layout + 变体集组织，但语义几乎全压在 `Type` / `State` 变体轴上，组件属性（文本 / 布尔 / 实例替换 / slot）基本没用。间距与圆角大量裸值；颜色一半绑本地 Theme（`Color/Text/*`、`Color/Bg/Subtle`、`Color/Border/Subtle`）、一半绑其它库的 remote 变量（`Status/Error`、`fill/Nav-Hover`、`radius-md`、`radius-full`、`Icon/Primary`…）；文字全部走 remote 的 Inter 字体变量。
 - 代码侧：本仓库**没有 ledger 组件**（`src/components` 下 150+ 目录里没有同名或同角色的）。最近的同角色 peer：
-  - `src/components/activity-label/activity-label.tsx` —— `ShimmerText` / `SwapLabel`，「Agent 正在做某事」的进行中标签与完成后摘要之间的宽度动画切换，Tool Call 和 Reasoning 共用。Ledger 行的「进行中 → 已完成」切换可以直接复用它。
+  - `src/components/activity-label/activity-label.tsx` —— `ShimmerText`（进行中的微光扫描）/ `SwapLabel`（两个标签交错让位 + 容器宽度动画，刻意不做原地交叉淡出），「Agent 正在做某事」的进行中标签与完成后摘要之间的切换，Tool Call 和 Reasoning 已经共用。**这是决策点 ⑩ 选 (c) 的实现依据**：Ledger 行的「进行中 → 完成」直接复用它，Figma 只画静态两端（见 4.2.2）。
   - `src/components/agent-handoff/` —— 交接（@某个 agent、状态流转），复用了 `Button` / `IconButton` / `Avatar` / `Tag` / `CommentItem` / `ThinkingState`。
   - `src/components/tool-call/`、`src/components/message/` —— 工具调用详情与消息气泡。
   Figma 侧的 `Ledger Event Detail` 和代码的 `tool-call` 很可能应该是同一个东西，但本次没有做逐项比对（Figma 侧还没定稿）。
@@ -636,4 +694,9 @@ section 里的实例统计（`6227:22991` 子树）：
   - **挑明 A1 的一个遗留冲突并立成决策点 10**：A1 里 Tone 焊死在 Type 上，同一条 `Tool call` 没法既是「正在跑」又是「跑完了」，而这是实时流水的本职。给了三条路和推荐（(c) Tone 不动、用 loader 图标 + 关 Meta + shimmer 表达进行中），理由是代码侧 `activity-label` 已经这么做、只有两三个 Type 真有运行态。
   - 相应地 **Tone 从五档收回四档**（Neutral / Success / Warning / Error）：Progress 是生命周期不是结果，混进 Tone 是第二次修订的错；`Color/Status/Progress` 在 Ledger 里不再使用。
   - §6 决策项重排为 15 条（③ 已关闭，新增 10），正文引用同步。
+- 2026-11-29（第四次修订，用户定下「进行中 → 完成」走 (c) 之后）：
+  - §4.2.2 按 (c) 写定，(a)(b) 降为留档（保留变体数对比与没选的理由）；兜底条款（实测不够就局部补 running Type、不加全局轴）作为方案前提写进正文。变体口径锁在 Row 36 / 全套 53。决策点 ⑩ 关闭。
+  - 写明 **`Color/Status/Progress` / `Progress Subtle` 在 Ledger 里不使用**（Tone 表下的提示 + T1 的变量清单各一处），免得以后有人看到 Theme 里有这个 token 又加回来。
+  - 把 `activity-label` 的 `ShimmerText` / `SwapLabel` 作为 (c) 的实现依据写进 §7，并在 4.2.2 里要求写进 `Ledger Row` 的组件描述 —— Figma 只画静态两端这件事要有出处。
+  - 文首新增**决策台账**：15 项里已定 2（③ A1、⑩ (c)）、还开着 13、另有 2 项是依赖别人的，每条带出处链接。
 
