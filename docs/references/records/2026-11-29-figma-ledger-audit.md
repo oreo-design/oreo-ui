@@ -232,9 +232,9 @@ section 里的实例统计（`6227:22991` 子树）：
 这一节里有两个独立的改动，之前写成了一件事，是错的：
 
 - **（a）补组件属性** —— 无争议。Figma 的组件属性定义在母版集层面、对所有变体生效，切变体时文本与实例替换的覆写会保留。所以「加属性」和「留变体轴」**完全可以并存**，不存在二选一。现状的真问题是 V3：7 个母版集里 5 个一个属性都没有。这件事不管变体轴怎么定都要做。
-- **（b）收敛变体轴** —— 这才是取舍。把 13 个 Type 收成 Tone 两轴能省变体、能让一条行通吃新事件类型，但要付两笔代价：Assets 面板里 13 个可选项消失（退化成去说明页找预设复制，比变体下拉和搜索弱）、Code Connect 失去语义维度（设计稿里不再有 `type`，而代码侧同角色 peer `activity-label` / `tool-call` 都是语义组件，`<LedgerRow type="tool-call">` 无处可映射，图标与文案的对应关系要在代码里另维护一份）。
+- **（b）收敛变体轴** —— 这才是取舍。把 Type 收成 Tone 能省变体、能让一条行通吃新事件类型，但要付两笔代价：Assets 面板里的具名选项消失（退化成去说明页找预设复制，比变体下拉和搜索弱）、Code Connect 失去语义维度（设计稿里不再有 `type`，而代码侧同角色 peer `activity-label` / `tool-call` 都是语义组件，`<LedgerRow type="tool-call">` 无处可映射，图标与文案的对应关系要在代码里另维护一份）。
 
-下面 4.2 把两种做法并列，推荐哪个由你定（决策点 ③）。
+**（b）已经定了：保留 `Type` 轴（A1），见 4.2。** 权衡过程留档在 4.2.1。
 
 ### 4.1 `_Ledger Participant Chip`（私有原子，由 `Ledger/Participant chip` 改）
 
@@ -255,36 +255,65 @@ section 里的实例统计（`6227:22991` 子树）：
 3. **还有一个前置问题**：hover 是 chip 自己触发，还是「整行 hover 时 chip 跟着上底」？如果是后者，chip 连 `State` 轴都不需要 —— 父行的 Hover 变体直接指定子实例的样子就行。这一条并进决策点 ①。
 4. **`Count=Group` 现在没有可替换的目标**：Avatar stack 还没有母版集（D6）。
 
-### 4.2 `Ledger Row`（公开件，由 `Ledger/Event` 改）—— 两种做法
+### 4.2 `Ledger Row`（公开件，由 `Ledger/Event` 改）
 
-两种做法**共用**的部分（不管选哪个都要做）：
+**已定：走 A1 —— 保留 `Type` 语义轴**（2026-11-29，决策点 ③ 关闭）。A2 的内容见 4.2.1，留作记录。
 
-- 属性：`Icon`（实例替换 → `Oreo Icon/*`）、`Show icon`（布尔）、`Label`（文本）、`Meta`（文本）、`Show meta`（布尔）、`Show chevron`（布尔）。
-- `State: Default / Hover / Disabled` 一个交互轴（Disabled 对齐基准件 `_Message Action Item`，理由见 4.9）。
-- 宽度从固定 581 改成 Fill container。
+| 项 | 值 |
+| --- | --- |
+| 变体轴 | `Type` ×12 × `State: Default / Hover / Disabled` |
+| 变体数 | **36** |
+| 属性（与变体轴并存） | `Icon`（实例替换 → `Oreo Icon/*`）、`Show icon`（布尔）、`Label`（文本）、`Meta`（文本）、`Show meta`（布尔）、`Show chevron`（布尔） |
+| 宽度 | 固定 581 → Fill container |
 
-| | A1 · 保留语义轴 | A2 · 收敛成 Tone |
+`Type` 的 12 个取值：原 13 个里 `Human takeover` 挪去 `Ledger Participant Row`（4.4）、`Hidden events` 挪去 `Ledger Disclosure`（4.3），剩 11 个；再加一个 `Voice chat`（4.6 把语音行形态降级成 `Ledger Row` 的取值）。
+
+**这里要说清楚一件事**：图标、Label、Meta 都做成属性之后，`Type` 轴实际上只决定两样东西 —— 这个事件的**默认值预设**（默认图标 / 默认文案）和**Tone 配色**。所以 7 个 Neutral 的 Type 渲染出来长得一样。它们不是浪费：那正是 A1 要买的东西 —— Assets 面板里 12 个具名入口、以及 Code Connect 能映射的 `type` 维度。如果觉得这笔不值，那就是该选 A2。
+
+**Tone 在 A1 里不是独立轴，它焊死在每个 Type 上**（四档结果语义）：
+
+| Tone | 哪些 Type | 施加范围 |
 | --- | --- | --- |
-| 变体轴 | `Type` ×13 × `State` ×2 | `Tone` ×5 × `State` ×2 |
-| 变体数 | 26 | **10** |
-| Assets 可发现性 | 13 个具名选项都在 | 只有 Tone，具体事件靠说明页预设 |
-| Code Connect | `type` 可直接映射到代码的语义组件 | 语义维度丢失，图标/文案映射要在代码里另维护 |
-| 加一种新事件 | 要加 2 个变体 | 不用改母版 |
-| 适合 | 事件种类基本稳定、要和代码语义对齐 | 事件种类会长期增长、以配置驱动 |
-
-我倾向 **A1**：这套流水的 13 种事件是业务语义，不是样式变体；而且 §7 指出代码侧同角色组件都是语义组件，保留 `Type` 才接得上。A2 的「不折就要加变体」这个理由本身不成立 —— 属性和变体轴并存，加属性不需要折变体轴。
-
-**Tone 作为独立的小轴或属性**（两种做法都需要）：
-
-| Tone | 用于 | 施加范围 |
-| --- | --- | --- |
-| Neutral | 大多数 | icon `Color/Text/Tertiary`，label `Color/Text/Secondary` |
-| Progress | 运行中（Called check_availability 落定之前） | icon `Color/Status/Progress` |
+| Neutral | Tool call、Node transition、Transfer、Keypad、Knowledge base、Call ended、Voice chat | icon `Color/Text/Tertiary`，label `Color/Text/Secondary` |
 | Success | Compliance passed | icon `Color/Status/Success` |
-| Warning | 降级类（Model fallback、Calling hours） | icon `Color/Status/Warning` |
+| Warning | Calling hours、Model fallback | icon `Color/Status/Warning` |
 | Error | Tool failed、Compliance blocked | icon `Color/Status/Error` **+ label 同色** |
 
-五个 token 在本库 Theme（Pro）里都已存在（`Color/Status/Progress` / `Progress Subtle` / `Success` / `Warning` / `Error` / `Error Subtle`，已核）。**施加范围统一成「只染图标」，Error 是唯一例外**（失败事件要在扫读一长串流水时跳出来，这是有意为之，写进组件描述）。现状是 Warning 只染图标、Error 染图标 + Label，但 Warning 这一档根本没做出来，Progress / Success 也没有 —— 而 ledger 是实时流水，「进行中 → 完成」是它的本职。
+四个 token 在本库 Theme（Pro）里都已存在（已核）。**施加范围统一成「只染图标」，Error 是唯一例外** —— 失败事件要在扫读一长串流水时跳出来，这是有意为之，写进组件描述。现状的问题是 Warning 这一档根本没做出来、Success 也没有，而 Error 现在绑的是 remote 的 `Status/Error`。
+
+> 上一版这张表里还有第五档 `Progress`。拿掉了 —— Progress 是**生命周期**，另外四档是**结果**，不是一个维度，混在一个 Tone 概念里是上一版的错。进行中怎么表达见 4.2.2。
+
+#### 4.2.1 A2（收敛成 Tone）—— 考虑过，没选
+
+做法是把 12 个 Type 收成 `Tone` ×4 × `State` ×3 = 12 个变体，具体事件靠说明页的预设清单。留这段是为了以后回看时不用重新推一遍：
+
+| | A1（已选） | A2 |
+| --- | --- | --- |
+| 变体数 | 36 | 12 |
+| Assets 可发现性 | 12 个具名选项都在 | 只有 Tone，具体事件要去说明页找预设复制 |
+| Code Connect | `type` 可直接映射到代码的语义组件（`activity-label` / `tool-call` 都是语义组件） | 语义维度丢失，图标与文案的对应关系要在代码里另维护一份 |
+| 加一种新事件 | 要加 3 个变体 | 不用改母版 |
+| 适合 | 事件种类基本稳定、要和代码语义对齐 | 事件种类会长期增长、以配置驱动 |
+
+没选 A2 的理由：这套流水的事件种类是业务语义不是样式变体，而且代码侧同角色组件都是语义组件（§7），保留 `Type` 才接得上。另外「不折变体就加不了属性」这个说法本身不成立 —— Figma 的组件属性定义在母版集层面、与变体轴并存。
+
+#### 4.2.2 待决策：A1 下「进行中 → 完成」怎么表达
+
+**这是 A1 带来的一个没解决的冲突。** Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「正在跑」又是「跑完了」。而 ledger 是实时流水，这个切换是它的本职 —— 绕不过去。三条路：
+
+| 路线 | 做法 | 变体数（Ledger Row） | 代价 |
+| --- | --- | --- | --- |
+| （a）加 Type | 拆出 `Tool call · running` 等 | 13×3 = 39（总 56） | 有运行态的 Type 都要拆一遍，Type 轴会越来越长 |
+| （b）加生命周期轴 | `Type` × `Lifecycle: Running / Done` × `State` | 12×2×3 = 72（总 89） | 过头：12 个 Type 里只有两三个真有运行态，其余全是空变体 |
+| （c）图标 + 动效表达 | Tone 不动，进行中换 `Oreo Icon/loader-circle`、`Show meta` 关掉（还没有耗时可报）、label 用 shimmer | 12×3 = 36（总 53） | 进行中没有专属颜色，只靠图标和动效 |
+
+**我推荐（c）**，三个理由：
+
+1. **代码侧已经是这么做的。** `src/components/activity-label/activity-label.tsx` 的 `ShimmerText` / `SwapLabel` 就是「进行中标签 → 完成摘要」的宽度动画切换，Tool Call 和 Reasoning 共用。Figma 用图标 + 文案表达静态两端、把切换交给代码，两边刚好对得上；(a)(b) 都会让 Figma 多出代码里并不存在的变体。
+2. **只有少数 Type 有运行态**（Tool call、Knowledge base，也许还有 Compliance check），为它们在全局加一个轴不划算。
+3. **进行中本来就不该抢色。** 一长串流水里跳色的应该是失败，不是「正在跑」。
+
+代价要认：进行中不再有 `Color/Status/Progress` 这档颜色（这个 token 在 Ledger 里就不用了）。如果实测发现 loader 图标 + shimmer 不够明显，**再按 (a) 只给那两三个真有运行态的 Type 补 running 变体**，而不是回头加全局轴。
 
 ### 4.3 `Ledger Divider` + `Ledger Disclosure`（由 `Collapsed run` + `Event/Hidden events` 拆合）
 
@@ -399,9 +428,9 @@ section 里的实例统计（`6227:22991` 子树）：
 
 ### 4.10 改完的清单（重算）
 
-| 母版 | 公开 | 变体数（A1 / A2） | 来自 |
+| 母版 | 公开 | 变体数 | 来自 |
 | --- | --- | --- | --- |
-| `Ledger Row` | ✅ | 39 / 15（Type 13 或 Tone 5 × State 3） | `Ledger/Event`（13）+ Voice chat 行形态 |
+| `Ledger Row` | ✅ | **36**（Type 12 × State 3） | `Ledger/Event`（13，去掉 Human takeover 与 Hidden events）+ Voice chat 行形态 |
 | `Ledger Participant Row` | ✅ | 6（Layout 2 × State 3） | `Ledger/Participant event`（3）+ Event/Human takeover |
 | `Ledger Disclosure` | ✅ | 4（Kind 2 × State 2） | `Collapsed run` + Event/Hidden events |
 | `Ledger Divider` | ✅ | 1（无轴） | `Collapsed run` 的 Timestamp 用法 |
@@ -412,15 +441,18 @@ section 里的实例统计（`6227:22991` 子树）：
 | ~~`Ledger/Voice chat`~~ | 删 | — | → `Ledger Row` 预设 + `Ledger Card` 预设 |
 | ~~`Ledger/Event detail`~~ | 删 | — | → `Ledger Card` 预设 |
 
-**口径说明（上一版这里算错了，特此更正）：**
+**口径说明（这个数前两版都算错过，第三版重算）：**
 
 | | 母版集 | 变体总数 |
 | --- | --- | --- |
 | 现状 | 7 | 30 |
-| A1（保留 Type 轴） | 6 | **56** |
-| A2（收敛成 Tone） | 6 | **32** |
+| **A1（已选）** | 6 | **53** |
+| A2（未选，见 4.2.1） | 6 | 29 |
 
-也就是说：**这套方案不是「精简变体」。** A1 是拿变体数换语义完整 + 状态齐全（13 种事件 × 3 态，现在是 13 种 × 1 态）；A2 变体数基本持平（32 vs 30）但事件语义只剩 5 档 Tone。真正的收益是另外三条，和数字无关：
+53 = Row 36 + Participant Row 6 + Disclosure 4 + Divider 1 + Card 2 + Chip 4。
+（第一版写「30 → 22」，第二版写「A1 56 / A2 32」，都不对：前者凭印象，后者 Row 按 13 个 Type 算，没扣掉挪走的 Human takeover 和 Hidden events、也没算上并进来的 Voice chat。若 4.2.2 最后选了 (a)，Row 变 39、总数变 56。）
+
+也就是说：**这套方案不是「精简变体」。** A1 是拿变体数换语义完整 + 状态齐全（12 种事件 × 3 态，现在是 13 种 × 1 态）。真正的收益是另外三条，和数字无关：
 
 1. 语义从「只能双击覆写」变成右栏可改的属性（V3）。
 2. 删掉 4 个和库内重复 / 可降级为预设的母版（bubble、icon button、voice chat、event detail）。
@@ -454,8 +486,8 @@ section 里的实例统计（`6227:22991` 子树）：
 | --- | --- | --- | --- |
 | 0 | Top Section（Overview） | 一张 overview 图即可（不要和第 8 节重复讲对话截面） | `Ledger Row` |
 | 1 | **Anatomy** · 构成 | 一条行拆开标注：Icon / Label / Meta / Chevron，标出 16 / 12 / Tertiary / Secondary | `Ledger Row` |
-| 2 | **Row types** · 事件类型 | 11 条预设并排，每条标 Tone。**Tone 五档只在这一节讲一次** | `Ledger Row` |
-| 3 | **States** · 状态 | Default / Hover / Disabled（+ Selected 若行可选中） | `Ledger Row` |
+| 2 | **Row types** · 事件类型 | 12 个 Type 并排，每个标 Tone。**Tone 四档只在这一节讲一次** | `Ledger Row` |
+| 3 | **States** · 状态 | Default / Hover / Disabled（+ Selected 若行可选中）；以及 4.2.2 定下来的「进行中 → 完成」两端 | `Ledger Row` |
 | 4 | **Expansion** · 展开 | **新增**：行点开之后详情卡怎么出现 —— 行是否还在、卡片嵌在行里还是独立块、chevron 怎么转、收起后回到哪。这是 ledger 最核心的交互，现在母版和说明页都没定义 | `Ledger Row` + `Ledger Card` |
 | 5 | **Participants** · 参与者 | 上半：chip 的 `Count=1 / Group` × `Default / Hover`（**这一节回答你的第 1 点**）；下半：Single / Handoff 两种行 | `_Ledger Participant Chip`、`Ledger Participant Row` |
 | 6 | **Grouping** · 分隔与折叠 | Divider（时间戳）与 Disclosure（Run / System events，带 hover） | `Ledger Divider`、`Ledger Disclosure` |
@@ -507,21 +539,22 @@ section 里的实例统计（`6227:22991` 子树）：
 
 1. **Participant chip 可点吗？点了干什么？** 要 hover 就等于承诺可点。另外：hover 是 chip 自己触发，还是整行 hover 时 chip 跟着上底？后者的话 chip 连 State 轴都不用加。
 2. **`Collapsed run` 归谁？** 这首先是个事实问题而不是取舍 —— 它被用了 14 次，母版（`6068:16113`）不在本文件任何页面上（D3，和 D1 同因，多半也是外部库粘进来的）。先在 Figma 界面里选中实例看右栏来源，再定归 Ledger（拆成 Divider + Disclosure）还是归 ❖ Message。**来源没查清之前 4.3 整节悬空。**
-3. **`Ledger Row` 选 A1 还是 A2？** 我推荐 A1（保留 13 个 Type 语义轴 + 补齐属性），因为属性和变体轴本来就能并存，A2 省下的变体要拿 Assets 可发现性和 Code Connect 语义维度去换。
+3. ~~**`Ledger Row` 选 A1 还是 A2？**~~ **已定（2026-11-29）：走 A1**，保留 `Type` 语义轴（12 个取值）+ 补齐属性。A2 的权衡留档在 4.2.1。
 4. **Recording 真做播放条还是删掉？** 现在它和 Expanded 逐层一致。
 5. **删 Transcript bubble 后，要不要给 `_Message Bubble` 加 `Size: Compact`？** 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松。
-6. **Tone 定五档（Neutral / Progress / Success / Warning / Error）、施加范围统一成「只染图标，Error 额外染 Label」** —— 确认一下，尤其是 Error 这个例外。
+6. **Tone 定四档结果语义（Neutral / Success / Warning / Error）、施加范围统一成「只染图标，Error 额外染 Label」** —— 确认一下，尤其是 Error 这个例外。（原来的第五档 Progress 是生命周期不是结果，已拆出去，归决策点 10。）
 7. **删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版** —— 删了不可逆，而且本次没能核查它们在本文件之外有没有实例。你点头我才算定。顺带：`❖ Icon Button` 如果没有 24 / ghost，允许我去补它吗？
 8. **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
 9. **「进阶场景」四个 Row 合并成一节、只留 2–3 个场景** —— 这是在裁你原本要教的内容，确认一下。
+10. **A1 下「进行中 → 完成」怎么表达？**（选 A1 带出来的新问题，详见 4.2.2）Tone 焊死在 Type 上，同一条 `Tool call` 没法既是「正在跑」又是「跑完了」。(a) 拆出 `Tool call · running` 这类 Type（Row 39 / 总 56）、(b) 加一条全局 `Lifecycle` 轴（Row 72 / 总 89，过头）、(c) **我推荐**：Tone 不动，进行中换 loader 图标 + 关掉 Meta + label 走 shimmer（Row 停在 36 / 总 53），理由是代码侧 `activity-label` 已经是这么做的、只有两三个 Type 真有运行态、而且一长串流水里该跳色的是失败不是「正在跑」。代价是进行中没有专属颜色。
 
 ### 我已经给了推荐，你否决即可
 
-10. **交接措辞统一成整句式**（「Linh took over from Ava」），不要箭头式（`Ava → Linh`）：箭头在朗读和本地化里都不成句。
-11. **pill 圆角直接绑已有的 `Radius/Capsule`**，不用新增 token（上一版说 Theme 里没有，是我查漏了）。只需确认 Capsule 的数值确实是满圆角。
-12. **字体全部从 Inter 换到 Mona Sans**（12px → `Label/Small`，14px → `Body/Large`），另有一处 Geist 查清来源后移除。这会让整页字形变一遍，所以提一句。
-13. **说明页标题改纯英文**：库里其它页都是纯英文。
-14. **头像 fixture 统一成真人照片**：页内多数示例已经是真人照片，只有 `Row/Agent transfer` 第一个示例用渐变色块。
+11. **交接措辞统一成整句式**（「Linh took over from Ava」），不要箭头式（`Ava → Linh`）：箭头在朗读和本地化里都不成句。
+12. **pill 圆角直接绑已有的 `Radius/Capsule`**，不用新增 token（上一版说 Theme 里没有，是我查漏了）。只需确认 Capsule 的数值确实是满圆角。
+13. **字体全部从 Inter 换到 Mona Sans**（12px → `Label/Small`，14px → `Body/Large`），另有一处 Geist 查清来源后移除。这会让整页字形变一遍，所以提一句。
+14. **说明页标题改纯英文**：库里其它页都是纯英文。
+15. **头像 fixture 统一成真人照片**：页内多数示例已经是真人照片，只有 `Row/Agent transfer` 第一个示例用渐变色块。
 
 ### 不是取舍，是依赖项（见 D6）
 
@@ -543,8 +576,8 @@ section 里的实例统计（`6227:22991` 子树）：
 
 ## 8. 对 Oreo UI 的启发
 
-- 先做 D1 / D2（母版归属 + Oreo Icon）和 T1（remote 变量）这三件事，它们是「这套组件能不能发布」的前提；V2（13 Type 折成属性）是收益最大的一步，但要等决策点 ③。
-- 上一轮 Message Actions 的 `State` 轴拆成 `Rating × Reading` 是同一类问题的正解；Ledger 的 `Voice chat / State`（V7）和 `Event / Type`（V2）可以照着那次的做法来，不用另发明体系。
+- 先做 D1 / D2（母版归属 + Oreo Icon）和 T1（remote 变量）这三件事，它们是「这套组件能不能发布」的前提；V3（补齐组件属性）是收益最大的一步，而且已经不依赖任何决策 —— 属性和 `Type` 轴并存，A1 定了之后可以直接动手。
+- 上一轮 Message Actions 的 `State` 轴拆成 `Rating × Reading` 是同一类问题的正解；Ledger 的 `Voice chat / State`（V7，内容态和交互态混轴）可以照着那次的做法来，不用另发明体系。
 - 说明页的「脱离件当示例」（S1）已经是本库第二次出现（上一轮 Follow-up 的 Overview 示例 F6 也是）。值得在 Contribution Workflow 的「交付前逐项打勾」里加一条机器可查的：**说明 section 里不允许出现 `Frame 2147…` 这种自动命名的图层**。
 
 ---
@@ -554,7 +587,7 @@ section 里的实例统计（`6227:22991` 子树）：
 - 2026-11-29：**只出方案，未改 Figma，未改代码。** 本文件是待你过目的提案。
 - 待决策项见第 6 节；决策之后再动手。
 - **已过两轮独立复核**：派了两个独立子代理（一个核事实、一个评审方案），共提出 18 条意见。采纳并据此改稿的见第 11 节第二次修订 —— 其中 6 条是我原稿的事实错误（最严重的三条：把 hover 态的黑色当成默认态、把「取不到节点」当成「母版被删」、变体数算错），8 条是方案层面的结构问题。凡是推翻结论的意见我都自己用 Figma 重验过一遍（逐变体读 `6220:20442` / `6220:20444`、查 `Radius/Capsule`、在 2055 个 `Oreo Icon/*` 里逐个核对图标名），没有直接照搬。
-- 仍未复核的部分：方案第二轮改稿（拆 Divider / Disclosure、取消 Card 中间层、Tone 扩五档、尺寸改回 16）是在评审意见之后写的，没有再过一遍第三方。
+- 仍未复核的部分：第二轮改稿（拆 Divider / Disclosure、取消 Card 中间层、尺寸改回 16）与第三轮收敛（定 A1、Tone 收成四档结果语义、4.2.2 的进行中方案）都是在评审意见之后写的，没有再过一遍第三方。
 
 ---
 
@@ -597,3 +630,10 @@ section 里的实例统计（`6227:22991` 子树）：
 - 2026-11-29（第二次修订，经两名独立子代理复核后）：
   - **事实更正**：① D1 / D3 的「幽灵母版、已被删除」改为「从未订阅的外部库粘进来、不挂在任何 canvas 页下」，并说明 `search_design_system` 搜不到不构成存在性证据（它对本地活母版 `Oreo Icon/audio-lines` 同样返回空）；② I3 原称头部图标是纯黑 `Text/Primary`，实为 **hover** 态，默认态本就是 `Text/Secondary` —— 错因是对母版集而非逐个变体调 `get_variable_defs`，该接口会把所有变体的变量合并返回；真正的不齐是卡片标题行里 audio-lines(Tertiary) 与相邻按钮(Secondary) 两档灰；③ Theme 的 radius 变量实为 7 个且**已有 `Radius/Capsule`**，原「需新增 `Radius/Pill`」的决策项取消；④ `Label/Small` / `Body/Large` 是文字样式不是变量；⑤ 字体由「三套」更正为四套（多一个写死的 Roboto Mono）；⑥ Voice chat 第 5 行被裁 12/36（约三分之一）而非一半；⑦ 实例统计补上 `Oreo Icon/audio-lines` 与 `Footer`，共 126 个实例 / 12 种名称；⑧ `Ledger/Event detail` 的属性已补测（确为无属性，V3 成立）。
   - **方案调整**：① 澄清「补属性」与「收敛变体轴」是两件独立的事，Figma 组件属性定义在母版集层面、与变体轴并存，原 §4.2 的二选一框架是错的，改为 A1 / A2 并列并推荐 A1；② Tone 由三档扩到五档（补 Progress / Success，本库 Theme 已有 token），施加范围统一为只染图标、Error 例外；③ `Ledger Collapsed` 拆成不可点的 `Ledger Divider` 与可点的 `Ledger Disclosure`；④ Participant Row 的轴改为 `Layout: Single / Handoff`（只留结构差异）；⑤ 取消 `_Ledger Card Header` → `Ledger Card` 的透传中间层，合成一个带 slot 的公开 `Ledger Card`，Voice chat 卡片与 Event detail 降级为预设；⑥ Voice chat 行形态不再单开母版，改为 `Ledger Row` 预设；⑦ 状态清单对齐库内基准：补 Disabled（+ 可能的 Selected），Focus 改为库级决策项；⑧ 图标尺寸推荐由 14 改回 **16**（Oreo Icon 是 48 框 / stroke 3，只有 16 / 32 落整数）；⑨ `triangle-alert` 更正为 **`Oreo Icon/triangle-exclamation-point`**（16 个名字已逐个在 2055 个母版里核对）；⑩ 变体数口径重算并更正（原写「30 → 22」是错的，实际 A1 为 56、A2 为 32，方案不是精简变体）；⑪ §5 补 Expansion（行→详情卡的关系，原先完全未定义）与 Resilience（主题 / 文字长度 / 窄屏 / 减少动态效果）两节；⑫ §6 重新分配：原本该给推荐的四条给了推荐，两个「删公开母版」的动作改成决策项。
+- 2026-11-29（第三次修订，用户定下 Ledger Row 走 A1 之后）：
+  - §4.2 不再并列两种做法，按 A1 定稿；A2 降为 4.2.1 的留档（保留权衡理由）。决策点 ③ 关闭。
+  - **变体数第三次更正**：`Ledger Row` 的 `Type` 是 **12** 个取值不是 13（`Human takeover` 挪去 Participant Row、`Hidden events` 挪去 Disclosure，再并入 Voice chat 行形态），所以 Row 是 12×3 = **36**、总数 **53**。上一版写的 39 / 56 没扣掉挪走的两个 Type，第一版写的「30 → 22」更是凭印象。
+  - **挑明 A1 的一个遗留冲突并立成决策点 10**：A1 里 Tone 焊死在 Type 上，同一条 `Tool call` 没法既是「正在跑」又是「跑完了」，而这是实时流水的本职。给了三条路和推荐（(c) Tone 不动、用 loader 图标 + 关 Meta + shimmer 表达进行中），理由是代码侧 `activity-label` 已经这么做、只有两三个 Type 真有运行态。
+  - 相应地 **Tone 从五档收回四档**（Neutral / Success / Warning / Error）：Progress 是生命周期不是结果，混进 Tone 是第二次修订的错；`Color/Status/Progress` 在 Ledger 里不再使用。
+  - §6 决策项重排为 15 条（③ 已关闭，新增 10），正文引用同步。
+
