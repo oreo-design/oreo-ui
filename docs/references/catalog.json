@@ -518,6 +518,31 @@
       "limits": "Figma 侧只读节点属性与截图，未读原型交互；代码侧只跑 Oreo 亮/暗主题，未覆盖窄屏、键盘、减少动态效果。",
       "evidence": "evidence/figma-agent-message-20261129/",
       "path": "records/2026-11-29-figma-agent-message-audit.md"
+    },
+    {
+      "id": "2026-11-29-figma-menu-2-0-migration",
+      "title": "Figma · Menu 2.0 收敛与迁移（三段接力的全程记录）",
+      "date": "2026-11-29",
+      "category": "组件库改动",
+      "sources": [
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=4009-3332",
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=5359-2191"
+      ],
+      "thread": null,
+      "summary": "三个 session 接力把 Pro 库 menu 体系收敛为单一 Menu 家族：更名与 596 实例同步、四页 78 容器迁移、清重复母版、紫框统一、67 行语义图标；30 个 Type 变体当天演进为基础 Menu + 29 个 Menu / X Menu 独立预设，Menu Item 重建为 81 变体。",
+      "observations": [
+        "把场景预设做成容器的 Type 变体轴会让宽度差 4 倍的变体互换并打翻 Slot 覆写；移出组件集成独立 COMPONENT 保留原 node id，42 个实例自动跟随。",
+        "组件描述的旧文案出在 Default 变体自身 description，不在组件集上；克隆变体加回组件集不会重复属性定义。",
+        "29 个预设改为透明包装 + exposed 基础 Menu 实例后，容器样式只剩一个归属（基础 Menu 实例 7 → 69）。"
+      ],
+      "lessons": [
+        "跨 session 接力时先核 Figma 现场再续做：断点任务可能已被后续轮次以不同结构完成，照 transcript 重做会覆盖更新的工作。",
+        "场景预设的归属看生命周期：结构示范 / 产品功能 / Composer 场景分组陈列，不挤同一条变体轴。"
+      ],
+      "status": "Figma 侧已完成（2026-11-29）；Linear OREO-45 / OREO-5 各两条改动评论；Effort Ultracode 三选一待决策；代码侧未对齐。",
+      "limits": "首两段 Figma 改动无代码提交对应，依据 transcript 与 Linear 评论重建；深色主题证据未截。",
+      "evidence": "evidence/figma-menu-20261129/",
+      "path": "records/2026-11-29-figma-menu-2-0-migration.md"
     }
   ],
   "implementationReviews": [
