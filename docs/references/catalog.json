@@ -495,29 +495,31 @@
     },
     {
       "id": "2026-11-29-figma-markdown-audit",
-      "title": "Figma · Agent · Markdown 说明页审计",
+      "title": "Figma · Agent · Markdown 说明页审计（仅 Figma）",
       "date": "2026-11-29",
       "category": "Agent 工作流",
       "sources": [
         "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=5907-640"
       ],
       "thread": null,
-      "summary": "对 Figma 库 ❖ Markdown 🔵 页（说明 section 5907:640）做只读审计，并与 src/components/response 及 code-block 的 computed style 亮暗两主题对照。",
+      "summary": "对 Figma 库 ❖ Markdown 🔵 页（说明 section 5907:640）做只读审计。范围限定为仅 Figma，不含代码一致性比对。",
       "observations": [
-        "变量绑定是全库标杆：11 个母版树内 42 处可见填充全部绑本文件 Theme，0 remote、0 裸值，另有 138 处标量绑定；问题不在绑没绑，而在两端是否同一语义 token。",
-        "Code Block 两端相反：Figma 绑 Bg/Elevated 跟随主题，代码 --color-code-bg 两个主题都固定 #1C1C1C 且是刻意设计；亮色下一个浅一个深。",
-        "标题 Figma 6 级（24/20/17/16/15/14），代码只实现 h1–h4，h5/h6 无渲染器、class 为空、落回正文 14px/400。",
-        "Task 列表代码未实现：remark-gfm 的 checkbox 渲染成 13×13 原生控件、accent-color rgb(62,99,221)，且仍带 list-disc 的 bullet。",
-        "唯一的组合布局示例 Example 帧（5984:48597）摆在页面顶层而非说明 section 内，描述仍是占位 x x x；其用户气泡手搭且把 Theme 模式钉死在 Dark Oreo（explicitVariableModes），暗色下不会翻。",
-        "11 个母版 description 全空；8 个特性行左栏只有 Title，无描述与 Prop/Value caption。"
+        "变量绑定是全库标杆：页上 11 个母版树内 42 处可见填充全部绑本文件 Theme，0 remote、0 裸值，另有 138 处标量绑定；问题已不在绑没绑，而在组织与可发现性。",
+        "_Markdown List Item（5948:627）是游离母版集：parent 为 null，扫整页扫不到，却带 6 个活实例、驱动所有 Bulleted/Numbered 列表行。",
+        "唯一的组合布局示例 Example 帧（5984:48597）摆在页面顶层而非说明 section 内，描述仍是占位 x x x。",
+        "该帧的用户气泡手搭，并把 Theme 模式钉死在 Dark Oreo（explicitVariableModes），底色还绑了文字 token Text/On Inverse；切暗色时整页翻而它不翻。",
+        "12 个母版 description 全空；8 个特性行左栏只有 Title，无描述与 Prop/Value caption。",
+        "全库描边粗细不统一：抽查四页出现 0.5 / 1 / 1.2 / 1.25 / 1.5 五种。",
+        "Type=Task 正确复用了库 ❖ Check box；表格第三列母版、Divider 细线、封面表头底色三项初判问题均已排除。"
       ],
       "lessons": [
-        "explicitVariableModes 钉模式能做出「亮色看着对、切暗色就塌」的效果，属于只读可查但容易漏查的一类。",
-        "极端结论先自查：表格第三列用错母版、页面大标题字体异常、Divider 为空这三条初判都是误判，逐一回读后排除。",
-        "本仓库暗色是 .theme-dark 类而不是 data-theme，用错选择器会测出与亮色完全相同的读数。"
+        "基于页面树的扫描会漏掉 parent 为 null 的母版，必须同时从实例反查主组件。",
+        "explicitVariableModes 钉模式能做出「亮色看着对、切暗色就塌」的效果，只读可查但容易漏查。",
+        "极端结论先自查：表格第三列用错母版、页面大标题字体异常、Divider 为空三条初判都是误判，逐一回读后排除。",
+        "审计清单 G2 的底部留白 116 与现场模板不符，实测模板与 Message 页都是 72，已按「文件是权威」更正清单。"
       ],
-      "status": "建议（2026-11-29）。只读审计，Figma 与代码均未改动；MD1（Code Block 表面）与 MD2（标题音阶）需先决策。",
-      "limits": "Figma 侧无暗色截图（切 mode 需写文件），暗色结论来自 valuesByMode 只读读数；未读原型与 Smart Animate；代码侧仅 1440 宽桌面、Oreo 预设，未测窄屏/键盘/减少动态效果/流式输出。",
+      "status": "建议（2026-11-29）。只读审计，Figma 未改动。",
+      "limits": "仅 Figma，代码一致性不在本次范围。无暗色截图（切 mode 需写文件），暗色结论来自 valuesByMode 与 explicitVariableModes 只读读数；未读原型与 Smart Animate；窄屏/键盘/触屏/减少动态效果 Figma 侧无表达也未查；S2 只抽查 4 页。",
       "evidence": "evidence/markdown-20261129/",
       "path": "records/2026-11-29-figma-markdown-audit.md"
     },
