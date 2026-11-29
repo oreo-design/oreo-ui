@@ -102,7 +102,7 @@ Figma 侧通过 MCP 插件 API 读取可见节点属性（填充、描边、字�
 
 | # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Figma 与代码的变体模型不同：Figma 是 Bubble × Side × Style + 头部 Name / Time，代码是 role × variant，助手永远扁平、没有 Name / Time、没有 Dark 气泡 | `5838:6297` 属性定义 vs `message.variants.ts` | 两端无法互相描述；代码的 `MessageActions` 虽可放进任一 role，但文档示例只在助手 turn 挂 actions | P0（决策） | 二选一并写进任务卡：a) Figma 把 Side 改成 Role（User / Assistant），Style 只对 User 气泡有效；b) 代码补 `name` / `time` 头部与 `tone="dark"`。建议 a + 代码补头部 |
+| M1 | Figma 与代码的变体模型不同：Figma 是 Bubble × Side × Emphasis（原 Style，2026-11-29 已改名）+ 头部 Name / Time，代码是 role × variant，助手永远扁平、没有 Name / Time、没有强调气泡 | `5838:6297` 属性定义 vs `message.variants.ts` | 两端无法互相描述；代码的 `MessageActions` 虽可放进任一 role，但文档示例只在助手 turn 挂 actions | P0（决策） | 二选一并写进任务卡：a) Figma 把 Side 改成 Role（User / Assistant），Style 只对 User 气泡有效；b) 代码补 `name` / `time` 头部与 `tone="dark"`。建议 a + 代码补头部 |
 | M2 | 气泡视觉规格不一致 | Figma：填充 `#000@0.05`、无描边、radius 24（60% 平滑）、padding 16 / 10、与头像 gap 8。代码：`bg-base` + 1px inset ring `border-subtle`、radius 16 / 右下 6、padding 14 / 8、gap 12（computed style 见证据目录 `code/computed-styles.json`） | 同一组件两种长相 | P1 | 定一处为准（建议 Figma 的实心浅灰 + Container 圆角，代码改 `message.variants.ts`，平滑用仓库 `src/lib/surfaces.css` 的 squircle） |
 | M3 | 头像实例内有 17 层 IMAGE 填充和 0.5px `#000@0.09` 描边，Avatar slot 不是 auto-layout | `5852:6406` 及其余 5 个变体 | 母版臃肿，换头像时描边与库 Avatar 不一致 | P2 | 让 Avatar 实例使用 ❖ Avatar 自己的默认，slot 改 auto-layout |
 | M4 | Actions slot 里的 Message Actions 实例覆写 padding-left 6（`Space/x3`），母版是 4 且未绑定 | `5869:6764` vs `5565:6623` | 动作行与正文左缘对不齐的来源不唯一 | P2 | 母版定 padding 并绑定变量，实例取消覆写 |
@@ -165,6 +165,11 @@ Figma 侧通过 MCP 插件 API 读取可见节点属性（填充、描边、字�
   - Follow-up：F2（Multiple 五个状态改用库 Checkbox Small 实例，Selected 用 Active；Single Selected 改为 `Bg/Subtle` 底 + `Text/Primary` 箭头）、S2（15 个序号徽标底色改绑 `Bg/Subtle`；旧手绘勾随复选框一起移除）、F3 部分（`_Follow-up Custom Answer` 新增 Status=Input 变体：pencil-line 图标 + `Text/Primary` 正文，按设计师的脱离帧复刻）、F5（Response 默认值与两处脱离帧文案改为 `…`）、F6（Overview 示例换成 Follow-up Questions 实例，不再缩放）、F7（三个组件描述改为用法 + 属性，关键词留在末行）。
   - F4 撤回：❖ Button 母版的禁用态只有 `Status=Press, Disabled=True` 这一种，Follow-up 没有用错，是 Button 库的命名问题。
 - 未动、仍待决策或设计：M1 / A1 / A2 / A8 五项决策；Focus 态（库内 Button / Icon Button 也没有 Focus 变体，需先定库规范）；Follow-up 的 submitted / answered / loading / error 态与进度 chevron 的按钮化；M6（Design 子页无关母版迁移）与 S4（🔵 / 🚧 图例）归 owner。
+- 2026-11-29 傍晚，用户两条补充意见已改：
+  - Message 的 `Style: Light / Dark / -` 不是明暗主题，黑色气泡是强调样式 → 变体轴改为 `Emphasis: False / True / -`（`_Message Bubble` 同步为 `Emphasis: False / True`），说明文案、caption（Default bubble / Emphasized bubble）与两个组件描述同步更新。颜色绑定未动（强调底仍是 Text/Primary + Text/On Inverse，若要改为 Bg/Inverse 另定）。
+  - Message Actions 的 `State: Default / Hover / Reading / Good response / Bad response` 把 hover、播放、评价三件事混在一个轴 → 拆成 `Rating: None / Good / Bad` × `Reading: False / True`（6 个变体），时间戳由 `Show Time` 布尔控制（默认关，绑定到每个变体的 Time 帧），原 Hover 变体的 4 个实例迁到 Rating=None + Show Time 开后删除；hover 反馈只留在 `_Message Action Item` 上。
+  - 评价菜单不单独做组件 → 删除 `_Message Action Menu` 母版集及其说明页 footer，Feedback / Tap 示例直接放 ❖ Menu 实例（两个 Menu Item）；说明 section 高度与底部 footer bar 按模板重排。
+  - 对应截图：`figma-after/message-appearance-emphasis.png`、`message-actions-section-v2.png`、`message-actions-set-v2.png`。
 - 改后截图在 `evidence/figma-agent-message-20261129/figma-after/`。
 
 ## 证据与验证限制
@@ -204,5 +209,6 @@ Figma 侧通过 MCP 插件 API 读取可见节点属性（填充、描边、字�
 ## 后续修订
 
 - 2026-11-29：首次记录。
+- 2026-11-29（第三次修订）：Message 的 Style 轴改为 Emphasis；Message Actions 的 State 轴拆为 Rating × Reading + Show Time；`_Message Action Menu` 组件删除，示例直接用 Menu 实例。
 - 2026-11-29（第二次修订）：按用户要求在 Figma 里修复前三页可直接修的项，见「采用状态」；新增 `figma-after/` 截图。
 - 2026-11-29（同日修订）：首版误判「三组颜色全部未绑变量」，原因是脚本只读了 `boundVariables.fills[i].color`，而别名在 `boundVariables.fills[i]` 本身；用户指出后重扫三页，颜色绑定实际基本完整。S1 改为 remote 变量问题，S2 改为语义错位绑定，相关段落与结论同步更正。
