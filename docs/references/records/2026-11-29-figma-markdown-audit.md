@@ -127,7 +127,7 @@
 
 ## 采用状态
 
-**部分已实施（2026-11-29）。** 审计本身只读；用户看过结论后授权「全部做好」，同日在 Pro 主文件上执行了下面这些写操作。改动清单全程记录在 scratchpad `figma-changes.md`，并已同步到 Linear。
+**部分已实施（2026-11-29）。** 审计本身只读；用户看过结论后授权「全部做好」，同日在 Pro 主文件上执行了下面这些写操作。改动清单全程记录（副本在 `../evidence/markdown-20261129/figma-change-log.md`），并已同步 Linear：[OREO-68 Markdown](https://linear.app/oreo-design/issue/OREO-68/markdown) 上发了一条「Figma 改动」评论（按页面组织 / 组件复用 / 变量 token / 布局间距 / 命名 / 文案六类分组，末尾 未做），并加了 `needs-decision` 标签。该 issue 描述里原记的「Section 外面还有一个 Example frame」本轮已解决；另一项「8 个 component 没进变体集」未动。
 
 **已改**
 
