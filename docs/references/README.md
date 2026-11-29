@@ -7,6 +7,8 @@
 
 - [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md)：新增 `Overlay = None / Tooltip / Menu` 变体属性，把 hover 揭示的 Tooltip 与 Menu 做进 24×24 按钮内部；说明页改用新变体，删掉指向已删除母版的散装 tooltip 示例。
 
+- [Figma 组件审计：社区现成做法调研](records/2026-11-29-figma-audit-skill-prior-art.md)：为仓库自有 skill `oreo-figma-component-audit` 打底的 6 个来源（1 个域名已停放），列出采纳了什么、为什么不采纳社区的百分比阈值与占位规范值；规则主体来自本仓库自己的审计实践。
+
 - [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md)：Message / Message Actions / Follow-up / Ledger 四页对照 Theme 变量与代码实现，列出 remote 变量混用、状态缺口、组件复用与五项待决策；三页可直接修的项已在 Figma 改掉。
 
 - [Juliette：引用与来源联动](records/2026-11-23-shedsgns-citation-reader.md)：行内摘录预览、原句高亮、来源反向定位与完整阅读模板。
@@ -64,6 +66,7 @@
 
 | 日期 | 参考 | 重点 |
 | --- | --- | --- |
+| 2026-11-29 | [Figma 组件审计：社区现成做法调研](records/2026-11-29-figma-audit-skill-prior-art.md) | 社区审计清单、Figma lint 插件与两个第三方 skill 的规则对照；采纳结构与交互态清单，不采纳健康度评分与占位规范值。Figma MCP 自带 skill 里没有审计类。 |
 | 2026-10-09 | [Eval 与 hillclimbing：如何验证设计规则是否真的有用](records/2026-10-09-eval-hillclimbing.md) | 规则、skill 和示例能否改善 AI 产出，需要用真实任务、可信评分与独立验证来判断，不能用单次漂亮结果或已有实现的回归测试代替。 |
 | 2026-10-12 | [Disha Shah：让人和 AI 都能使用的设计规则](records/2026-10-12-disha-design-rules.md) | 组件 API 之外，还要记录选择条件、反例、替代方案、原因与检查方法，让规则能指导真实任务。 |
 | 2026-10-15 | [Quartz：把设计决策与组件一起交给 Agent](records/2026-10-15-quartz.md) | 组件、theme、规则、工作流与有限的 lint 一起分发，支持 Agent 在构建时沿用设计系统。 |
