@@ -131,21 +131,80 @@ Menu / Link Menu           Menu / Share Menu          Menu / Model List Menu
 
 ---
 
-## 3. 覆盖与缺口
+## 3. 第二轮：Menu Item 重建、Pattern 套基础 Menu、说明页（同日，按推荐的五项决策执行）
+
+### Menu Item（5291:1918）
+
+用数据定的轴：Pressed 0 个实例、Trailing=Value 0、48 个变体里 33 个没人用；`Layout` 和 `Show description` 重复管描述；`Inline Right` 其实是尾部提示；Tag 变体行高 40。
+
+| | 之前 | 之后 |
+| --- | --- | --- |
+| 变体轴 | State(4) × Trailing(8) × Checkbox(3) × Tag(2) × Layout(3) | **State(Default/Hover/Disabled) × Trailing(None/Check/Chevron/Shortcut/Switch/Value/Value Chevron/Hint/Action) × Description(None/Inline/Below)** |
+| 变体数 | 48 / 满矩阵 576 | **81 / 81，无空格** |
+| 复选框、标签 | 各占一条变体轴 | `Show checkbox`、`Show tag` 布尔 + exposed 嵌套实例 |
+| 描述 | Layout 轴 + Show description 布尔 | Description 轴；文本属性改名 `Description text` |
+| 尾部提示 | Layout=Inline Right（只能配 Trailing=None） | Trailing=Hint（用 Value 文本，单行截断） |
+| 行高 | Tag 行 40 | 全部 36（Below 为 52） |
+
+手法：先改名（保留 node id，实例自动跟随）→ 就地重排 30 个保留变体 → 克隆补齐 51 个 → 迁移约 70 个依赖旧轴的实例 → 删 18 个旧变体和两个废弃属性。
+
+过程中修掉的回归（我引入的）：克隆丢了属性绑定（回填 279 条）、10 个 Hint 行被误迁到 Below（已退回）、Inline 描述在 Value Chevron 旁折行（改单行截断）。顺带修的原有问题：Value 文字写死 60px 宽导致 "Standard" 折行；Model Picker 文案 "amswers"。
+
+核对：634 个实例逐个比对 Label / Description 的渲染与属性值，0 不一致；Menu / Composer Menu / Usage / Settings 四页没有丢失主组件的实例。
+
+| Before | After |
+| --- | --- |
+| ![before](r2-before-menu-item-master.png) | ![after](r2-after-menu-item-master.png) |
+
+### Pattern 套基础 Menu
+
+29 个 `Menu / …` 原来各抄一份容器（圆角、阴影、内边距、Search），改基础 Menu 不会跟。现在每个都是透明包装，里面只有一个 exposed 的基础 `Menu` 实例（基础 Menu 实例数 7 → 69），容器样式只有一个归属。宽度保留按内容定的固定值，最小 180（Figma 里 HUG 父级 + FILL 行不成立）。Effort Menu 的 3 个实例按原档位回填。
+
+**Mention Menu 加 People 分组**：两个人（照片头像 / 字母头像）+ 一个 Agent，20px Avatar 放进 Icon Slot。
+
+| Before | After |
+| --- | --- |
+| ![before](r2-before-mention-menu.png) | ![after](r2-after-usage-mention.png) |
+
+**Patterns 分三行**（before 是一整行 29 个）：
+
+![before](r2-before-patterns-row.png)
+
+Structure
+
+![structure](r2-after-patterns-structure.png)
+
+Product
+
+![product](r2-after-patterns-product.png)
+
+Composer
+
+![composer](r2-after-patterns-composer.png)
+
+### 说明页
+
+顺序：Overview → 8 个用法区（新增 Mention & slash）→ Menu → Item → Label → Separator → Group → Header → Search → Patterns · Structure / Product / Composer。三段用法文案改成新属性名；19 条示例说明改成实际组件名；内容长高后 Section 撑到 13919、Footer 移到底部；Composer Menu 页导语换成新名。
+
+![docs](r2-after-docs-section.png)
+
+---
+
+## 4. 覆盖与缺口
 
 | 检查 | 结果 |
 | --- | --- |
-| 图标描边 | ✅ 全库 8291 个矢量 + Menu 家族 434 个实例，均已核对数值 |
-| 图标体系统一 | ✅ Menu 家族只剩 Shortcut 键帽和品牌标两类合理例外 |
-| 实例不丢失 | ✅ Menu 42 个、Menu Item 485 个实例均保留原主组件 |
-| 预设命名 / 描述 | ✅ 29 个全部命名 + 描述 |
+| 图标描边 | ✅ 全库 8291 个矢量 + Menu 家族实例数值核对 |
+| Menu Item 变体完整 | ✅ 81/81 |
+| 实例不丢失、文字不丢 | ✅ 634 个实例逐个比对；四页无孤儿实例 |
+| Pattern 单一容器归属 | ✅ 29/29 只含一个基础 Menu 实例 |
+| 说明页结构 / 背景 / Footer | ✅ |
 | 浅色主题 | ✅ |
-| 深色主题 | ❌ 未检查（Figma 说明页只有浅色铺陈） |
-| 代码侧 | ❌ 未动，也未核对改后的 Figma 与代码的逐项差异 |
+| 深色主题 | ❌ 未截（说明页只有浅色铺陈） |
+| 代码侧 | ❌ 未动 |
 
 ### 未做
 
-- **批 2 Menu Item 变体轴重整**：只盘了现状（48 变体 / 满矩阵 576 / 覆盖 8.3%），未动。真实缺口是 `Checkbox=Unchecked` 缺 Pressed、`Checkbox=Checked` 只有 Default。把 `Checkbox` 轴改名 `Leading` 并加 `Avatar` 值需要先定头像行的度量（设计决策），且改名影响 485 个实例。
-- **批 5 说明页重排**：只追加了 Patterns 一行，没有把整页重排成「基础 → 积木 → Pattern」三段。
-- **图标库尺寸档**：这次按 20px 单点定标，没有做 16/20/24 三档母版。库里非 Menu 的地方若在 16px 用 Oreo Icon，描边仍偏粗约 25%。归 P-OREO-2。
-- **深色主题证据**：未捕获。
+- 图标库 48 画板 / 16·20·24 尺寸档：按决策交图标库负责人，未动。
+- 深色主题证据。
+- 代码侧对齐（description / hint / tag / action / max height / Mention 用 Autocomplete）是另一个任务。

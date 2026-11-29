@@ -50,3 +50,41 @@ Context→Context Menu｜Search→Search Menu｜Sections→Section Menu｜Groups
 - 批 2 Menu Item 变体轴重整：只盘了现状（48 变体 / 满矩阵 576 / 覆盖 8.3%），没有动。缺口是 Checkbox=Unchecked 少 Pressed、Checkbox=Checked 只有 Default；`Checkbox` 轴改名 `Leading` 并加 `Avatar` 值需要先定设计（头像行的度量），且改名会影响 485 个实例，留给用户决策。
 - 批 5 说明页重排：只加了 Patterns 这一行，没有重排整页的「基础 → 积木 → Pattern」三段结构。
 - 全库图标：这次只按 20px 定标改了描边，没有做 16/20/24 尺寸档；16px 用的图标理论上仍偏粗 25%（已在 Menu 家族用实例覆写补上，库里其它地方没有）。归 P-OREO-2。
+
+---
+## 第二轮（用户批准「按推荐做」，2026-11-29）
+
+### 批 2 前置勘察（Phase A，只读）
+- Menu Item 实例使用：State Pressed 0；Trailing Value 0；Checkbox 变体实例 12（含重复 id 形式）、Tag 变体 6、Inline Right 32、Stacked + Show description 26。
+- 结构：Stacked/Inline/Inline Right 三种 Text 结构；Tag 变体行高 40 是因为 Icon Slot 被拉到 20×24；Checkbox 走 SLOT `Checkbox Slot`；Tag 组件（666:3309）没有 TEXT 属性。
+
+### 批 2 · Menu Item 重建（5291:1918）
+- 轴 `State(4) × Trailing(8) × Checkbox(3) × Tag(2) × Layout(3)`，48 个变体、满矩阵 576、33 个零实例；Pressed 0 实例且代码无按下态；Layout 与 Show description 重复管描述；Inline Right 其实是尾部提示，只能配 Trailing=None；Tag 变体行高 40 → 重建为 `State(Default/Hover/Disabled) × Trailing(None/Check/Chevron/Shortcut/Switch/Value/Value Chevron/Hint/Action) × Description(None/Inline/Below)` = 81 个变体，全部存在。
+- 手法：先给 48 个变体改名（保留 id，实例自动跟随，待删的给唯一 Legacy 占位值）→ 30 个保留变体就地重排成 `Text > Line(Item, Tag, Description)` → 克隆补齐 51 个 → 迁移实例 → 删 18 个 Legacy 变体。
+- 属性：新增 `Show checkbox`（嵌套 Checkbox 实例，exposed，勾选态用它自己的 State）、`Show tag`（嵌套 Tag 实例，exposed）；`Description` 文本属性改名 `Description text`（避免和新轴重名）；删除 `Show description`、`Checkbox Slot`。
+- Inline Right → `Trailing=Hint`：右对齐提示改绑 `Value` 文本属性，放进 Line 末尾 FILL + 单行截断；32 个实例把原描述文字搬进 Value。
+- 实例迁移：checkbox 行 12、tag 行 6（含重复 id 形式）→ 基础变体 + 布尔开；Stacked + 描述开 → Description=Below（两轮共 50 次 setProperties）。
+- 修了我自己引入的三个回归：① 克隆丢了 propertyReferences，51 个新变体文字不随属性 → 按图层名从 None 源变体回填 279 条引用；② 第二轮扫描把 10 个 Hint 行（原 Inline Right，Show description 是残留值）误迁到 Below → 退回 None；③ Inline 描述在 Value Chevron 旁折成两行 → 27 个 Inline 变体描述改单行截断。
+- 顺带修的原有问题：Value 文字被写死 60px 宽（"Standard" 折行）→ 18 个 Value 变体改为随内容宽；Model Picker 文案错别字 "amswers" → "answers"。
+- 核对：634 个实例逐个比对 Label / Description 渲染与属性值，0 不一致；Menu / Composer / Usage / Settings 四页无丢失主组件的实例。
+
+### 批 3 · Pattern 改成包基础 Menu
+- 29 个 `Menu / …` 各自抄了一份容器（圆角、阴影、内边距、Search 行），改基础 Menu 它们不会跟 → 每个改成透明包装组件，里面只有一个 exposed 的基础 `Menu` 实例，原行搬进它的 Slot；Search Menu 打开 Show search；删除各自的 `Slot` / `Show search` 属性。容器样式只剩基础 Menu 一个归属（基础 Menu 实例 7 → 69）。
+- 宽度：Figma 里 HUG 父级 + FILL 行不成立，保留按内容定的固定宽，最小 180（对齐代码 `min-w-[180px]`），Create Menu 154 → 180。
+- Effort Menu 有 3 个实例各自显示不同档位 → 转换后按实例回填嵌套 Effort 的 Type（Ultracode / High / Low）。
+
+### Mention Menu · People 分组
+- 顶部加 Menu Label「People」+ 3 行：Alex Kim（Image 头像）、Sam Rivera（Alpha Bet 字母头像 S，避免两人共用一张照片）、Research Agent（Agent / Nova），头像 20px 放进 Icon Slot，Description=Inline；再加一条分隔线。嵌套 Menu 取消 400 上限，完整显示（548 高）。
+
+### 批 5 · 说明页（5359:2191）
+- 文案：Overview 补「常见菜单从 Menu / … pattern 起手」；Multiple choice、Descriptions、Tags & disabled 三段改成新属性名（Show checkbox / Description = Below / Inline / Trailing = Hint / Show tag）。
+- 19 条示例说明文字还写着旧名（如 "Menu / What's new"）→ 改成示例实际指向的组件名。
+- 新增用法区「Mention & slash」（插入符锚定、焦点留在输入框、不高亮首行），示例为 Menu / Mention Menu。
+- 母版顺序：Menu → Item → Label → Separator → Group → Header → Search → Patterns；Patterns 拆成 Structure（4）/ Product（15）/ Composer（10）三行。
+- 内容长高后 Section 还是 11367、Footer 卡在内容中间 → Section 撑到 13919，Footer 移到 13839（保持原 116 间距）。
+- Composer Menu 页导语改为新名（Menu / Composer Menu、Mention Menu、Slash Menu…）。
+
+## 未做（第二轮后）
+- 深色主题证据：说明页只有浅色铺陈，未截。
+- 图标库 48 画板 / 尺寸档：按决策 5 不动，交图标库负责人。
+- 代码侧：未动。
