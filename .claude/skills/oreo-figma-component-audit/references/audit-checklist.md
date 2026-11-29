@@ -1,7 +1,8 @@
 # Oreo Figma 组件审计清单
 
 这是 Oreo UI Figma 库审计的**唯一规则清单**。新规则追加到对应分组的末尾（编号接着往下），不要另起一份清单。
-每条写「查什么 → 怎么查 → 为什么是问题」。规则编号稳定，审计报告可以直接引用（如「违反 D2」）。
+每条写「查什么 → 怎么查 → 为什么是问题」。规则编号稳定，审计报告可以直接引用，**写成「规则 D2」**
+—— 报告里的发现编号用两字母以上的页前缀（`MSG1`、`MA3`），别用单字母，否则与这里的 A–I 分组撞号。
 
 清单是起点不是上限：组件可能有这里没写到的问题。库自己的 **📖 Contribution Workflow** 页
 （Pro 文件 `4568:45`）的「检查维度」与「交付前逐项打勾」是现场权威，与本清单冲突时以它为准，
@@ -18,13 +19,16 @@
   `frame`（见 [mcp-pitfalls.md](mcp-pitfalls.md)）。草稿页的母版会跟着发布，污染库。
 - **A2 重复与副本母版**：复制说明 section 会带出**无实例引用的副本母版**。查同名/近名的两套变体集，
   以及 `getInstancesAsync()` 为空的母版。副本会被实例误引用，改了真母版却不生效。
+  注意 `getInstancesAsync()` 只统计**本文件内**的实例 —— 已发布、被其它文件消费的母版同样返回 `[]`。
+  所以空结果只证明「本文件里没人用」，不等于它是副本；判副本还要看有没有同名真母版。
 - **A3 旧版遗留**：组件升级后旧母版、旧说明 section、「X 1.0 · Original」这类归档区应已删除或明确标注。
   查库里是否同时存在两代同角色母版。设计师和代码各挑一代就会分叉。
 - **A4 `↪ Design` 子页的无关母版**：草稿页上应只有本组件的东西。查子页顶层节点里属于别的组件的变体集。
   混在一起会被一起发布，也让审计范围失真。
 - **A5 游离实例与孤儿节点**：页面顶层不应有脱离 section 的散装实例、空帧。
 - **A6 空页与状态标记**：标了 🔵（可审）的页必须有内容；🔵 / 🚧 这类标记要有图例（通常在
-  Contribution Workflow 的「00 · Start here」）。空的 🔵 页是 owner 的待确认项，不是审计能解决的。
+  Contribution Workflow 的「00 · Start here」）；同一页同时挂 🔵（可审）和 🚧（在建）是自相矛盾，
+  要么是标记错了要么是阶段没更新。空的 🔵 页是 owner 的待确认项，不是审计能解决的。
 - **A7 发布索引与文件现状不一致**：`search_design_system` 读的是**已发布快照**。它返回的节点 id
   在文件里可能已被删。两者对不上说明库没重新发布 —— 这是一条真实发现（下游 Code Connect、
   设计师搜索都会拿到旧母版），不是读取错误。
@@ -85,8 +89,12 @@
   Inter）同样算。
 - **D7 透明度来源**：自带 alpha 的 token 直接绑；CSS 乘数透明度（`/55`、`/92`）Figma 侧绑不住，
   用定值 + opacity 并在图层名标注来源。审计时别把这类标注过的定值当成漏绑。
-- **D8 双模式都成立**：绑定正确不等于两个模式都对。只读审计不切模式（切模式要改文件），
-  所以结论以绑定为准，并在「验证限制」里写明没出暗色截图。
+- **D8 双模式都成立**：绑定正确不等于两个模式下都对。**逐模式取值是只读可查的**：
+  变量的 `valuesByMode`（按 modeId 取值，集合的 `col.modes` 给 modeId→名字），
+  以及 `variable.resolveForConsumer(node)` 给该节点实际解析出的值 —— 两个都不写文件
+  （2026-11-29 实测可用，Theme 集模式名 `Oreo` / `Dark Oreo`）。
+  所以「暗色下这处会不对」是能查实的结论，不是只能写「以绑定为准」。
+  只读审计真正做不到的是**暗色截图**（切模式要改文件），这一项写进「验证限制」。
 
 ## E · Auto Layout 与几何
 
@@ -94,9 +102,10 @@
   固定帧在内容变化时裁切或留白。
 - **E2 没有小数尺寸**：`13.52px` 这类值说明这是一份**缩放过的拷贝**（0.845 倍），不是实例。
   查整节点树的非整数宽高。
-- **E3 结构容器不带默认白底**：`figma.createAutoLayout()` 默认不透明白底。审计时查
-  「FRAME 且 fills 为单个未绑定、不透明、纯白 SOLID」的结构容器 —— 它会把父卡片的底色整块盖住，
-  小样上看着像「卡片没底色」。
+- **E3 结构容器不带默认白底**：新建的 frame 默认带一层不透明白色填充，脚本搭出来的结构容器
+  （body / meta / row / grid / section）不显式清掉就会把父卡片的底色整块盖住，小样上看着像
+  「卡片没底色」，实际是子容器盖住了。审计时查「FRAME 且 fills 为单个未绑定、不透明、纯白 SOLID」
+  的结构容器 —— 这个判据能精确命中默认白底，同时放过所有绑定色、渐变、半透明。
 - **E4 浮层不进原子组件**：tooltip 不是按钮的一部分。24×24 的 Item 里塞 46×25 的 tooltip 会溢出边界、
   影响实例布局。浮层放示例层，用绝对定位实例。
 - **E5 绝对定位子层**：`layoutPositioning = 'ABSOLUTE'` 的子层挪进 auto-layout 后若没改回 `'AUTO'`，
@@ -130,9 +139,14 @@
 - **G3 语义化图层名**：不留 `Frame 2147239004`、`Floating Chip Text`（复制模板的残留）、
   `Icons`（实际是 Time 帧）。图层名是代码映射的依据，自动名要猜。
 - **G4 caption 与帧名对齐**：caption 写「No avatar」而帧叫「No identity」，读文档时对不上。
-- **G5 布局模式有示例**：组件规则四部分里的「布局模式」常被漏审 —— 组件在真实宿主里的最大宽度、
-  堆叠、相邻元素、连续多个的样子。只有单实例示例就是一处缺口。
+- **G5 布局模式有示例**：组件规则四部分（仓库 `src/lib/component-rules.ts` 的 `ruleParts`：
+  `atomic` 属性与变体 / `states` 交互与状态 / `copy` 文案与内容 / `layout` 组合与布局）里的
+  **layout** 最常被漏审 —— 组件在真实宿主里的最大宽度、堆叠、相邻元素、连续多个的样子。
+  只有单实例示例就是一处缺口。审的时候把该组件在 `component-rules.ts` 里的条目与说明页逐部分对账。
 - **G6 右缘不越界**：母版集移进 footer 后别超出 section 宽。
+- **G7 模板/示例要与母版挂上**：`↪ Design` 页或说明页里存在「Template – Conversation」这类组合示例，
+  但没有与母版或说明 section 建立关系（不是实例、不在 footer、说明里不提），等于这份布局证据对
+  代码实现不可见。有示例但没挂上，和没有示例一样算缺口。
 
 ## H · 文案与描述
 
@@ -160,22 +174,34 @@
 - **I6 共享消费者**：代码侧的修改若落在共享组件上，列出同角色消费者；不要为一处差异加一个新 variant。
 - **I7 代码侧验证条件写明**：主题（Oreo 亮/暗，其它预设未覆盖）、viewport、是否跑了键盘/窄屏/
   减少动态效果。未覆盖的写进「验证限制」。
+- **I8 同一语义 token 两端取值一致**：绑对了变量不等于两端长得一样。把 Figma 的 Theme 变量集
+  （Pro 文件 `VariableCollectionId:2:20707`，Oreo / Dark Oreo 双 mode）的 `valuesByMode` 实际取值
+  与仓库 `src/index.css` 的同语义 token 对照 —— 两边都叫 `Bg/Subtle` / `--bg-subtle` 而值不同，
+  是比「没绑变量」更难发现的一类分叉。几何数值的两端对比归 I2，这条管的是 token 取值本身。
+- **I9 动效与原型不在本审计范围**：只读审计读不到原型交互与 Smart Animate，也不比对
+  `src/lib/motion.ts`。遇到说明页声明了过渡/动效，记一句「未核」进验证限制，不要凭静态属性下结论；
+  真要审动效走仓库的 `review-animations` / `improve-animations`。
 
 ---
 
-## 外部参考来源
+## 规则来自哪里
 
-查于 2026-11-29。这些是社区做法，不是本库规范；采纳的部分已并进上面的规则，**采纳不等于它们成为权威**。
+**本库自己的依据**（权威）：
 
-| 来源 | URL | 取了什么 / 没取什么 |
-| --- | --- | --- |
-| Lenka Studio，Figma 审计工作流（文章署日期 2026-08-27） | https://lenkastudio.com/blog/how-to-build-design-system-audit-workflow-figma | 取：变体态清单（Default / Hover / Focused / Disabled / Error / Loading）、按使用量分优先级、零使用量母版是删除候选。未取：hardcoded <5%、token coverage >80% 这类阈值与「返工降 30–50%」—— 作者自述来自「内部数据」，无来源，且单组件审计用不上百分比 |
-| Design Lint 插件（destefanis/design-lint，README 无日期） | https://github.com/destefanis/design-lint | 取：按 fill / text / effect / stroke / radius 分类检查，按节点类型分别处理，跳过锁定层与 group。注意：README 里**没有**间距刻度检查，Lenka 文章声称有 —— 未经核实，本清单的 D5 依据是本库自己的 `Space/*` 变量 |
-| Figma Console MCP（页面版本 2.3.1，changelog 指向 2026-11-26） | https://figma-console-mcp.southleft.com/ | 取：parity 检查的对比维度（color / spacing / typography / tokens / component API / accessibility）印证了 I 组。未取：六类健康度评分（Naming & Semantics 等）与 84/100 这类分数 —— 页面未给出各类下的具体检查项与权重 |
-| `pm-claude-skills` 的 figma-component-audit skill（无日期） | https://raw.githubusercontent.com/mohitagw15856/pm-claude-skills/main/plugins/pm-figma/skills/figma-component-audit/SKILL.md | 取：每条发现给 before/after、按 impact-to-effort 排修复顺序、反模式「别只审视觉，要审交互态」。未取：10 分制评分与固定的 PascalCase 命名约定 —— 本库的命名现状是 `❖ 组件名` 页 + `_` 私有原子 |
-| skill.design，figma-design-system-auditor（无日期，站方自述为社区模板） | https://skill.design/skills/figma-design-system-auditor | 取：report 里每条引用被违反的规则 + current vs expected + 修法。未取：模板里的 4px 栅格、12/14/16/20/24/32 字阶、44×44 触控区 —— 那是占位示例值，本库有自己的 `Space/*`、文字样式与控件尺寸 |
-| Figma，AI design system audit（无日期） | https://www.figma.com/solutions/ai-design-system-audit/ | 取：其 FAQ 列的审计范围（component usage and detachment、color/typography consistency、spacing patterns、token application、variant coverage）与 A/C/D/F 组一致。页面是营销文案，没有具体规则清单 |
+- `docs/references/records/2026-11-29-figma-agent-message-audit.md` —— Message / Message Actions /
+  Follow-up / Ledger 四页审计，上面大部分规则的现实来源。
+- 库内 **📖 Contribution Workflow** 页的检查维度与交付清单（按页名找；Pro 主分支上是 `4568:45`）。
+- 仓库 `src/lib/component-rules.ts`（四部分规则）、`src/index.css`（token）、`src/lib/catalog.ts`（组件索引）。
+- `~/.claude/skills/ui-consistency-review/references/review-contract.md` —— 个人设计反馈的唯一记录。
 
-本库自己的依据（权威高于上表）：`docs/references/records/2026-11-29-figma-agent-message-audit.md`
-（Message / Message Actions / Follow-up / Ledger 四页审计，S1–S6 / M1–M6 / A1–A8 / F1–F7 的现实来源）、
-库内 **📖 Contribution Workflow** 页 `4568:45`、`~/.claude/skills/ui-consistency-review/references/review-contract.md`。
+**社区现成做法**的调研（6 个来源、各自的 URL 与日期、采纳与不采纳的逐条理由）归档在
+[docs/references/records/2026-11-29-figma-audit-skill-prior-art.md](../../../../docs/references/records/2026-11-29-figma-audit-skill-prior-art.md)，
+不在这里复述。社区做法不是本库规范，采纳过的部分已并进上面的规则。
+
+**明确不采纳**，别从社区来源重新引进来：
+
+- **百分比与评分**：hardcoded 层 <5%、token coverage >80%、健康度 84/100、10 分制。
+  单组件审计里没有意义，来源的阈值也无出处。用严重度分组代替打分。
+- **占位规范值**：4px 栅格、12/14/16/20/24/32 字阶、44×44 触控区、radius 白名单 `[0,2,4,8,16,24,32]`。
+  本库有自己的 `Space/*`、`Radius/*` 与文字样式阶梯，照搬会误判。
+- **PascalCase 组件命名约定**：本库现状是 `❖ 组件名` 页 + `_` 前缀私有原子。

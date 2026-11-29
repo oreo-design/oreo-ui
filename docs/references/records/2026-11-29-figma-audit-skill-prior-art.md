@@ -60,24 +60,48 @@ A1–A8 / F1–F7、库内 **📖 Contribution Workflow** 页（`4568:45`）的�
 
 - `SKILL.md` —— 触发条件（中英双语）、只读硬规则、七步流程（解析 URL → `create_session` →
   `get_metadata` 摸结构 → `get_screenshot` 看渲染 → 读属性与绑定 → 对代码 → 按严重度出报告 → 交接）。
-- `references/audit-checklist.md` —— 唯一规则清单，9 组 59 条（A 母版与页面组织 / B 变体轴与属性命名 /
-  C 状态覆盖 / D 变量与 token 绑定 / E Auto Layout 与几何 / F 组件复用 / G 说明页版式 /
-  H 文案与描述 / I Figma↔代码一致性），末尾是上表的来源与采纳理由。
-- `references/mcp-pitfalls.md` —— 13 条读取坑 + 一段可跑的只读读取脚本。
+- `references/audit-checklist.md` —— 唯一规则清单，9 组 62 条（A 母版与页面组织 7 / B 变体轴与属性命名 7 /
+  C 状态覆盖 8 / D 变量与 token 绑定 8 / E Auto Layout 与几何 7 / F 组件复用 5 / G 说明页版式 7 /
+  H 文案与描述 4 / I Figma↔代码一致性 9）。文末只记「规则来自哪里」与明确不采纳的三类，
+  社区来源的逐条取舍留在本文，不在清单里复述。
+- `references/mcp-pitfalls.md` —— 14 条读取坑 + 定位页的小片段 + 一段实跑过的只读读取脚本。
 
 ## 证据与验证限制
 
-- 脚本实跑过：2026-11-29 在 Pro 文件 `9DedWc3BMXrLdlN44jBIFz` 的 Message 集 `5838:6297`
-  （67 节点，只读，无写操作）跑完 `references/mcp-pitfalls.md` 里那段脚本的全部 API 路径，零报错；
-  读数佐证 Message 16/16 填充绑本地 `Theme`、0 remote，与上一份审计一致。
-- **一条旧记录被实测推翻**：个人记忆里「在变体 COMPONENT 上读 `componentPropertyDefinitions` 会抛错」，
-  本次在 Message 变体子节点上读**没有抛错**，返回了父集的 11 个属性键。pitfalls 第 4 条已按实测改写，
-  仍建议读在 COMPONENT_SET 上并加 `try/catch`（抛错会让整段脚本回滚）。
-- 未验证：skill 的触发准确率没有跑 eval；清单里的 60 条规则只有被 2026-11-29 那次审计实际用到的那部分
-  有现场证据，其余来自记忆笔记与社区来源，属于待下次审计检验的假设。
+- **脚本实跑过两轮**（只读，无写操作）：2026-11-29 在 Pro 文件 `9DedWc3BMXrLdlN44jBIFz` 的
+  Message 集 `5838:6297`（67 节点）与 `_Message Bubble` `5851:6408`（7 节点）上跑完
+  `references/mcp-pitfalls.md` 的全部 API 路径，零报错。读数佐证 Message 16/16 填充绑本地 `Theme`、
+  0 remote、0 裸值，与上一份审计一致；62 处标量绑定命中；Theme 集模式为 `Oreo` / `Dark Oreo`。
+- **派了两个独立子代理审查（API 正确性 / 可执行性与触发）。实测推翻与采纳的结论：**
+  - 一条旧记录被实测推翻：记忆里「在变体 COMPONENT 上读 `componentPropertyDefinitions` 会抛错」，
+    两次在变体 `5838:6298`（已确认 `parent.type === 'COMPONENT_SET'`）上读**都没抛**，返回父集 11 个键。
+    审查代理按 Figma 文档与论坛主张这里应当抛错，但实测优先 —— pitfalls 第 4 条两种行为都记下，
+    并要求读在 COMPONENT_SET 上加 `try/catch`。
+  - 实测确认的真错并已修：`JSON.stringify({v: figma.mixed})` 返回 `{}`，所以 `cornerRadius` /
+    `strokeWeight` 这类 `number | mixed` 字段不守卫就会把「四角各异」读成「没有半径」；
+    渐变的变量别名在 `gradientStops[j].boundVariables.color`，原脚本会把绑了变量的渐变报成未绑；
+    标量键只列了 9 个导致 62 处绑定全读不到；节点级 `visible` / `opacity` 没读，隐藏层的填充会被
+    算进「可见颜色处数」的分母。
+  - 文档核对后修掉的事实错误：`figma.createAutoLayout()` 这个 API 不存在（E3 改为只描述白底默认值）；
+    `getInstancesAsync()` 只统计本文件内实例，已发布被外部消费的母版同样返回 `[]`（A2 补了这条边界）；
+    `get_design_context` 不是 `get_metadata` 超时的轻量替代，且调用前必须先载入 `/figma-design-to-code`；
+    `get_screenshot` 默认只给短时 URL + curl 指令、`maxDimension` 默认 1024（会把 1261 宽的说明页压糊）。
+  - D8 原本写「只读审计不切模式，结论以绑定为准」，与 pitfalls 要求的逐模式核对自相矛盾。
+    实测 `valuesByMode` 与 `resolveForConsumer(node)` 都是只读可用的，已改为：逐模式取值可查实，
+    只读做不到的只有暗色截图。
+  - `absoluteTransform` 在非当前页陈旧这条只是现场观察、文档没写，已降级标注；同时补了文档化的真限制
+    （`dynamic-page` 下非当前页要先 `page.loadAsync()`，`loadAllPagesAsync` 本环境不支持）。
+  - 可执行性缺口已补：链接通常指 section 而半数规则挂在 PAGE 上（补了沿 `.parent` 走到 PAGE 的片段）；
+    代码对应物改为走 `src/lib/catalog.ts` 索引，四部分规则指向 `src/lib/component-rules.ts`；
+    headless 指路改对（本仓库无 Playwright，借 npx 那份；5199 常被别的 worktree 占，必须 `--strictPort`
+    或换端口，不借用）；Contribution Workflow 不再写死 `4568:45`；发现编号改用两字母以上页前缀，
+    避免与清单的 A–I 分组撞号。
+- 未验证：skill 的触发准确率没有跑 eval。清单 62 条里只有被 2026-11-29 那次审计实际用到的那部分有现场
+  证据，其余来自记忆笔记、文档核对与社区来源，属于待下次审计检验的假设。
 - 未验证：Designilo 那条来源的正文内容（域名已停放），不作为任何规则的依据。
-- 本次没有改组件代码、没有写 Figma、没有同步 Linear（审计 skill 默认只读，无改动可记）。
+- 本次没有改组件代码、没有写 Figma、没有同步 Linear（审计 skill 默认只读，本次只跑了读取脚本）。
 
 ## 后续修订
 
-- 2026-11-29：首版。清单按实际审计补充；社区来源表只在新增来源时追加，旧判断保留。
+- 2026-11-29：首版，含两轮独立审查后的修订（上节逐条记录）。
+  清单按实际审计补充；社区来源的取舍留在本文，新增来源时追加，旧判断保留。
