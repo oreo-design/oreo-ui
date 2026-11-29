@@ -1,0 +1,199 @@
+# Figma · Agent · Message 蓝点页审计（Message / Message Actions / Follow-up / Ledger）
+
+- 原分析日期：2026-11-29
+- 原始来源 URL：https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=5870-205（文件 `9DedWc3BMXrLdlN44jBIFz`，「🚧 Oreo Agentic UI Library - Pro version」）
+- 作者／产品：Oreo UI Figma 库，Agent · Message 分组下四个带 🔵 的组件页（Design 署名 @Nicole / @jingwen / @Stella / @Yiqi）
+- 分类：Agent 工作流 · 设计评审（只读，未改 Figma，未改组件代码）
+- 代码基线：`22972e9`（main，worktree 分支 `claude/agent-message-blue-dot-audit-7d5a53`）
+
+## 审计范围与依据
+
+| 页面 | 页 id | 说明 section | 托管母版 | 代码对应 |
+| --- | --- | --- | --- | --- |
+| ❖ Message 🔵 🚧 | `4006:6` | `5870:205` | Message `5838:6297`（Bubble × Side × Style，6 变体）、_Message Bubble `5851:6408` | `src/components/message`，文档路由 `/message` |
+| ❖ Message Actions 🔵 | `5561:4022` | `5616:9170` | Message Actions `5565:6586`（State 5 态 + Show Time）、_Message Action Item `5565:6577`、_Message Action Menu `5565:6638` | `MessageActions / MessageAction / MessageCopyAction`（同目录） |
+| ❖ Follow-up questions 🔵 | `4897:2749` | `4901:7662` | Follow-up Questions `4927:1640`（Selection × Layout）、_Follow-up Option `4925:1399`、_Follow-up Custom Answer `4925:1425` | 无同名组件；最近同角色 peer 是 `agent-task-queue` 里的 `TaskClarification`（分步提问「n / N」、单选选项、自定义输入、Back / Next，catalog `task-clarification`），其次 `confirmation`、`multi-select-menu` |
+| ❖ Ledger 🔵 | `6068:15760` | 空画布 | 无 | 无 |
+
+依据来自文件自身的「📖 Contribution Workflow」页（`4568:45`，建议 v1 · 2026.09.15）：步骤 03 Design review 的输出格式「问题｜证据与节点｜影响｜优先级｜建议最终态」，「检查维度」（default / hover / Press（按下）/ focus-visible；selected / disabled；数据与 AI 场景态；variant / size / 图标 / 主题 / 文字长度；窄屏 / 键盘 / 减少动态效果）与「交付前逐项打勾」（Figma 可编辑、属性与实例完整、代码复用、预览调用真实组件、双端互链）。另对照 Theme 变量集（`VariableCollectionId:2:20707`，Oreo / Dark Oreo 两个模式）与本仓库 tokens（`src/index.css`）。
+
+Figma 侧通过 MCP 插件 API 读取可见节点属性（填充、描边、字号、变量绑定、组件属性定义）并截图；代码侧用 headless Chromium（视口 1280×900，deviceScaleFactor 2；section 截图为元素裁切）渲染 `/message` 的 Playground 与 Doc 视图，Oreo 主题亮 / 暗各一遍并读取 computed style（存于证据目录 `code/computed-styles.json`）。文件里 🔵 / 🚧 没有图例（Welcome、Contribution Workflow 都没有定义），本文按「🔵 = 设计侧认为可审 / 可交付」理解。
+
+## 实际看到了什么
+
+### ❖ Message
+
+![Figma Message 组件集：Light / Dark 气泡与无气泡，左右两侧](../evidence/figma-agent-message-20261129/figma/message-set.png)
+
+- 变体轴 Bubble（True / False）× Side（Left / Right）× Style（Light / Dark / -），属性 Avatar（实例替换）、Name、Time、Show time / avatar / name / actions、Blocks（slot，默认一个 Markdown / Paragraph）。
+- 气泡：填充 `#000000@0.05`（Light）或 `#000000`（Dark，文字 `#ffffff`），radius 24 绑定 `Radius/Container`（描述写 60% smoothing），padding 16 / 10 绑定 `Space/x8`，无描边。
+- 头部：Name `Label/Small` 12 Medium `#646464`，Time `#838383`，gap 6 绑定 `Space/x3`；头像 32，与内容 gap 8 绑定 `Space/x4`；Content 内 gap 8。
+- Actions slot 默认隐藏，内含 Message Actions 实例，但实例覆写了左 padding 6（`Space/x3`），母版是 4 且未绑定变量。
+- 文字正文 `Body/Large` Mona Sans 14；所有颜色都是原始色值，没有任何一处绑定 `Color/*` 变量。
+
+代码侧（`/message`，Oreo 亮 / 暗）：
+
+![代码 Message：用户气泡 + 助手扁平](../evidence/figma-agent-message-20261129/code/light-pair.png)
+
+![代码 Message：带头像，暗色](../evidence/figma-agent-message-20261129/code/dark-avatar.png)
+
+- `role` user / assistant × `variant` bubble / flat；用户气泡 `bg-base` + 1px inset ring `border-subtle`，radius 16 / 右下 6，padding 14 / 8（水平 / 垂直），最大宽 85%；助手永远扁平全宽。头像列 gap 12，无 Name / Time，无 Dark 气泡。
+
+### ❖ Message Actions
+
+![Figma Message Actions 五个 State](../evidence/figma-agent-message-20261129/figma/message-actions-set.png)
+
+![Figma Feedback：Rate 菜单与 Good / Bad response](../evidence/figma-agent-message-20261129/figma/message-actions-feedback.png)
+
+- 三个动作：copy、rate（评价，单图标，Tap 后弹 `_Message Action Menu`：Good response / Bad response）、volume-2（Reading 态换 circle-stop）。Hover 态在行尾显示时间戳「Tuesday 10:40 AM」。
+- `_Message Action Item` 24×24，padding 4，radius 6；Default 图标 `#838383`，Hover 底 `#000000@0.04` + 图标 `#000000`，并把 Tooltip 实例直接放在 Hover 变体里。
+- 时间戳 Inter Regular 10，未挂文字样式；菜单项 Inter Medium 14（挂的样式是 Label/Medium = Mona Sans 13，已被覆写），radius 变量 `radius/m` 不属于 Theme 集合。
+- 说明文案：「Actions remain available below the response. The timestamp is optional on response hover.」
+
+代码侧（hover 后）：
+
+![代码 Message actions：copy / regenerate / thumbs up / thumbs down](../evidence/figma-agent-message-20261129/code/light-actions-hover.png)
+
+- 动作行默认 `opacity 0`，整条 turn hover / focus-within 才显示；按钮是 `IconButton tertiary sm rectangle`（28×28，radius 8，图标 `#646464`），gap 2，上 padding 4；copy 自带 copy → check 切换；没有朗读、没有时间戳。仓库没有共享 Tooltip 组件（`linked-documents` 直接用 Base UI Tooltip 自带局部样式）。
+
+### ❖ Follow-up questions
+
+![Figma Follow-up Questions 四个变体：Multiple / Single × Detailed / Compact](../evidence/figma-agent-message-20261129/figma/follow-up-set.png)
+
+![Figma _Follow-up Option 十个状态](../evidence/figma-agent-message-20261129/figma/follow-up-option-set.png)
+
+- 卡片白底、描边 `#000000@0.12` 0.5、radius 16（`Radius/Card Medium`）；标题 `Label/Large`，右上「‹ 1 of 3 ›」`Label/Medium` `#a8a8a8`；选项 radius 12（`Radius/Card Small`）padding 8，序号徽标 20×20 radius 6 底 `#000000@0.05`；描述 `Body/Medium` `#838383`；底部 `_Voice Button`（Icon Button Ghost 32）+ Skip（Button Secondary）+ Send（Primary，禁用；Single 变体没有 Send，由选项本身提交）。
+- Option：Multiple 用自绘 16px 复选框（radius 5，描边 0.12，lucide/check；Selected 黑底白勾）；Single 用 lucide/arrow-right 代替单选，Default 隐藏箭头、Hover / Press / Selected 显示箭头；Hover 底 0.02、Press 0.05；Disabled 为整体 opacity 0.4，不改任何填充。
+- Notice（「? Notice」行）是 Follow-up Questions 的布尔属性 `Show Notice` + 文本 `Notice`，母版四个变体默认关闭，只在 section 示例 `4928:1818` 打开。
+- Custom Answer（Other…）Status 只有 Default / Hover / Press / Selected / Disabled；正在输入的状态（pencil-line + 「 Describe...」）只画在 detached 示例帧 `5620:2417`。
+- 组件描述填的是搜索关键词（「Clarification card, Follow-up prompt, … 追问, 澄清问题」），不是用法说明。
+
+### ❖ Ledger
+
+页 `6068:15760` 和子页「↪ Design @Yiqi」`6068:15761` 都是空画布（`get_metadata` 返回无子节点）。
+
+## 实现方式
+
+- Figma：三组都用 Auto Layout + 变体集 + 布尔 / 文本 / 实例替换 / slot 属性组织，间距与圆角绑定 Theme 的 `Space/*`、`Radius/*` 变量，颜色全部是原始值；Message Actions 的评价菜单与 Follow-up 的复选框是手搭，而非库内 Menu / Check box 实例。
+- 代码：`Message` 用 `tv` slots（root / body / content / actions）+ `role` × `variant`，样式走 `src/index.css` 的语义 token；动作按钮复用 `IconButton`；没有 Follow-up 组件，`agent-task-queue` 模式内部有一份 `TaskClarification`（分步提问、单选、自定义输入、pending / 校验 / 错误态）；`confirmation` 提供可复用的卡壳（`oreo-paper-card`，radius 16，`border-subtle` 描边，`shadow-panel`，右对齐 footer）。
+
+![代码 confirmation：Follow-up 卡片的同角色 peer（亮色）](../evidence/figma-agent-message-20261129/code/light-confirmation-peer.png)
+
+## 问题清单（问题｜证据｜影响｜优先级｜建议最终态）
+
+优先级：P0 阻塞 / 需先决策；P1 必须修改；P2 可选优化。
+
+### 跨页系统性问题
+
+范围：上表三页的说明 section 与全部托管母版（Ledger 空页除外）。
+
+| # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
+| --- | --- | --- | --- | --- | --- |
+| S1 | 三组组件的颜色全部是原始色值，没有绑定 Theme 的 `Color/*` 变量；间距和圆角却绑定了 `Space/*`、`Radius/*` | Message 文字 `#646464` / `#838383`、气泡 `#000000@0.05`；Action Item 图标 `#838383`、hover `#000000@0.04`；Follow-up 描边 `#000000@0.12`、进度 `#a8a8a8`，所有节点 `boundVariables.fills` 为空 | 推断：切到 Dark Oreo 模式时颜色不会跟随（依据 `boundVariables.fills` 为空，未切模式截图），Welcome 宣称的 Light & dark 不成立；代码侧 token 无法从 Figma 直接映射 | P0 | 按以下映射绑定：`#000000`→Color/Text/Primary；`#646464`→Text/Secondary；`#838383`→Text/Tertiary；`#a8a8a8`→Text/Placeholder；`#bbbbbb`→Text/Disabled；`#ffffff` 卡片 / 菜单底→Bg/Surface；Light 气泡 `#000@0.05`→Bg/Subtle；Dark 气泡 `#000`→Bg/Inverse + Text/On Inverse；描边 `0.12`→Border/Default，`0.09`→Border/Subtle；hover→Interaction/Hover，press→Interaction/Press |
+| S2 | hover / press 反馈层透明度各写各的 | Follow-up Option hover 0.02 / press 0.05；Action Item hover 0.04；Theme 定义 Hover 0.02、Press 0.05；代码 `--color-state-hover` 0.02（`#00000005`）、press 0.05 | 同一库里相邻组件 hover 深浅不一 | P1 | 统一用 Interaction/Hover、Interaction/Press 两个变量，反馈层叠加在当前底色上 |
+| S3 | 按「检查维度」三组都缺 focus-visible 与键盘态；Message Actions 缺 pressed / disabled / copied；Follow-up 缺 loading / submitted / error | 各组件集变体清单（见下） | 代码实现时无依据，只能自行发明 | P1 | 每个可交互原子至少补 Focus 变体（可复用 `Color/Border/Focus`），其余按各节 |
+| S4 | 页面状态标记无图例：🔵 / 🚧 在 Welcome、Contribution Workflow 都没定义；❖ Message 同时挂 🔵 和 🚧；Ledger 挂 🔵 但是空页 | 页面列表；`0:1`、`4568:45` 文本全文检索 | 审核人无法判断哪些页真的待审 | P2 | 在 Contribution Workflow「00 · Start here」加一行图例，并把 Message / Ledger 的标记改到真实阶段 |
+| S6 | 组件规则四部分里「布局模式」未被审到：Message 在对话流里的最大宽度与堆叠、Follow-up 卡片相对 turn 的位置、多张卡片连续出现 | 三页说明 section 都只有单实例示例；Figma Message 的 Design 子页有「Template – Conversation」但未与母版链接 | 代码实现时只能按 docs 示例的 `max-w-xl` 猜 | P2 | 每页补一个「在对话流中」示例（真实宽度、相邻 turn），并在描述里写最大宽度规则 |
+| S5 | 说明 section 与组件内残留模板 / 自动命名 | 标题层叫「Floating Chip Text」（`5870:216`、`5616:9182`）；Follow-up 内大量「Frame 2147239004」；Message Actions 的 Hover 示例帧仍叫「Example / Default」，Time 帧在三个变体里叫「Icons」 | 违背工作流「语义分组」要求，代码映射时需要猜 | P2 | 按角色重命名（Heading / Answers / Time / Progress…） |
+
+### ❖ Message
+
+范围：页 `4006:6` 的说明 section 与 6 个变体母版、`_Message Bubble` 2 个变体；对照代码 `src/components/message` 与 `/message` 亮 / 暗渲染。验证方式：改完后重跑 `/message` 亮 / 暗截图与 computed style 对比，Figma 侧切 Dark Oreo 模式截三组。
+
+| # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Figma 与代码的变体模型不同：Figma 是 Bubble × Side × Style + 头部 Name / Time，代码是 role × variant，助手永远扁平、没有 Name / Time、没有 Dark 气泡 | `5838:6297` 属性定义 vs `message.variants.ts` | 两端无法互相描述；代码的 `MessageActions` 虽可放进任一 role，但文档示例只在助手 turn 挂 actions | P0（决策） | 二选一并写进任务卡：a) Figma 把 Side 改成 Role（User / Assistant），Style 只对 User 气泡有效；b) 代码补 `name` / `time` 头部与 `tone="dark"`。建议 a + 代码补头部 |
+| M2 | 气泡视觉规格不一致 | Figma：填充 `#000@0.05`、无描边、radius 24（60% 平滑）、padding 16 / 10、与头像 gap 8。代码：`bg-base` + 1px inset ring `border-subtle`、radius 16 / 右下 6、padding 14 / 8、gap 12（computed style 见证据目录 `code/computed-styles.json`） | 同一组件两种长相 | P1 | 定一处为准（建议 Figma 的实心浅灰 + Container 圆角，代码改 `message.variants.ts`，平滑用仓库 `src/lib/surfaces.css` 的 squircle） |
+| M3 | 头像实例内有 17 层 IMAGE 填充和 0.5px `#000@0.09` 描边，Avatar slot 不是 auto-layout | `5852:6406` 及其余 5 个变体 | 母版臃肿，换头像时描边与库 Avatar 不一致 | P2 | 让 Avatar 实例使用 ❖ Avatar 自己的默认，slot 改 auto-layout |
+| M4 | Actions slot 里的 Message Actions 实例覆写 padding-left 6（`Space/x3`），母版是 4 且未绑定 | `5869:6764` vs `5565:6623` | 动作行与正文左缘对不齐的来源不唯一 | P2 | 母版定 padding 并绑定变量，实例取消覆写 |
+| M5 | 文案 / 杂项：「Message / No identity」帧的 caption 写「No avatar」；页面外游离实例 `6059:6577` | `5870:334` / `5870:337`；页 `4006:6` 顶层 | 读文档时标签对不上 | P2 | 改 caption，删或归位游离实例 |
+| M6 | ↪ Design @Nicole 子页堆了与 Message 无关的母版集（ListRow、Card、Carousel、EntityCard、两份 Free/Prompt） | `4006:4129` 顶层 37 个节点、45 个母版 | 这些属于 Interactive card / Media（🚧）范围，混在 Message 草稿页容易被一起发布 | P2 | 迁到对应组件的 Design 子页或加「不随 Message 发布」标注 |
+
+### ❖ Message Actions
+
+范围：页 `5561:4022` 的说明 section、Message Actions 5 个 State、`_Message Action Item` 2 态、`_Message Action Menu`；对照代码 `MessageActions / MessageAction / MessageCopyAction` 与 `IconButton`。验证方式：定稿后对照 `/message` 的 actions section hover / focus 录屏，Figma 侧核对 Menu 实例与 Item 各态。
+
+| # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
+| --- | --- | --- | --- | --- | --- |
+| A1 | 可见性策略相反：Figma 说明「Actions remain available below the response」（常驻，hover 只加时间戳）；代码是整条 turn hover / focus 才淡入 | `5616:9202`；`message.variants.ts` actions `opacity-0 group-hover/message:opacity-100` | 行为级分歧，影响所有对话模板 | P0（决策） | 二选一并写进组件描述与代码 docs：a) 保持 hover + focus-within（代码现状，已有键盘路径），但要补触屏 tap 入口；b) 常驻，则要核对与正文的静止密度。两者都不应再叠一套 hover 时间戳 |
+| A2 | 动作集合不同：Figma copy / rate 菜单 / read aloud；代码 copy（含 ✓ 反馈）/ regenerate / 👍 / 👎 | `5565:6586` 变体；`src/pages/MessageDocs.tsx` | 两端功能互不覆盖；Figma 没有 copied 反馈，描述却写「clear feedback for each action」 | P1 | 定最终集合（建议 copy✓ · 评价 · 朗读 · 重新生成可选），评价是内联双按钮还是菜单二选一，不要两边各一套 |
+| A3 | 时间戳重复且不合规范：Actions hover 时间戳 Inter Regular 10 未挂样式；Message 头部已有 Time（Label/Small 12） | `5565:6593`；`5852:6411` | 库里最小字号样式是 12，Inter 10 是孤例；同一信息两处 owner | P1 | 去掉 Actions 里的时间戳，由 Message `Show time` 负责；若必须保留，用 Body/Small 并绑 Text/Tertiary |
+| A4 | Rate 菜单是手搭的，不是 ❖ Menu 实例 | `5565:6639` 内 Menu Item 为普通 frame，Inter Medium 14 覆盖 Label/Medium，radius 变量 `radius/m` 来自 Theme 之外 | 与 2026-11-29 刚迁完的 Menu 2.0（母版 `5367:3537`）脱节 | P1 | 换成 Menu + Menu Item 实例，图标用 Start Icon |
+| A5 | 状态缺口：Item 只有 Default / Hover；Good / Bad response 态的 thumbs 图标仍是 `#838383`，与未选无色差 | `5565:6577`；`5565:6609` / `5565:6616` | 「selected rating stays visible」只靠图标形状辨认；无 pressed / disabled / focus | P1 | 补 Press（Interaction/Press）、Focus、Disabled、Selected（Text/Primary 或实心图标） |
+| A6 | Hover 变体内嵌 Tooltip 实例（24×24 组件里放 46×25 的 tooltip，层名「Rate response」文案「Copy」） | `5565:6582` | tooltip 溢出组件边界，影响实例布局；tooltip 不是按钮的一部分 | P2 | tooltip 放到示例层，组件只保留 hover 底色 |
+| A7 | Visibility 示例里的「Message」是手打文本框，不是 ❖ Message 实例 | `5616:9196`、`5616:14650` 等 | 不满足「预览使用实例」 | P2 | 换成 Message 实例并打开 Show actions |
+| A8 | 尺寸与代码不一致：Item 24px / radius 6；代码 IconButton sm 28px / radius 8（`--radius-control`） | `icon-button.tsx` sm = `size-7`、rectangle = `--radius-control`（8px）；computed style 见 `code/computed-styles.json` | 动作行高度、对齐基线不同 | P2 | 定一档（建议 Figma 补 Icon Button 的 sm 规格或代码加 `xs`） |
+
+### ❖ Follow-up questions
+
+范围：页 `4897:2749` 的说明 section、Follow-up Questions 4 个变体、`_Follow-up Option` 10 态、`_Follow-up Custom Answer` 5 态；代码侧对照 `agent-task-queue` 的 `TaskClarification` 与 `confirmation`（源码 + `/confirmation` 渲染）。验证方式：组件落地后在 docs 页逐态截图，并与 Figma 变体一一对应。
+
+| # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
+| --- | --- | --- | --- | --- | --- |
+| F1 | 代码没有独立的 Follow-up 组件 | `src/components` 无 follow-up / question card；`agent-task-queue` 的 `TaskClarification`（`index.tsx:361-487`）已有分步提问、单选、自定义输入与 pending / 校验 / 错误态，但是模式内部实现，不是共享组件 | 这页是 Figma 先行（路线 A）的第 04 步产物，还没进入 05 | P1 | 以 `TaskClarification` 为起点抽成共享 Follow-up Questions 组件；卡壳复用 `confirmation` 的 `oreo-paper-card` + 右对齐 footer（源码对比：两者 radius 16 相同；confirmation 描边 `border-subtle` 0.09 + `shadow-panel`，Figma 卡片描边 0.12 无阴影，按 S1 定 Border/Default 还是 Border/Subtle）；复选用库 Check box；交付 docs 页 + playground，并让 agent-task-queue 改为消费它 |
+| F2 | 选项复选框手绘，未用 ❖ Check box / Radio（页 `4999:10374`）；Single 用 arrow-right 代替 radio，而 Selected 只比 Default 多一个箭头、比 Hover 少一层 0.02 底色 | `4925:1270` 自绘框；follow-up-option-set.png 第 4、5 行（Hover = 箭头 + 0.02 底，Press = 箭头 + 0.05 底，Selected = 箭头、无底） | 静止的已选项读起来像一个被 hover 的未选项；复选样式与库其他表单不一致 | P1 | 复选用库组件实例；Single 的 Selected 需要独立表现（例如实心箭头 + Text/Primary 或 Interaction/Press 底） |
+| F3 | 状态缺口：Custom Answer 没有 Editing / Input 态（只在 detached 帧 `5620:2417` 画了）；Option Disabled 仅整体 opacity 0.4；没有 submitted / answered / collapsed、loading、error、focus；进度 chevron 没有 hover / 首尾禁用 | 组件属性定义；`5620:2417` 非实例 | 代码实现时提交后的卡片形态无依据 | P1 | 把 Input 态并入 Custom Answer 变体；补 Answered（只读摘要）与 Focus；chevron 做成 Icon Button 实例 |
+| F4 | Send 按钮实例用了「Type=Primary, Status=Press, Disabled=True」 | `4927:1318` | Press 与 Disabled 不应同时成立 | P2 | 改为 Status=Default, Disabled=True |
+| F5 | 文案：`Other...`、` Describe...`（前导空格、三个句点）；caption「Status / Input」对应的帧名是「Selected with notice」 | `4925:1407`、`5620:2605`、`5620:2422` | 渲染文案不干净 | P2 | 用省略号 `…`，去前导空格，帧名与 caption 对齐 |
+| F6 | Overview 示例是 0.845 倍缩放的 detached 拷贝（图标 13.52px 等小数尺寸） | `4909:1254` | 不满足「预览使用实例」，缩放后像素模糊 | P2 | 换成 Follow-up Questions 实例 |
+| F7 | 组件描述填搜索关键词而非用法 | `4927:1640` / `4925:1399` / `4925:1425` description | 与 Message 系列描述格式不一致，读者看不到属性含义 | P2 | 描述写用途 + 属性说明，关键词可留在末尾一行 |
+
+### ❖ Ledger
+
+| # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
+| --- | --- | --- | --- | --- | --- |
+| L1 | 🔵 页与 Design 子页均为空 | `6068:15760`、`6068:15761` 无子节点 | 无内容可审 | P0（待 owner 确认） | owner（@Yiqi）确认内容位置或撤掉 🔵 |
+
+## 需要设计师决定的事项
+
+1. Message 的变体语义：Side（Left / Right）还是 Role（User / Assistant）？Dark 气泡是用户气泡的强调样式，还是通用 tone？
+2. Message Actions 常驻还是 hover 显示？时间戳归 Message 头部还是 Actions？
+3. 评价动作：内联 👍 / 👎（代码现状）还是单图标 + 菜单（Figma 现状）？是否保留 regenerate 与 read aloud？
+4. Follow-up Single 选择用箭头代替 radio 是否维持？若维持，Selected 态怎么表现？
+5. Action Item 24 / radius 6 与代码 IconButton sm 28 / radius 8 哪个是标准？
+
+## 对 Oreo UI 的启发
+
+- 先做 S1 的变量绑定与上面五项决策，再进入 Message 代码对齐（M2）与 Follow-up 代码实现（F1）；Message Actions 的 rate 菜单换 Menu 实例（A4）可以独立先做。
+- Follow-up 代码实现不是从零开始：`TaskClarification` 已有状态机，`confirmation` 已有卡壳；要做的是抽成共享组件并让两处消费。
+
+## 采用状态
+
+建议（2026-11-29）。本文只审查，未修改 Figma 节点，也未改 `src/components/message`；待 Design reviewer 对五项决策给结论后再进入实现。
+
+## 证据与验证限制
+
+- 证据目录：[evidence/figma-agent-message-20261129](../evidence/figma-agent-message-20261129/)，`figma/` 为 MCP 导出的 section 与母版截图，`code/` 为 `/message` 亮 / 暗两套 section 截图与 Playground 截图。
+- Figma 侧读取的是节点属性（填充、描边、变量绑定、组件属性定义），未读取原型交互与 Smart Animate；Figma 60% 平滑圆角在截图里按 Figma 渲染，代码侧未逐像素比对。
+- 代码侧只跑 Oreo 主题（亮 / 暗），Claude / OpenAI / ASCII 预设未覆盖；窄屏、键盘焦点、减少动态效果未在本次录制。
+- 未做外部参考检索：本次是库内设计与代码的一致性审计，外部参考不改变映射结论。
+- Figma 侧没有 Dark Oreo 模式截图：切换模式属于改文件，本次只读；S1 的暗色结论是从变量绑定为空推断的。
+
+| 镜头 | 目标与 peer | owner / 规则 | 结果 | 证据 |
+| --- | --- | --- | --- | --- |
+| 入口行为 | Rate 菜单的按下 / 关闭 / 焦点回归；Follow-up 进度 chevron | ❖ Menu、IconButton | unverified（未读原型交互） | A4、F3 |
+| 加载 | Follow-up 提交后的 pending；Message Actions 的 Reading | 无共享 owner | gap（Figma 无 pending / submitted） | F3 |
+| 空态 | Follow-up 无选项 / 无题干 | — | N/A：卡片始终有题干，无选项态未定义，归入 F3 | F3 |
+| 动作 | Message Actions vs 代码 actions；Skip / Send vs Button | IconButton、Button | mismatch | A1、A2、A8、F4 |
+| 带标题滚动面 | — | — | N/A：组件级，不含滚动容器 | — |
+| 图标与颜色 | 三组文字 / 图标 / 反馈层颜色 | Theme `Color/*`、`src/index.css` | mismatch | S1、S2、A5 |
+
+证据文件清单（目录 `evidence/figma-agent-message-20261129/`）：
+
+| 文件 | 内容 | 条件 |
+| --- | --- | --- |
+| `figma/message-section.png` | ❖ Message 说明 section `5870:205` 全貌 | Figma MCP 导出，长边 2048 |
+| `figma/message-set.png` | Message 母版集 `5838:6297` 六变体 | 同上，原尺寸 629×518 |
+| `figma/message-actions-section.png` | ❖ Message Actions 说明 section `5616:9170` | 长边 2048 |
+| `figma/message-actions-set.png` | Message Actions 母版集 `5565:6586` 五态 | 原尺寸 629×266 |
+| `figma/message-actions-feedback.png` | Feedback 示例组 `5616:9255`（Rate 菜单、Good / Bad） | 原尺寸 629×440 |
+| `figma/follow-up-section.png` | ❖ Follow-up 说明 section `4901:7662` | 长边 2048 |
+| `figma/follow-up-set.png` | Follow-up Questions 母版集 `4927:1640` 四变体 | 原尺寸 1198×728 |
+| `figma/follow-up-option-set.png` | `_Follow-up Option` `4925:1399` 十态 | 原尺寸 1150×584 |
+| `code/light-*.png` / `code/dark-*.png` | `/message` Doc 视图的 pair / actions / actions-hover / avatar / flat section 裁切，以及 Playground 整页 | headless Chromium，视口 1280×900，deviceScaleFactor 2，Oreo 主题亮 / 暗（暗色通过根节点 `theme-dark`） |
+| `code/light-confirmation-peer.png` | `/confirmation` Doc 视图 Basic section | 同上，亮色 |
+| `code/computed-styles.json` | 用户气泡、动作按钮、动作行、头像列的 computed style | 同上，亮 / 暗 |
+
+## 后续修订
+
+- 2026-11-29：首次记录。

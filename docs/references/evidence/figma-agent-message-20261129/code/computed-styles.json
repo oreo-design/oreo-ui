@@ -1,0 +1,17 @@
+{
+  "source": "headless Chromium, viewport 1280x900, dsf 2, route /message (Doc view), Oreo theme",
+  "light": {
+    "userBubble": { "backgroundColor": "rgb(255, 255, 255)", "borderRadius": "16px 16px 6px", "padding": "8px 14px", "ring": "rgba(0, 0, 0, 0.09) 0px 0px 0px 1px inset", "font": "14px/23.8px Mona Sans Variable", "color": "rgb(0, 0, 0)" },
+    "actionButton": { "width": "28px", "height": "28px", "borderRadius": "8px", "color": "rgb(100, 100, 100)", "backgroundColor": "rgba(0, 0, 0, 0)" },
+    "actionsRow": { "gap": "2px", "paddingTop": "4px", "opacityOnHover": "→ 1 (opacity-0 at rest)" },
+    "turn": { "gap": "12px", "fontSize": "14px", "lineHeight": "23.8px" },
+    "avatarColumn": { "width": "32px", "paddingTop": "2px" }
+  },
+  "dark": {
+    "userBubble": { "backgroundColor": "rgb(17, 17, 17)", "borderRadius": "16px 16px 6px", "padding": "8px 14px", "ring": "rgba(255, 255, 255, 0.11) 0px 0px 0px 1px inset", "color": "rgb(255, 255, 255)" },
+    "actionButton": { "width": "28px", "height": "28px", "borderRadius": "8px", "color": "rgb(180, 180, 180)" },
+    "actionsRow": { "gap": "2px", "paddingTop": "4px" },
+    "turn": { "gap": "12px" },
+    "avatarColumn": { "width": "32px", "paddingTop": "2px" }
+  }
+}

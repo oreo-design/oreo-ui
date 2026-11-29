@@ -5,6 +5,8 @@
 
 ## 从这里找
 
+- [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md)：Message / Message Actions / Follow-up / Ledger 四页对照 Theme 变量与代码实现，列出颜色未绑定、状态缺口与五项待决策。
+
 - [Juliette：引用与来源联动](records/2026-11-23-shedsgns-citation-reader.md)：行内摘录预览、原句高亮、来源反向定位与完整阅读模板。
 
 - [Lorenzo Cabra：Income Flow](records/2026-11-18-cabral-income-flow.md)：对称收入色带、逐月查看、环比摘要与完整收入总览。
@@ -52,6 +54,7 @@
 
 | 日期 | 参考 | 重点 |
 | --- | --- | --- |
+| 2026-11-29 | [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md) | 只读设计评审：四页组件的变量绑定、状态覆盖、组件复用与 Figma↔代码一致性；Ledger 页为空。 |
 | 2026-10-15 | [Agent-Native：人和 Agent 操作同一份工作对象](records/2026-10-15-agent-native.md) | 人类直接编辑与 Agent 委托围绕同一数据、动作和上下文协作；Oreo 应区分构建时 AI 使用设计系统与运行时人机协作。 |
 
 ### 规则与评测
