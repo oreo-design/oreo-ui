@@ -206,8 +206,37 @@ Figma 侧通过 MCP 插件 API 读取可见节点属性（填充、描边、字�
 | `code/computed-styles.json` | 用户气泡、动作按钮、动作行、头像列的 computed style | 同上，亮 / 暗 |
 | `figma-after/*.png` | 修复后的 Figma 截图：Message Identity 示例、Message Actions 母版集 / Item 母版集 / Feedback 示例 / Visibility 示例 / Hover action 示例、Follow-up Option 母版集 / Custom Answer 母版集 / Overview 示例 | Figma MCP 导出，2026-11-29 修复后 |
 
+## 复审：❖ Follow-up questions 说明页 `4901:7662`（2026-11-29 傍晚）
+
+用户要求对 `node-id=4901-7662` 再 audit 一遍。本节是在上面「采用状态」里 Follow-up 的修复落地之后做的二次只读复查（Figma 未改），依据同一套工作流检查维度。方法：`get_metadata` 读结构 → `get_screenshot` 看渲染 → `get_variable_defs` 核变量绑定；代码侧只核了字体 token（`src/index.css`）。
+
+![复审：Follow-up 说明页全貌 `4901:7662`](../evidence/figma-agent-message-20261129/figma-recheck/follow-up-section-recheck.png)
+
+### 已确认修复
+
+- F6：Overview 示例已是实例 `6241:858`「Follow-up Questions / Overview Example」，不再是缩放的脱离拷贝。
+- F3（部分）：`_Follow-up Custom Answer` `4925:1425` 已有第 6 个变体 `Status=Input` `6241:846`。
+- F5（文案部分）：渲染里的省略号已是 `…`。
+
+### 仍开着 / 新发现
+
+| # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Input 态的示例仍是脱离帧，没换成实例。`Status=Input` 变体已经做出来了，但说明页第三个示例 `5620:2417` 里的卡片 `5620:2499`「Follow-up Questions」是 **frame 不是 instance**，整张卡手搭 | `5620:2499`（frame，兄弟示例 `4928:1751` / `4928:1818` / `4928:1977` 都是 instance） | 违反工作流「预览调用真实组件」；母版再改不会同步到这张卡，新加的 `Status=Input` 变体在说明页等于没被用上 | P1 | 换成 Follow-up Questions 实例，内层 Custom answer 设为 `Status=Input`（若该属性没透出，先在卡片母版上 expose），删掉手搭帧 |
+| R2 | 同一张脱离帧的帧名与 caption 对不上：帧名「Question card / Multiple selection — Selected with notice / Example」、状态帧 `5620:2419`「Status / Selected with notice」，渲染出来的 caption 却是「Status / Input」；且与上一个示例 `4909:1327` 同名 | ![Input 示例](../evidence/figma-agent-message-20261129/figma-recheck/follow-up-input-detached.png) `5620:2417`、`5620:2419` | 两个同名示例帧，图层面板里分不出来；F5 这一半没改到 | P2 | 帧名与状态帧改为 Input，与 caption 一致 |
+| R3 | 脱离帧内部残留自动命名与隐藏层：`Frame 2147239010` / `Frame 2147239009` / `Frame 2147229257`×2 / `Frame 2147229259`；隐藏的 `Option 1`–`Option 4`（Option 3 与 Option 4 都压在 y=112 重叠）、`Number`、`Line 61`、两处 `(Multiple selections)`；`Answers` 帧高 36 但隐藏子层在 y=112 高 54，已经出界 | `5620:2499` 子树 | S5 在这一页还没清；随 R1 一起消失 | P2 | 随 R1 删除整帧即可，不必单独改名 |
+| R4 | 图标命名空间在同一张卡里混了三套：`Icon/Question`（Notice）、`Icon_Small/Chevron_Right`（进度左右箭头）、`Oreo Icon/pencil-line`（输入态）。而且左箭头用的也是 **Chevron_Right**（翻转），尺寸 `16.000001398764653` 非整数、在 18px 高的父帧里定位到 y=17 | `5620:2504`、`5620:2514`、`5620:2519`、`5620:2606` | 图标来源不统一，换图标库时漏改；小数尺寸渲染发虚 | P2 | 统一到 Oreo Icon 一套；左箭头用 chevron-left 本体而不是翻转；尺寸取整 |
+| R5 | Overview 的底图溢出容器被裁：`Mockup Container` `4909:1252` 宽 552，内层 `Img` `4909:1253` 宽 629，右侧多出 77px 被裁掉，渐变块右上/右下圆角丢失（左侧圆角完好） | ![Overview 渐变右侧被裁](../evidence/figma-agent-message-20261129/figma-recheck/follow-up-overview-clipped.png) | 说明页首屏主视觉缺角；629 正好是旧母版集宽度，是 F6 换实例时留下的残留尺寸 | P2 | `Img` 宽度改回 552（或让它 fill 容器），卡片实例保持居中 |
+| R6 | 示例列左边不齐：Overview 的 Mockup Container x=454 / 宽 552，下面三节的 Examples 列 x=451 / 宽 555，右边对齐但左边差 3px | `4909:1252` vs `4909:1321` / `4909:1346` / `4909:1336` | 首屏主视觉与下面的示例列不在同一条竖线上 | P3 | 统一为 x=451 / 宽 555 |
+| R7 | 状态覆盖不均，且 Single 的说明与示例对不上：文案写「Uses a directional arrow instead of checkboxes」，但 Single 示例只给了 Default 态，而 Default 态按母版定义就是**不显示箭头**，读者看不到箭头，也看不到 F2 刚改过的 Selected（Bg/Subtle 底 + Text/Primary 箭头）。Compact 同样只有一态 | ![Single selection 示例无箭头](../evidence/figma-agent-message-20261129/figma-recheck/follow-up-single-selection.png) `4909:1347`、`4909:1337` | 这一页讲清楚的只有 Multiple；Single / Compact 的差异点没被演示 | P2 | Single 至少补一个 Selected（或 Hover）示例；Compact 补一个带描述的对照，caption 沿用「属性 / 取值」格式 |
+| R8 | 这一页混了两套字体 / 尺寸 token：组件与说明文字走 Mona Sans 的 `Label/*`、`Body/*`，而 Footer 实例 `4909:1352` 走 `text-sm/leading-normal/normal`（`font/family/font-sans` = **Geist**、`font/line-height/leading-5` = 20）；描边宽度同时存在 `描边粗细 border-width/1` 与 `border-width/w-100`，值都是 1 | `get_variable_defs` on `4901:7662` / `4909:1234` / `4909:1352`；代码侧 `src/index.css:12` `--font-sans: "Mona Sans Variable"`，全仓库无 Geist | Geist 与代码不符；两套 border-width 变量是重复 token。Footer 是共享实例，问题不止这一页 | P1（库级） | Footer 改挂 Mona Sans 的 `Body/*`；两个 border-width 合并成一个，另一个标 deprecated。需 owner 决定保留哪套命名 |
+| R9 | Notice 示例的文案就是字面「Notice」，不是真实提示句；包裹帧 `4908:1234` 名字是一个空格 | `5620:2506`、`4928:1818` 的 Notice 文本；`4908:1234` | 占位文案进了说明页；空名帧在图层面板里不可读 | P3 | Notice 换成真实句子（如「You can pick more than one」）；外框改名 Page / Content |
+
+上一轮已记录、这次复查仍然成立、不重复列表的：F1（代码侧没有独立 Follow-up 组件）、F3 余下的 submitted / answered / loading / error / focus 与进度 chevron 按钮化、S3（focus-visible）、S6（对话流里的布局模式示例）。
+
 ## 后续修订
 
+- 2026-11-29（第四次修订）：按用户要求复审 ❖ Follow-up questions 说明页 `4901:7662`，确认 F6 / F3 部分 / F5 文案已修，新增 R1–R9，截图在 `figma-recheck/`。
 - 2026-11-29：首次记录。
 - 2026-11-29（第三次修订）：Message 的 Style 轴改为 Emphasis；Message Actions 的 State 轴拆为 Rating × Reading + Show Time；`_Message Action Menu` 组件删除，示例直接用 Menu 实例。
 - 2026-11-29（第二次修订）：按用户要求在 Figma 里修复前三页可直接修的项，见「采用状态」；新增 `figma-after/` 截图。
