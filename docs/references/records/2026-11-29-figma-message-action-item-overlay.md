@@ -28,31 +28,37 @@
 
 ### 1. `_Message Action Item` 新增 `Overlay` 变体属性
 
-- 属性值 `None | Tooltip | Menu`，与 `Status` 组成 5 × 3 = 15 个变体（网格：列 = Overlay，行 = Status；set 尺寸 390×88 → 498×640）。
+- 属性值 `None | Tooltip | Menu`，与 `Status` 组成完整网格（列 = Overlay，行 = Status；set 尺寸 390×88 → 498×511）。建成时 `Status` 有 5 个值共 15 个变体；收尾时 `Status=Selected` 的三个变体已不在 set 里（见文末「未解决」），当前是 4 × 3 = 12 个。
 - overlay 用**绝对定位子层**挂进 24×24 的按钮里，所以不改变按钮占位，行里的 `Message Actions` 仍是 84×24，布局不回流。
 - 位置参数对齐仓库代码里的 Base UI 定位：Tooltip `side=bottom, align=center, sideOffset=6`；Menu `side=bottom, align=start, sideOffset=4`（`src/components/menu/menu.tsx:59` 的默认 `sideOffset = 4`；Tooltip 调用点普遍用 6）。
 - Tooltip 外面套了一个 24px 宽、`primaryAxisAlignItems=CENTER` 的 `Tooltip slot` 容器，这样改写 Title 让 tooltip 变宽时仍然对准按钮中心（Figma 不允许覆写实例内子层的 x/y，固定 x 会在换文案后偏心）。
-- overlay 只在 `Status = Hover / Press / Selected` 显示；`Default / Disabled` 保留同样的图层结构但隐藏，便于来回切状态时保住文案覆写。
+- overlay 只在 `Status = Hover / Press` 显示；`Default / Disabled` 保留同样的图层结构但隐藏，便于来回切状态时保住文案覆写。
 - 两个 overlay 实例都设了 `isExposedInstance = true`，Tooltip 的 Title、Menu 的菜单项可以在外层实例面板直接改。
 - Tooltip 用现行 `4869:101`（Color=Dark），默认 Title「Copy」；Menu 复制自现行 Menu 实例（Good response / Bad response 两项）。
+- **图标分两个属性**：一个 INSTANCE_SWAP 属性在整个 component set 里只有一个默认值——把 Menu 列的图标换成 rate 会连带把 None / Tooltip 两列也换掉（实测：swap 任一变体的受控图层即改写 `defaultValue`，全部变体跟着变；解绑后该变体才能独立持有自己的图标，重新绑定又会被拉回默认）。所以 `Icon#5526:0` 保持默认 copy 给 None / Tooltip 两列，另加 `Rate icon#6272:0`（默认 `Oreo Icon/rate` 5526:4873）只由 4 个 Menu 变体引用。Figma 按当前变体只显示适用的那一个，所以实例面板里始终只有一个图标控件，而且从 None 切到 Menu 会自动落到 rate 图标。
 - set `description` 写明：Overlay 声明这个动作 hover 时揭示什么，Tooltip 给有标签的动作（copy、read aloud），Menu 给 rate，并说明它不改变 24×24 占位、只在交互态渲染。
 
-### 2. `Message Actions` 行变体取消裁剪
+### 2. 取消会切掉 overlay 的裁剪
 
-6 个变体全部 `clipsContent = false`，否则 84×24 的行会把 item 的 overlay 切掉。
+- `Message Actions`（`5565:6586`）6 个变体全部 `clipsContent = false`，否则 84×24 的行会把 item 的 overlay 切掉。
+- `_Message Action Item` 的 set 自身与 12 个变体也统一 `clipsContent = false`（原来 None 列三个仍是 true，set 自身是 true 而 Disabled 行 menu 的脚印超出 set 边界）。
+- `Example / Hover action`（`5616:9210`）固定高 247 且裁剪，tooltip 离底只剩 8px，换长文案或开 Show Subtitle 就会被切 → 改为不裁剪。
 
 ### 3. 说明页改用新变体，删掉散装示例
 
 - Visibility / Hover action：read aloud 项（`I6237:539;5869:6764;5565:6626`）改为 `Status=Hover, Overlay=Tooltip`，内嵌 Tooltip 的 Title 覆写为「Read aloud」；删除散装实例 `6235:435`。
 - Feedback / Tap：rate 项（`I5867:1753;5565:6625`）改为 `Status=Press, Overlay=Menu`；删除散装实例 `6246:502`。
 - Visibility 说明文案改为：「…hovering an action reveals its overlay — a Tooltip label for copy and read aloud, the shared Menu for rate.」
-- set 变高后，section `5616:9170` 从 1134×2967 调到 1134×3519，页脚 `5616:9289` 从 y=2887 移到 y=3439（保持原来 116px 间距）。
+- 图层 `5616:14654` 名字是 `Example / Hover`，渲染的标签却是「Visibility / Show time」→ 改名 `Example / Show time`。
+- set 高度变化后 section 和页脚要跟着推导。最终按本页原有的 116px 间距定在 section `5616:9170` = 1134×3390、页脚 `5616:9289` y=3310（中途按 640 高的 set 算过一版 3519/3439，set 缩到 511 后页脚上方空出 245px，已重算）。
 
 ## 过程中踩到的坑
 
 - **`component.clone()` 会丢 `componentPropertyReferences`。** 克隆出来的 10 个变体里，图标子实例与 `Icon#5526:0` 的绑定没了，实例上 `componentProperties` 仍显示正确的图标值，但渲染出来全是母版默认的 copy 图标。要手动回填 `icon.componentPropertyReferences = { mainComponent: 'Icon#5526:0' }`。
 - **把绝对定位的子层挪进 auto-layout 容器后，要把它改回 `layoutPositioning = 'AUTO'`**，否则它继续用旧的绝对坐标叠加，tooltip 被多推了 30px 导致被说明页框裁掉。
 - **`resize()` 会把 sizing mode 打回 FIXED**，`createAutoLayout()` 之后先 `resize` 再设 `counterAxisSizingMode = 'AUTO'`，否则高度卡在新建 frame 的默认 100。
+- **隐藏子树不会即时重排**：Default / Disabled 两个 Tooltip 变体里隐藏的 slot 一直存着旧的 36px 偏移，和可见的 6px 不一致；要临时显形、重设一次再隐藏回去。
+- **一个 INSTANCE_SWAP 属性对应一个全局默认值**，想让不同变体默认显示不同图标，只能再加一个属性（或者解绑，代价是那一列失去换图标的能力）。
 
 ## 证据
 
@@ -79,6 +85,10 @@
 改后 · 整页：
 
 ![改后整页](../evidence/figma-message-action-item-overlay-20261129/figma-after/section-full.png)
+
+## 未解决
+
+- **`Status=Selected` 的三个变体不在 set 里了。** `6235:927` / `6256:532` / `6256:646` 现在是 parent 为 null 的游离母版，`Status` 可选值只剩 Default / Hover / Press / Disabled，0 个实例指向它们。本次所有脚本都没有删除操作（独立复查的子代理前四次读到 15 个变体、之后读到 12 个，它只读）。Selected 是同日上午那轮才加的（见审计记录的 Linear 评论：Good / Bad response 的 thumbs 改用 Selected 表达），所以多半是误删。等确认是有意去掉还是误删再决定是否放回；放回后 section / 页脚几何要再推导一次。
 
 ## 证据缺口与未做的事
 
