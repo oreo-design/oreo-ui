@@ -28,6 +28,12 @@ Upstream updates: `npx skills@latest add emilkowalski/skills`, then copy the ref
 
 Everything else under `.claude/` stays git-ignored; only `skills/` is committed.
 
+## Figma library skills
+
+`oreo-figma-component-audit` is this repo's own skill (not part of the emilkowalski set). It auto-triggers on a Figma link into the Oreo library plus a request to audit, review or check a component page, and it is **read-only** — it never writes to Figma. Its rule list is the single checklist at [.claude/skills/oreo-figma-component-audit/references/audit-checklist.md](.claude/skills/oreo-figma-component-audit/references/audit-checklist.md); append new rules there rather than starting a competing list.
+
+Writing to the Figma library is a separate step the user has to approve, governed by the personal `oreo-figma-linear-sync` skill (change log while editing, Linear comment afterwards).
+
 ## Research continuity
 
 Start reference research from [docs/references/README.md](docs/references/README.md). Keep user-requested analyses in that tracked archive with source URLs, dates, evidence limits and adoption status; link an existing task REVIEW instead of duplicating its authority. Historical suggestions are not automatically current requirements or implemented features.
