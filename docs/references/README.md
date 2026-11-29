@@ -5,6 +5,8 @@
 
 ## 从这里找
 
+- [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md)：新增 `Overlay = None / Tooltip / Menu` 变体属性，把 hover 揭示的 Tooltip 与 Menu 做进 24×24 按钮内部；说明页改用新变体，删掉指向已删除母版的散装 tooltip 示例。
+
 - [Figma 组件审计：社区现成做法调研](records/2026-11-29-figma-audit-skill-prior-art.md)：为仓库自有 skill `oreo-figma-component-audit` 打底的 6 个来源（1 个域名已停放），列出采纳了什么、为什么不采纳社区的百分比阈值与占位规范值；规则主体来自本仓库自己的审计实践。
 
 - [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md)：Message / Message Actions / Follow-up / Ledger 四页对照 Theme 变量与代码实现，列出 remote 变量混用、状态缺口、组件复用与五项待决策；三页可直接修的项已在 Figma 改掉。
@@ -56,6 +58,7 @@
 
 | 日期 | 参考 | 重点 |
 | --- | --- | --- |
+| 2026-11-29 | [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md) | hover 揭示物成为组件自身的 `Overlay` 属性：标签类动作出 Tooltip，rate 出共享 Menu；绝对定位不改变 24×24 占位。 |
 | 2026-11-29 | [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md) | 只读设计评审：四页组件的变量绑定、状态覆盖、组件复用与 Figma↔代码一致性；Ledger 页为空。 |
 | 2026-10-15 | [Agent-Native：人和 Agent 操作同一份工作对象](records/2026-10-15-agent-native.md) | 人类直接编辑与 Agent 委托围绕同一数据、动作和上下文协作；Oreo 应区分构建时 AI 使用设计系统与运行时人机协作。 |
 

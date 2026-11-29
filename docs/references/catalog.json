@@ -518,6 +518,33 @@
       "limits": "Figma 侧只读节点属性与截图，未读原型交互；代码侧只跑 Oreo 亮/暗主题，未覆盖窄屏、键盘、减少动态效果。",
       "evidence": "evidence/figma-agent-message-20261129/",
       "path": "records/2026-11-29-figma-agent-message-audit.md"
+    },
+    {
+      "id": "2026-11-29-figma-message-action-item-overlay",
+      "title": "Figma · _Message Action Item 内置 hover overlay",
+      "date": "2026-11-29",
+      "category": "Agent 工作流",
+      "sources": [
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=5616-9170"
+      ],
+      "thread": null,
+      "summary": "给 _Message Action Item 加 Overlay 变体属性（None / Tooltip / Menu），把 hover 揭示的 Tooltip 与 Menu 做进 24×24 按钮内部；Menu 列另给一个 Rate icon 交换属性；说明页改用新变体并删掉指向已删除母版的散装 tooltip 示例。",
+      "observations": [
+        "说明页原来的「Tooltip · Read aloud (example only)」实例 6235:435 指向已删除母版 5135:5680；现行 Tooltip 母版是 set 4870:118。",
+        "「Menu · Rate (example)」实例指向现行 Menu set 5367:3537，无需更换。",
+        "overlay 用绝对定位挂在按钮内，24×24 占位不变，Message Actions 行仍是 84×24。",
+        "Tooltip side=bottom/align=center/offset 6，Menu side=bottom/align=start/offset 4，与 src/components/menu/menu.tsx 的默认 sideOffset 一致。"
+      ],
+      "lessons": [
+        "component.clone() 会丢 componentPropertyReferences，INSTANCE_SWAP 的图标绑定要手动回填。",
+        "一个 INSTANCE_SWAP 属性在整个 set 里只有一个默认值，要让某几个变体默认显示别的图标只能再加一个属性。",
+        "把绝对定位子层移进 auto-layout 容器后要改回 layoutPositioning = 'AUTO'。",
+        "createAutoLayout 之后 resize() 会把 sizing mode 打回 FIXED，顺序要先 resize 再设 AUTO。"
+      ],
+      "status": "已在 Figma 实施（2026-11-29），同步到 Linear OREO-6；Status=Selected 的三个变体由用户在收尾阶段删除（确认有意），Status 现为 Default / Hover / Press / Disabled；仓库代码侧 MessageAction 仍无 Tooltip / Menu，未同步。",
+      "limits": "Feedback / Tap 缺改前截图；只截了文件自身的浅色渲染，未做深色对照；未读原型交互。",
+      "evidence": "evidence/figma-message-action-item-overlay-20261129/",
+      "path": "records/2026-11-29-figma-message-action-item-overlay.md"
     }
   ],
   "implementationReviews": [
