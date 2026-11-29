@@ -28,7 +28,7 @@
 
 ### 1. `_Message Action Item` 新增 `Overlay` 变体属性
 
-- 属性值 `None | Tooltip | Menu`，与 `Status` 组成完整网格（列 = Overlay，行 = Status；set 尺寸 390×88 → 498×511）。建成时 `Status` 有 5 个值共 15 个变体；收尾时 `Status=Selected` 的三个变体已不在 set 里（见文末「未解决」），当前是 4 × 3 = 12 个。
+- 属性值 `None | Tooltip | Menu`，与 `Status` 组成完整网格（列 = Overlay，行 = Status；set 尺寸 390×88 → 498×511）。建成时 `Status` 有 5 个值共 15 个变体；收尾时用户删掉了 `Status=Selected`（见下文），当前是 4 × 3 = 12 个。
 - overlay 用**绝对定位子层**挂进 24×24 的按钮里，所以不改变按钮占位，行里的 `Message Actions` 仍是 84×24，布局不回流。
 - 位置参数对齐仓库代码里的 Base UI 定位：Tooltip `side=bottom, align=center, sideOffset=6`；Menu `side=bottom, align=start, sideOffset=4`（`src/components/menu/menu.tsx:59` 的默认 `sideOffset = 4`；Tooltip 调用点普遍用 6）。
 - Tooltip 外面套了一个 24px 宽、`primaryAxisAlignItems=CENTER` 的 `Tooltip slot` 容器，这样改写 Title 让 tooltip 变宽时仍然对准按钮中心（Figma 不允许覆写实例内子层的 x/y，固定 x 会在换文案后偏心）。
@@ -86,9 +86,9 @@
 
 ![改后整页](../evidence/figma-message-action-item-overlay-20261129/figma-after/section-full.png)
 
-## 未解决
+## Status=Selected 的去向
 
-- **`Status=Selected` 的三个变体不在 set 里了。** `6235:927` / `6256:532` / `6256:646` 现在是 parent 为 null 的游离母版，`Status` 可选值只剩 Default / Hover / Press / Disabled，0 个实例指向它们。本次所有脚本都没有删除操作（独立复查的子代理前四次读到 15 个变体、之后读到 12 个，它只读）。Selected 是同日上午那轮才加的（见审计记录的 Linear 评论：Good / Bad response 的 thumbs 改用 Selected 表达），所以多半是误删。等确认是有意去掉还是误删再决定是否放回；放回后 section / 页脚几何要再推导一次。
+本次建成时 `Status` 有 5 个值、共 15 个变体；收尾阶段用户在 Figma 里把 `Status=Selected` 的三个变体从 set 里删掉了（`6235:927` / `6256:532` / `6256:646` 现为 parent 为 null 的游离母版，0 个实例指向它们），确认是有意为之，不恢复。所以当前 `Status` 是 Default / Hover / Press / Disabled，set 共 12 个变体。注意这与同日上午审计那轮的记录（新增 Press / Selected / Disabled，Good / Bad response 的 thumbs 改用 Selected 表达）不一致，以本条为准。
 
 ## 证据缺口与未做的事
 

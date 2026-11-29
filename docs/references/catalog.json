@@ -541,7 +541,7 @@
         "把绝对定位子层移进 auto-layout 容器后要改回 layoutPositioning = 'AUTO'。",
         "createAutoLayout 之后 resize() 会把 sizing mode 打回 FIXED，顺序要先 resize 再设 AUTO。"
       ],
-      "status": "已在 Figma 实施（2026-11-29），同步到 Linear OREO-6；Status=Selected 的三个变体收尾时已不在 set 里，待确认是否放回；仓库代码侧 MessageAction 仍无 Tooltip / Menu，未同步。",
+      "status": "已在 Figma 实施（2026-11-29），同步到 Linear OREO-6；Status=Selected 的三个变体由用户在收尾阶段删除（确认有意），Status 现为 Default / Hover / Press / Disabled；仓库代码侧 MessageAction 仍无 Tooltip / Menu，未同步。",
       "limits": "Feedback / Tap 缺改前截图；只截了文件自身的浅色渲染，未做深色对照；未读原型交互。",
       "evidence": "evidence/figma-message-action-item-overlay-20261129/",
       "path": "records/2026-11-29-figma-message-action-item-overlay.md"
