@@ -13,12 +13,13 @@
 
 用户逐条拍板，这里是当前状态（最后更新 2026-11-29）。详细理由见各自的小节。变体口径随决策变动，当前为 **`Ledger Row` 36 / 全套 55**。
 
-**已定 3 项**
+**已定 4 项**
 
 | # | 事项 | 定下来的是什么 | 出处 |
 | --- | --- | --- | --- |
 | ① | 人名 pill 可不可点 | **可点，但不是筛选器，点击落点不由组件负责** —— 组件只表达可供性。`Count` × `State: Default / Hover / Press` = 6 变体，**不做 Selected**，Focus 归 ⑬。嵌套点击区：行 hover 不撤、chip 叠一层 | 4.1 / 4.1.1 |
 | ③ | `Ledger Row` 的变体结构 | **走 A1**：保留 `Type` 语义轴（12 个取值）× `State` 3 态 = 36 变体，属性与变体轴并存。A2 留档 | 4.2 / 4.2.1 |
+| ⑦ | 删 `Ledger/Transcript bubble` 与 `Ledger/Icon button` | **删，改用 `❖ Message` 与 `❖ Icon Button`**。属写入阶段动作，两条前置：先查本文件之外的引用（有就先替换再删）、`❖ Icon Button` 先要有 24 尺寸（归 ⑯）。**⑯ 没定之前 icon button 不要删** | 4.7 |
 | ⑩ | 「进行中 → 完成」怎么表达 | **走 (c)**：Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码。兜底是局部补 running Type，不加全局轴 | 4.2.2 |
 
 **还开着 12 项**
@@ -29,7 +30,6 @@
 | ④ | Voice chat 的 Recording 真做播放条还是删掉这个预设 | 现在它和 Expanded 逐层一致，描述承诺的播放条不存在 | 4.6 |
 | ⑤ | 删 Transcript bubble 后要不要给 `_Message Bubble` 加 `Size: Compact` | 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松 | 4.7 |
 | ⑥ | Tone 四档（Neutral / Success / Warning / Error）+「只染图标、Error 例外」 | 等确认，尤其 Error 这个例外 | 4.2 |
-| ⑦ | 删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 两个公开母版 | 不可逆，且没核查过它们在本文件之外有没有实例 | 4.7 |
 | ⑧ | 库级 focus ring 规范 | `Color/Border/Focus` 变量已有，但全库没一个组件有 Focus 变体，是库级决定 | 4.9 |
 | ⑨ | 「进阶场景」四个 Row 合并成一节、只留 2–3 个场景 | 等于裁掉说明页原本要教的内容 | 5.2 |
 | ⑪ | 交接措辞统一成整句式 | **已给推荐**，否决即可 | 4.4 / 6 |
@@ -37,6 +37,7 @@
 | ⑬ | 字体从 Inter 换到 Mona Sans | **已给推荐**，会让整页字形变一遍 | T2 |
 | ⑭ | 说明页标题改纯英文 | **已给推荐** | S5 |
 | ⑮ | 头像 fixture 统一成真人照片 | **已给推荐** | S7 |
+| ⑯ | 要不要给 `❖ Icon Button` 加 24 尺寸 | **改的是已发布的共享组件**，影响所有使用方。已核实它有 Ghost、没有 Size 轴、28 变体全是 32。不加的话 ⑦ 的 icon button 那半边就落不了地 | 4.7 / §6 ⑯ |
 
 **不是取舍、是依赖别人的 2 项**（见 D6）
 
@@ -225,7 +226,7 @@ section 里的实例统计（`6227:22991` 子树）：
 | V7 | `Ledger/Voice chat` 的 `State` 轴把「hover 反馈」和「展开形态」混在一个轴上（Collapsed / **Hover** / Live / Expanded / Empty / Recording）—— 和 Message Actions 上一轮刚拆掉的 `State` 轴是同一个毛病 | `6220:20451`；对照 Message Actions 已改为 `Rating × Reading` | 以后要加「Live 的 hover」就得再加变体，组合爆炸 | **P1** | 拆成两个组件：`Ledger Voice Chat`（行形态，`State: Default / Hover / Live`，建在 `Ledger Row` 上）+ `Ledger Voice Chat Card`（卡片形态，`State: Transcript / Empty / Recording`） |
 | V8 | 缺状态：Event / Participant event / Event detail / Participant chip 全系列没有 hover（尽管 `Ledger/Event` 的组件描述白纸黑字写着「Hover shows the same pill fill + chevron」）；全系列没有 focus-visible；Icon button 只有 Default / Hover，没有 Press / Disabled | 各母版集变体清单；`Ledger/Event` 描述文本 | 描述承诺的态没做出来，代码实现时只能自己发明 | **P1** | 每个可点原子补 Default / Hover / Press / Focus；不可点的（纯展示行）就在描述里写明不可点 |
 | V9 | `Ledger/Transcript bubble` 是 `❖ Message` 气泡的第二份实现，参数还对不上 | `6220:20446`：radius **18 裸值**、padding 12/8 裸值、14px 裸值、**Inter**；`_Message Bubble`（`5851:6408`）：radius 24 绑 `Radius/Container`、padding 16/10 绑 `Space/x8`、`Body/Large` **Mona Sans** | 库里有两种气泡，字体都不一样 | **P1** | 删掉 `Ledger/Transcript bubble`，Voice chat 卡片里改用 `❖ Message`（`Emphasis=True/False`，无头像无名字）。若 24 的圆角在紧凑转写里太大，给 `_Message Bubble` 加 `Size: Default / Compact`，不要留第二个气泡组件 |
-| V10 | `Ledger/Icon button` 是库内 `Icon Button`（`716:2678`，本库已发布）的第三份实现 | `6220:20441` 24×24 / radius `radius-md` / hover `fill/Nav-Hover`；`search_design_system` 查到本库 `Icon Button` component_set | 同一个 ghost 图标按钮三套尺寸与圆角 | P1 | 删掉，改用 `❖ Icon Button`。如果它没有 24 尺寸或 ghost 样式，去给 `❖ Icon Button` 加，而不是在 Ledger 里另起一个 |
+| V10 | `Ledger/Icon button` 是库内 `Icon Button`（**`23:11978`**，在 ❖ Button 页）的第三份实现 | `6220:20441` 24×24 / radius `radius-md` / hover `fill/Nav-Hover`；库内 `Icon Button` 28 变体（`Type × Shape × Status × Disabled × is Floating`），**有 Ghost、没有 Size 轴，全是 32×32** | 同一个 ghost 图标按钮三套尺寸与圆角；而且库内那个尺寸对不上 Ledger 的 24 | P1 | 已定（⑦）：删掉改用 `❖ Icon Button`，但要等 ⑯ 先给它加 24 尺寸。见 4.7 |
 | V11 | Voice chat Header 和 Event detail Header 是两份手抄的相同结构（Leading / Title / Trailing） | `6220:20469` 与 `6220:20654` 层级一致 | 改一处要改八个变体 | P1 | 抽出 `_Ledger Card Header`，用布尔属性控制 `Show more / Show rate / Show copy / Show close`，Voice chat 卡片和 Event detail 都嵌它 |
 
 ### 3.3 图标与视觉重量（P0 / P1）
@@ -235,7 +236,7 @@ section 里的实例统计（`6227:22991` 子树）：
 | I1 | 行内图标笔画 1.333px，比 Oreo Icon 同尺寸粗 33% | 导出 SVG 实测 5 个：`Icon / X`、`Icon / ArrowRightLeft`、`Icon / ThumbsUp`、`Icon / ThumbsDown` 均 1.333px（24 框 / stroke 2 缩到 16），`Oreo Icon/audio-lines` 1.00px（48 框 / stroke 3 缩到 16）；其余按同属一套推断 | 12px 文字旁边挂 1.33 笔画的图标，重心全压在图标上 —— 你说的「太大太抢眼」 | **P1** | 换 Oreo Icon，笔画自动降到 1.0（−25%），**盒子保持 16 不要降到 14**，理由见 4.8 |
 | I2 | 行内图标尺寸三种并存：16（Event 图标 / 卡片标题的 audio-lines）、14（chevron ×2）、12（Participant event 的箭头） | `6220:20558`=16、`6220:20462`=14、`6220:20605`=14、`6220:20627`=12 | 同一行里的符号大小没有规律 | **P1** | **盒子一律 16**（行内图标、方向连接符、chevron、按钮内图标都是 16）。Oreo Icon 画在 48 框上，只有 16 / 32 落整数；chevron 嫌大就换 `Oreo Icon/chevron-down_small`，保持 16 的盒子。详见 4.8 |
 | I3 | 同一条卡片标题行里，audio-lines 绑 `Color/Text/Tertiary`（#8a8a8a），紧挨着的 👍 / 👎 按钮绑 `Color/Text/Secondary`（#646464）—— 标题图标比它旁边的操作按钮还浅；另外子树里还有一处 remote `Icon/Primary`（#172131） | 逐变体读：`6220:20442` Default=Secondary、`6220:20444` Hover=Primary；`6220:20469` 的导出 SVG 里 More/Thumbs/Close 全是 `fill="#646464"`、audio-lines 是 `#8A8A8A` | 「头部不和谐」主要来自两件事：同一行里两档灰、以及和行内图标的笔画粗细差（见 I1）。**不是**因为头部是纯黑 —— 默认态本来就是 Secondary | P1 | 统一卡片标题行：标题图标和操作按钮同用 `Color/Text/Secondary`，hover 升 `Color/Text/Primary`（现状已是如此，不用改）；`Icon/Primary` 改绑本地 Theme |
-| I4 | 头部按钮 24×24 / radius `radius-md`(8)，库内 `_Message Action Item` 是 24×24 / radius 6 | `6220:20441` vs 上一轮审计记录的 Message Actions | 同样是消息旁的 ghost 图标按钮，圆角两个值 | P2 | 随 V10 一起统一到 `❖ Icon Button` 的取值 |
+| I4 | 消息旁的 ghost 图标按钮在库里有三种尺寸：Ledger 24 / radius `radius-md`(8)、`_Message Action Item` 24 / radius 6、`❖ Icon Button`（`23:11978`）32 / Shape 轴 | `6220:20441`、上一轮审计记录的 Message Actions、`23:11978` 的 28 个变体 | 同一个角色三套取值，且库内那个最大 | P2 | 随 ⑯ 一起定：给 `❖ Icon Button` 加 24 尺寸之后，Ledger 和 Message Actions 都收敛到它 |
 
 ### 3.4 变量绑定与版式（P1 / P2）
 
@@ -433,12 +434,29 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 
 **Recording 必须真的做出播放条**（播放键 / 进度条 / 时间 / 复制转写），否则这个预设就删掉 —— 现在它和 Expanded 逐层一致（2.4）。决策点 ④。
 
-### 4.7 两个和库内重复的件（建议删，但要你点头）
+### 4.7 删掉两个和库内重复的件
 
-| 件 | 重复对象 | 推荐 | 为什么要你点头 |
-| --- | --- | --- | --- |
-| `Ledger/Transcript bubble` | `❖ Message` / `_Message Bubble`（`5851:6408`） | 删，改用 `❖ Message`（`Bubble=True`、`Emphasis=True/False`、不显示头像与名字） | 删公开母版不可逆。本次**没有核查**这两个母版在本文件之外有没有实例（MCP 查不到跨文件引用），库发布后使用方可能断链 |
-| `Ledger/Icon button` | 本库已发布的 `❖ Icon Button`（`716:2678`） | 删，改用 `❖ Icon Button` | 同上；另外要先确认它有没有 24 尺寸 + ghost 样式，没有的话是去补它（决策点 ⑦） |
+**已定：删 `Ledger/Transcript bubble` 和 `Ledger/Icon button`，改用库内的 `❖ Message` 和 `❖ Icon Button`**（2026-11-29，决策点 ⑦ 关闭）。
+
+| 删 | 换成 | 换法 |
+| --- | --- | --- |
+| `Ledger/Transcript bubble`（`6220:20446`） | `❖ Message` / `_Message Bubble`（`5851:6408`） | `Bubble=True`、`Emphasis=True/False`、不显示头像与名字 |
+| `Ledger/Icon button`（`6220:20441`） | `❖ Icon Button`（**`23:11978`**） | `Type=Ghost`、`Shape=Rounded`，尺寸见下面的前置条件 2 |
+
+**这是写入阶段（write pass）的动作，不是现在就动手。** 少了下面任何一条前置条件都不许真删：
+
+**前置条件 1 —— 先查本文件之外的引用。** 本次没能核查这两个母版在别处有没有实例（MCP 查不到跨文件引用），而 D1 已经证明这个库的边界不干净（有来自未订阅库的粘贴件进来，反过来也可能有别的文件引用了这里的件）。写入阶段开始前要先确认引用范围：
+- 在 Figma 里对两个母版右键 → 看使用情况 / 在 Assets 面板查实例数；
+- 有外部引用的，**先把那些实例替换成库内件，再删母版**，不要先删再补。
+
+**前置条件 2 —— `❖ Icon Button` 得先具备 24 尺寸。** 已核实（`23:11978`）：
+
+- ✅ **Ghost 有**：轴是 `Type: Primary / Secondary / Ghost` × `Shape: Rounded / Rectangle` × `Status: Default / Hover / Press` × `Disabled` × `is Floating`，共 28 个变体。
+- ❌ **24 没有**：这个集**根本没有 Size 轴**，28 个变体全是 32×32。而 Ledger 的头部按钮是 24×24。
+
+所以直接换过去会把头部按钮从 24 撑到 32，卡片头部高度 40 容不下。扩展 `❖ Icon Button` 这件事已经从 ⑦ 里拆出来，单列为**决策点 ⑯**（见 §6）—— 它改的是一个已发布的共享组件，影响面和「删 Ledger 自己的件」不是一个量级，要你单独拍板。
+
+**⑯ 没定之前，`Ledger/Icon button` 不要删。**
 
 如果 `❖ Message` 的 24 圆角 / 16-10 内距在紧凑转写里太松，给 `_Message Bubble` 加 `Size: Default / Compact`，不要留第二个气泡组件（决策点 ⑤）。
 
@@ -612,28 +630,34 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 
 ## 6. 需要你拍板的事项
 
-> 当前状态一览见文首的**决策台账**。③ 和 ⑩ 已定，下面保留它们的条目是为了让正文里的引用还能对上。
+> 当前状态一览见文首的**决策台账**。已定的条目保留在原位并划掉，这样正文里的引用还能对上。编号用 ①–⑯ 写死（不用 Markdown 自动序号，免得插入新条目时整列跟着移位）。
 
 ### 会改变做法的（必须先定）
 
-1. ~~**Participant chip 可点吗？点了干什么？**~~ **已定（2026-11-29）：可点，但不是筛选器，点击落点不由组件负责** —— 组件只表达可供性。`State: Default / Hover / Press`（6 变体），不做 Selected，Focus 归 ⑬。嵌套点击区怎么分见 4.1.1（行保持高亮、chip 叠一层）。
-2. **`Collapsed run` 归谁？** 这首先是个事实问题而不是取舍 —— 它被用了 14 次，母版（`6068:16113`）不在本文件任何页面上（D3，和 D1 同因，多半也是外部库粘进来的）。先在 Figma 界面里选中实例看右栏来源，再定归 Ledger（拆成 Divider + Disclosure）还是归 ❖ Message。**来源没查清之前 4.3 整节悬空。**
-3. ~~**`Ledger Row` 选 A1 还是 A2？**~~ **已定（2026-11-29）：走 A1**，保留 `Type` 语义轴（12 个取值）+ 补齐属性。A2 的权衡留档在 4.2.1。
-4. **Recording 真做播放条还是删掉？** 现在它和 Expanded 逐层一致。
-5. **删 Transcript bubble 后，要不要给 `_Message Bubble` 加 `Size: Compact`？** 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松。
-6. **Tone 定四档结果语义（Neutral / Success / Warning / Error）、施加范围统一成「只染图标，Error 额外染 Label」** —— 确认一下，尤其是 Error 这个例外。（原来的第五档 Progress 是生命周期不是结果，已拆出去，归决策点 10。）
-7. **删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版** —— 删了不可逆，而且本次没能核查它们在本文件之外有没有实例。你点头我才算定。顺带：`❖ Icon Button` 如果没有 24 / ghost，允许我去补它吗？
-8. **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
-9. **「进阶场景」四个 Row 合并成一节、只留 2–3 个场景** —— 这是在裁你原本要教的内容，确认一下。
-10. ~~**A1 下「进行中 → 完成」怎么表达？**~~ **已定（2026-11-29）：走 (c)** —— Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码（`activity-label` 的 `ShimmerText` / `SwapLabel`）。`Ledger Row` 锁在 36 变体、全套 55。兜底：实测不够明显就只给那两三个真有运行态的 Type 补 running 变体，**不加全局 `Lifecycle` 轴**。(a)(b) 的留档见 4.2.2。
+- ① ~~**Participant chip 可点吗？点了干什么？**~~ **已定（2026-11-29）：可点，但不是筛选器，点击落点不由组件负责** —— 组件只表达可供性。`State: Default / Hover / Press`（6 变体），不做 Selected，Focus 归 ⑬。嵌套点击区怎么分见 4.1.1（行保持高亮、chip 叠一层）。
+- ② **`Collapsed run` 归谁？** 这首先是个事实问题而不是取舍 —— 它被用了 14 次，母版（`6068:16113`）不在本文件任何页面上（D3，和 D1 同因，多半也是外部库粘进来的）。先在 Figma 界面里选中实例看右栏来源，再定归 Ledger（拆成 Divider + Disclosure）还是归 ❖ Message。**来源没查清之前 4.3 整节悬空。**
+- ③ ~~**`Ledger Row` 选 A1 还是 A2？**~~ **已定（2026-11-29）：走 A1**，保留 `Type` 语义轴（12 个取值）+ 补齐属性。A2 的权衡留档在 4.2.1。
+- ④ **Recording 真做播放条还是删掉？** 现在它和 Expanded 逐层一致。
+- ⑤ **删 Transcript bubble 后，要不要给 `_Message Bubble` 加 `Size: Compact`？** 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松。
+- ⑥ **Tone 定四档结果语义（Neutral / Success / Warning / Error）、施加范围统一成「只染图标，Error 额外染 Label」** —— 确认一下，尤其是 Error 这个例外。（原来的第五档 Progress 是生命周期不是结果，已拆出去，归决策点 10。）
+- ⑦ ~~**删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版**~~ **已定（2026-11-29）：删，改用 `❖ Message` 与 `❖ Icon Button`**。属写入阶段动作，两条前置条件见 4.7：① 先查本文件之外的引用、有外部引用就先替换再删；② `❖ Icon Button` 得先有 24 尺寸（归 ⑯）。⑯ 没定之前 `Ledger/Icon button` 不要删。
+- ⑧ **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
+- ⑨ **「进阶场景」四个 Row 合并成一节、只留 2–3 个场景** —— 这是在裁你原本要教的内容，确认一下。
+- ⑯ **要不要给 `❖ Icon Button`（`23:11978`）加 24 尺寸？** 这是从 ⑦ 里拆出来的，因为它**改的是一个已发布的共享组件**，影响所有使用方，和删 Ledger 自己的件不是一个量级。
+  - **现状（已核实）**：轴是 `Type: Primary / Secondary / Ghost` × `Shape: Rounded / Rectangle` × `Status: Default / Hover / Press` × `Disabled: False / True` × `is Floating: False / True`，**28 个变体，全部 32×32，没有 Size 轴**。Ghost 有，24 没有。
+  - **要加什么**：一条 `Size` 轴。建议沿用 `❖ Button`（`23:11448`）已有的词汇 `Size: Default / Medium / Small`（那边 Default=32、Medium=29、Small=24），不要另起 `24 / 32` 这种数字命名 —— 库里已经有一套了。只做 Ledger 需要的组合（Ghost × Rounded × 三态）就是 +3 个变体；做全就是 ×2 = 56 个。
+  - **会不会改变现有实例的渲染**：理论上不会 —— Figma 新增变体属性时，所有现有变体都要填一个值，现有实例继承默认值。只要把 `Size=Default`(32) 设成默认，现有使用方保持 32。风险在于默认值取的是变体排列里的第一个，重排顺序会改默认，所以加完要逐个确认现有实例没有跳尺寸。
+  - **有多少使用方：没查清。** 光 ❖ Button 页上就有 7 个实例，但跨文件引用 MCP 查不到（和 ⑦ 的前置条件 1 同一个限制）。拍板前建议在 Figma 里看一下这个母版的使用情况。
+  - **如果你不想动它**：那 `Ledger/Icon button` 就不能删，改成让它只保留「24 尺寸的 ghost 图标按钮」这一个职责，并在描述里写明它是 `❖ Icon Button` 的小尺寸补充、等库内补齐后合并。
+- ⑩ ~~**A1 下「进行中 → 完成」怎么表达？**~~ **已定（2026-11-29）：走 (c)** —— Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码（`activity-label` 的 `ShimmerText` / `SwapLabel`）。`Ledger Row` 锁在 36 变体、全套 55。兜底：实测不够明显就只给那两三个真有运行态的 Type 补 running 变体，**不加全局 `Lifecycle` 轴**。(a)(b) 的留档见 4.2.2。
 
 ### 我已经给了推荐，你否决即可
 
-11. **交接措辞统一成整句式**（「Linh took over from Ava」），不要箭头式（`Ava → Linh`）：箭头在朗读和本地化里都不成句。
-12. **pill 圆角直接绑已有的 `Radius/Capsule`**，不用新增 token（上一版说 Theme 里没有，是我查漏了）。只需确认 Capsule 的数值确实是满圆角。
-13. **字体全部从 Inter 换到 Mona Sans**（12px → `Label/Small`，14px → `Body/Large`），另有一处 Geist 查清来源后移除。这会让整页字形变一遍，所以提一句。
-14. **说明页标题改纯英文**：库里其它页都是纯英文。
-15. **头像 fixture 统一成真人照片**：页内多数示例已经是真人照片，只有 `Row/Agent transfer` 第一个示例用渐变色块。
+- ⑪ **交接措辞统一成整句式**（「Linh took over from Ava」），不要箭头式（`Ava → Linh`）：箭头在朗读和本地化里都不成句。
+- ⑫ **pill 圆角直接绑已有的 `Radius/Capsule`**，不用新增 token（上一版说 Theme 里没有，是我查漏了）。只需确认 Capsule 的数值确实是满圆角。
+- ⑬ **字体全部从 Inter 换到 Mona Sans**（12px → `Label/Small`，14px → `Body/Large`），另有一处 Geist 查清来源后移除。这会让整页字形变一遍，所以提一句。
+- ⑭ **说明页标题改纯英文**：库里其它页都是纯英文。
+- ⑮ **头像 fixture 统一成真人照片**：页内多数示例已经是真人照片，只有 `Row/Agent transfer` 第一个示例用渐变色块。
 
 ### 不是取舍，是依赖项（见 D6）
 
@@ -724,4 +748,9 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
   - §4.1 按决策点 ① 写定：`Count` × `State: Default / Hover / Press` = 6 变体，Default 无填充 / Hover `Color/Bg/Subtle` / Press `Color/Interaction/Press`，三态盒模型一致。**不做 Selected**（不筛选就没有持续选中态，加了是替使用方发明状态），Focus 归库级决策点 ⑬。交互契约写进组件描述：可点、落点由使用方定义、不承载选中态。
   - **新增 4.1.1 处理嵌套点击区**（chip 可点带出来的直接后果，不是新的产品取舍，所以自己定了）：chip 套在同样可点的行里，定为**行保持高亮、chip 再叠一层**，而不是行让位。理由是让位会在一行两个 chip 时闪两轮、行在 chip 之间的空隙仍可点所以 chevron 不该撤、2% + 5% 叠起来层级读得出谁是落点。Figma 侧不为这个组合新开行变体，靠覆写嵌套 chip 的变体得到；两个组件的描述都要写这条。
   - 变体口径随之更新：chip 4 → 6，全套 **53 → 55**（兜底路线 (a) 则是 58）。§4.2 / 4.2.2 / 4.10 / 5.2 / V1 / 台账同步。
+- 2026-11-29（第六次修订，用户定下删两个重复母版之后）：
+  - §4.7 按决策点 ⑦ 写定：删 `Ledger/Transcript bubble` 与 `Ledger/Icon button`，改用 `❖ Message` 与 `❖ Icon Button`。明确标成**写入阶段动作**并挂两条前置条件：① 删前先查本文件之外的引用，有外部引用就先替换再删（D1 已证明这个库的边界不干净）；② `❖ Icon Button` 得先有 24 尺寸。
+  - **核实了 `❖ Icon Button` 的现状，顺带更正一个节点 id**：真正的母版集是 **`23:11978`**（在 ❖ Button 页），不是之前从 `search_design_system` 的 assetId 里抄来的 `716:2678`（那个 id 在本文件取不到）。它有 `Type: Primary / Secondary / Ghost` × `Shape` × `Status` × `Disabled` × `is Floating` 共 28 个变体，**Ghost 有、Size 轴没有、全部 32×32**。所以前置条件 2 是真的卡着。
+  - **新增决策点 ⑯「要不要给 `❖ Icon Button` 加 24 尺寸」**，从 ⑦ 里拆出来单列：改的是已发布共享组件，影响面另算。写清了要加什么（沿用 `❖ Button` 已有的 `Size: Default / Medium / Small` 词汇，Small=24，只做 Ledger 需要的组合是 +3 变体、做全是 56）、会不会改变现有渲染（默认值设成 Default=32 则不会，但要防变体重排改掉默认）、以及使用方数量没查清这个限制。
+  - V10 / I4 同步更正节点 id 与「库内那个是 32、对不上 Ledger 的 24」这个事实。
 
