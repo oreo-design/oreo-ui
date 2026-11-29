@@ -75,7 +75,7 @@
 - Collapsed / Hover / Live 是单行 pill；Expanded / Empty / Recording 是卡片（Header + Transcript）。
 - Header（`6220:20469`）= `Leading`(More 24) + `Title`(`Icon/audio-lines` 16 + Label + Duration + Rate 组两个 24) + `Trailing`(Close 24)，底部 0.5px `Color/Border/Subtle` 描边。
 - **`State=Recording` 和 `State=Expanded` 的子树逐层一致**（`6220:20508` vs `6220:20468`：同样的 Header、同样 5 行 Row/User · Row/Agent、同样的 Scroll fade），而它自己的组件描述写的是「Recording adds a playback bar (play, scrubber, time, copy transcript)」—— **描述里的播放条根本不存在**。
-- Expanded / Recording 固定高 272，Transcript 固定高 232，第 5 个气泡被硬切一半（截图里「Perfect. Book a table for two at 10」只剩上半截）。
+- Expanded / Recording 固定高 272，Transcript 固定高 232，第 5 行（`6220:20530`，y=208 h=36）底边落在 244，**被裁掉 12/36（约三分之一）**，截图里「Perfect. Book a table for two at 10」只剩上面一截。
 
 ### 2.5 Ledger/Event detail
 
@@ -108,20 +108,32 @@ section 里的实例统计（`6227:22991` 子树）：
 | `Avatar` | 9 | 上下文道具 |
 | `Ledger/Transcript bubble` | 2 | 只出现在 Footer 清单里 |
 | `Ledger/Icon button` | 2 | 只出现在 Footer 清单里 |
+| `Oreo Icon/audio-lines` | 1 | 唯一一个直接放置的 Oreo Icon |
+| `Footer` | 1 | 模板页脚条 |
 | `Message` / `_Message Bubble` | **0** | — |
+
+（共 126 个实例、12 种名称。）
 
 并且：section 子树里有 **17 份 `Free/Prompt` + 17 份 `Free/_Prompt Box`** 的脱离拷贝，266 个 frame 里 **121 个叫 `Frame 2147xxxxxxx`**（45%）。所有看起来像「消息气泡」的东西（黑色用户气泡、带尾巴的 `Vector 82`、灰色 Agent 气泡、头像 + 名字），都是从 Prompt Box 脱离出来的手搭图层，不是 `❖ Message` 实例。
 
 ### 2.7 图标到底来自哪几套
 
-| 用在哪 | 主组件名 | node | 这个文件里能不能取到 | 已发布库里有没有 |
-| --- | --- | --- | --- | --- |
-| Voice chat 标题 | `Oreo Icon/audio-lines` | `6071:18687` | ✅ 能（48×48 COMPONENT） | 本地未发布 |
-| Event 11 条 + Header 的 ···、👍、👎 | `Icon / Wrench`、`Icon / TriangleAlert`、`Icon / GitBranch`、`Icon / ArrowRightLeft`、`Icon / Grid3x3`、`Icon / ShieldCheck`、`Icon / ShieldX`、`Icon / Clock`、`Icon / Cpu`、`Icon / BookOpen`、`Icon / PhoneOff`、`Icon / EllipsisHorizontal`、`Icon / ThumbsUp`、`Icon / ThumbsDown` | `6073:22327`–`6073:22364` | ❌ 取不到 | ❌ 搜不到 |
-| Header 关闭、Hidden events / Voice chat hover 的 chevron | `Icon / X`、`Icon / ChevronDown` | `5098:1188`、`5098:2263` | ❌ 取不到 | ❌ 搜不到 |
-| Participant chip 的头像 | `Avatar Stack Item` | `6073:25091` | ❌ 取不到 | ❌ 搜不到 |
+| 用在哪 | 主组件名 | node | 能不能在画布上定位 |
+| --- | --- | --- | --- |
+| Voice chat / Event detail 标题 | `Oreo Icon/audio-lines` | `6071:18687` | ✅ 能（48×48 COMPONENT，在 🚧 lucide 2.0 页上） |
+| Event 11 条 + 头部 ···、👍、👎、copy | `Icon / Wrench`、`Icon / TriangleAlert`、`Icon / GitBranch`、`Icon / ArrowRightLeft`、`Icon / Grid3x3`、`Icon / ShieldCheck`、`Icon / ShieldX`、`Icon / Clock`、`Icon / Cpu`、`Icon / BookOpen`、`Icon / PhoneOff`、`Icon / EllipsisHorizontal`、`Icon / ThumbsUp`、`Icon / ThumbsDown`、`Icon / Copy` | `6073:22327`–`6073:22364` | ❌ 不在任何页面上 |
+| 头部关闭、Hidden events / Voice chat hover 的 chevron | `Icon / X`、`Icon / ChevronDown` | `5098:1188`、`5098:2263` | ❌ 不在任何页面上 |
+| Participant chip 的头像 | `Avatar Stack Item` / `Avatar Stack` | `6073:25091`、`6214:18257` | ❌ 不在任何页面上 |
 
-对照组：同一方法下 `Oreo Icon/audio-lines`（`6071:18687`）和 `Message Actions` 母版集（`5565:6586`）都能正常取到，说明不是工具够不着，而是这些 id 不落在本文件的任何一页上。
+**这些母版是存在的，只是不在画布上。** 对它们的 node id 调 `get_metadata` 会返回 `invalid node selection. Ask the user to select a node from a visible page on the canvas` —— 这句话本身就是答案：节点没挂在任何 canvas 页下。用 `get_design_context` 去读**使用它们的 Ledger 节点**，这些主组件全都解析得出来，连 Figma 里写的组件描述都完整（例如 `Icon / ArrowRightLeft` → `horizontal, sideways, …, transfer, revert`；`Avatar Stack` → `⚠️ Developed by Social ⚠️ An Avatar Stack displays a group of user avatar images…`）。
+
+三条证据指向「从别的文件粘过来的外部件」而不是「被删的本地件」：
+
+1. `Avatar Stack` 的内部图层 id 是 `35126:196742` / `35126:198179` 这种，**完全落在本文件 id 空间（1:x–6227:x）之外**（我自己在 chip 的 design context 里就读到了 `I6220:20563;6220:20608;35126:196742`）。
+2. 它的组件描述署名 `⚠️ Developed by Social ⚠️`，是别的团队的库。
+3. `get_libraries` 显示本文件只订阅了它自己一个库，但 §3.4 T1 里有 22 条 remote 变量 —— 说明这个文件里「来自未订阅库的粘贴内容」是常态。
+
+⚠️ **`search_design_system` 搜不到不能当存在性证据**：同一次调用里查 `Oreo Icon audio-lines` 也返回空，而它明明是本地的活母版。这个接口只索引已发布库，对「存不存在」零信息量。（本文上一版把它当成第二条证据，是错的。）
 
 笔画实测（下载导出 SVG 量路径宽度，都是 16×16 viewBox 的 outline）：
 
@@ -138,8 +150,12 @@ section 里的实例统计（`6227:22991` 子树）：
 | 位置 | 绑定 | 值 |
 | --- | --- | --- |
 | Event / Participant event 行内图标 | `Color/Text/Tertiary` | #8a8a8a |
-| Header 的 ···、👍、👎、✕（`Ledger/Icon button` 里的 Icon） | `Color/Text/Primary` | **#000000** |
-| Event detail / Voice chat 子树里另有 | remote `Icon/Primary` | **#172131** |
+| 卡片标题里的 audio-lines | `Color/Text/Tertiary` | #8a8a8a |
+| 头部按钮 ···、👍、👎、✕ **默认态**（`6220:20442`） | `Color/Text/Secondary` | #646464 |
+| 头部按钮 **hover 态**（`6220:20444`） | `Color/Text/Primary` | #000000 |
+| Event detail / Voice chat 子树里另有 | remote `Icon/Primary` | #172131 |
+
+（上一版把 #000 写成了默认态。那是 hover。原因是对**母版集**调 `get_variable_defs` 会把所有变体的变量合在一起返回，要逐个变体节点去读才准 —— `6220:20442` 只返回 Secondary，`6220:20444` 才有 Primary。）
 
 ---
 
@@ -151,11 +167,12 @@ section 里的实例统计（`6227:22991` 子树）：
 
 | # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
 | --- | --- | --- | --- | --- | --- |
-| D1 | Ledger 依赖的 17 个主组件不在本文件任何一页上，也不在任何已发布库里：16 个图标（`6073:22327`–`6073:22364`、`5098:1188`、`5098:2263`）+ `Avatar Stack Item`（`6073:25091`） | `get_metadata` / `get_screenshot` 对这些 id 全部返回 invalid node selection；`search_design_system` 查 `EllipsisHorizontal`、`Avatar Stack Item` 均空；对照组 `6071:18687`、`5565:6586` 正常返回 | 这些母版改不了、文档不了、发布不了；库一旦发布，使用方拿到的是指向幽灵母版的实例 | **P0** | 先在 Figma 里确认它们的真实归属（选中实例看右栏库来源 / Assets 面板）。确认是遗留的本地母版就按 D2 全部换成 `Oreo Icon/*` 与库内 Avatar stack |
+| D1 | Ledger 依赖的 18 个主组件是从本库之外粘进来的、不在本文件任何页面上：17 个图标（`6073:22327`–`6073:22364`、`5098:1188`、`5098:2263`）+ `Avatar Stack Item` / `Avatar Stack`（`6073:25091`、`6214:18257`） | 见 2.7：node id 不挂在任何 canvas 页下；`Avatar Stack` 内部图层 id `35126:*` 落在本文件 id 空间外；描述署名 `⚠️ Developed by Social ⚠️`；`get_libraries` 显示本文件只订阅自己一个库 | 这些母版在本文件里编辑不了、也不随本库发布走；使用方更新库时它们不会跟着更新，等于把别人库的快照焊进了 Ledger | **P1** | 按 D2 全部换成本库的 `Oreo Icon/*`，头像换成库内自己的 Avatar / Avatar stack |
 | D2 | 同一个组件里混了两套图标：15 处用取不到母版的 `Icon / *`，只有 1 处用 `Oreo Icon/audio-lines` | 2.7 表；`Ledger/Voice chat` Header `6220:20469` 里 audio-lines（Oreo）和 ThumbsUp / X（另一套）并排 | 粗细差 33%，视觉不统一；也就是你说的「图标太抢眼」 | **P0** | 16 个图标全部换成 `Oreo Icon/*`（映射见 4.6）；Oreo Icon 缺的按 lucide 2.0 的 48 框 / stroke 3 规则补，不要反过来迁就旧集 |
-| D3 | `Collapsed run`（`6068:16113`）被用了 14 次，但不在 `Ledger · Components` 里，命名也没有 `Ledger/` 前缀，母版同样取不到 | 实例统计见 2.6；`Example/Timestamp` 的两条分别是它的两种用法 | 说明页第一节「Timestamp 时间戳」讲的东西，在 Ledger 的母版清单里根本没有 | **P0** | 确认它的归属：要么并入 Ledger（见 4.3 的 `Ledger Collapsed`），要么明确它属于 ❖ Message 并在 Ledger 页只作为上下文引用 |
+| D3 | `Collapsed run`（`6068:16113`）被用了 14 次，却不在 `Ledger · Components` 里，命名也没有 `Ledger/` 前缀，母版同样不在任何页面上（和 D1 同因） | 实例统计见 2.6；`get_design_context(6227:23018)` 能解析出它和它的描述「A run of older messages folded into one line…」；`get_metadata(6068:16113)` 取不到 | 说明页第一节「Timestamp 时间戳」讲的东西，在 Ledger 的母版清单里根本没有；而且它的底色绑 remote `bg/body` | **P1** | 先在 Figma 里找到它（Assets 面板 / 选中实例看来源），再定归属：并入 Ledger（见 4.3）还是明确属于 ❖ Message |
 | D4 | 母版集停在 section 外面的游离 frame `Ledger · Components`（`6220:20440`，x=4148），而模板要求母版放在 Content Container 底部的 `Footer` 区 | 对照 `Template`（`5222:14869` / `5222:14991`）与 `❖ Message Actions`（`5616:9280` / `5616:9283`，里面直接放 `_Message Action Item` 和 `Message Actions` 两个母版集） | 说明页滚到底看不到母版，审阅与交付都要两头跳 | P1 | 把 7（或重组后的 N）个母版集搬进 section 底部，一个母版一个 `_<组件名>` frame，删掉游离 frame |
-| D5 | 命名不合库里的习惯：库内是 `Message Actions` / `_Message Action Item`（公开件裸名、私有原子加 `_`），Ledger 全用 `Ledger/xxx` 斜杠前缀 | `5565:6586`、`5565:6577` vs `6220:20441`…`6220:20630` | Assets 面板里会多出一层 `Ledger` 文件夹，和其它组件不是一个层级体系 | P1 | 公开件：`Ledger Row`、`Ledger Participant Row`、`Ledger Card`、`Ledger Voice Chat`；私有原子：`_Ledger Participant Chip`、`_Ledger Card Header` |
+| D5 | 命名不合库里的习惯：库内是 `Message Actions` / `_Message Action Item`（公开件裸名、私有原子加 `_`），Ledger 全用 `Ledger/xxx` 斜杠前缀 | `5565:6586`、`5565:6577` vs `6220:20441`…`6220:20630` | Assets 面板里会多出一层 `Ledger` 文件夹，和其它组件不是一个层级体系 | P1 | 公开件：`Ledger Row`、`Ledger Participant Row`、`Ledger Card`、`Ledger Disclosure`、`Ledger Divider`；私有原子：`_Ledger Participant Chip` |
+| D6 | 换 Oreo Icon 依赖一个未完工的页：2055 个 `Oreo Icon/*`（48×48 母版）全部住在 🚧 `↪ lucide icon 2.0 🚧 @Nicole`（`5223:17343`）上，Foundations 的 `🌀 Icon`（`1:7`）是**空页**。头像那边，`↪ Avatar stack @Yiqi🚧`（`6071:17190`）只有裸 Avatar 实例、没有本库自己的 Avatar stack 母版集，所以 chip 现在只能用别人库的 `Avatar Stack`（D1） | `get_metadata(1:7)` 返回空 canvas；`5223:17343` 子树里 `Oreo Icon/*` 共 2055 个；`6071:17190` 子树无 symbol | D2 的前提卡在别人手上；chip 的 `Count=Group` 没有本库内的可替换目标 | **P1** | 写成带 owner 的依赖项：Oreo Icon 进发布层（@Nicole）、本库自己的 Avatar stack 出母版（@Yiqi） |
 
 ### 3.2 变体结构（P1）
 
@@ -179,16 +196,16 @@ section 里的实例统计（`6227:22991` 子树）：
 | --- | --- | --- | --- | --- | --- |
 | I1 | 行内图标笔画 1.333px，比 Oreo Icon 同尺寸粗 33% | 导出 SVG 实测：`Icon / X`、`Icon / ArrowRightLeft` 1.333px vs `Oreo Icon/audio-lines` 1.00px（均 16×16 viewBox） | 12px 文字旁边挂 16px / 1.33 笔画的图标，重心全压在图标上 —— 你说的「太大太抢眼」 | **P0** | 换 Oreo Icon（笔画自动降到 1.0），同时把行内尺寸从 16 降到 14（笔画 0.875，和现有的 14px chevron 对齐）。见 4.6 的决策点 |
 | I2 | 行内图标尺寸三种并存：16（Event / Voice chat 标题）、14（chevron ×2）、12（Participant event 的箭头） | `6220:20558`=16、`6220:20462`=14、`6220:20605`=14、`6220:20627`=12 | 同一行里的符号大小没有规律 | **P1** | 定一条规则：行内图标统一 14；表示方向的小连接符（→）12；按钮内 16 |
-| I3 | 头部图标是纯黑 `Color/Text/Primary`（#000），行内图标是 `Color/Text/Tertiary`（#8a8a8a）；另外还有一处 remote `Icon/Primary`（#172131） | `get_variable_defs` on `6220:20441` / `6220:20630` / `6220:20451` | 头部那条栏比它要服务的流水还抢眼 —— 你说的「头部图标也不和谐」 | **P0** | 头部图标默认改 `Color/Text/Tertiary`，hover 升到 `Color/Text/Secondary`，按下／激活才到 `Color/Text/Primary`；`Icon/Primary` 一律改绑本地 Theme |
+| I3 | 同一条卡片标题行里，audio-lines 绑 `Color/Text/Tertiary`（#8a8a8a），紧挨着的 👍 / 👎 按钮绑 `Color/Text/Secondary`（#646464）—— 标题图标比它旁边的操作按钮还浅；另外子树里还有一处 remote `Icon/Primary`（#172131） | 逐变体读：`6220:20442` Default=Secondary、`6220:20444` Hover=Primary；`6220:20469` 的导出 SVG 里 More/Thumbs/Close 全是 `fill="#646464"`、audio-lines 是 `#8A8A8A` | 「头部不和谐」主要来自两件事：同一行里两档灰、以及和行内图标的笔画粗细差（见 I1）。**不是**因为头部是纯黑 —— 默认态本来就是 Secondary | P1 | 统一卡片标题行：标题图标和操作按钮同用 `Color/Text/Secondary`，hover 升 `Color/Text/Primary`（现状已是如此，不用改）；`Icon/Primary` 改绑本地 Theme |
 | I4 | 头部按钮 24×24 / radius `radius-md`(8)，库内 `_Message Action Item` 是 24×24 / radius 6 | `6220:20441` vs 上一轮审计记录的 Message Actions | 同样是消息旁的 ghost 图标按钮，圆角两个值 | P2 | 随 V10 一起统一到 `❖ Icon Button` 的取值 |
 
 ### 3.4 变量绑定与版式（P1 / P2）
 
 | # | 问题 | 证据 | 影响 | 优先级 | 建议最终态 |
 | --- | --- | --- | --- | --- | --- |
-| T1 | 大量 remote 变量混进来，不跟随本文件 Theme 的 Oreo / Dark Oreo 模式：`text/xs/font-size`、`text/xs/line-height`、`12pt/regular`、`line height/12`、`line height/14`、`Body/Medium`、`radius-md`、`radius-full`、`fill/Nav-Hover`、`fill/Gray`、`bg/body`、`border/Divider`、`border/Default`、`border-width/w-100`、`Icon/Primary`、`Status/Error`、`Status/Error-bg`、`text-sm`、`font/family/font-sans`(**Geist**)、`font/line-height/leading-5`、`font/weight/font-normal`、`text-sm/leading-normal/normal` | `get_variable_defs` on `6227:22991` 与 `6220:20440` | 切 Dark Oreo 时这些节点不动；Ledger 会和库里其它组件对不上 | **P1** | 全部改绑本文件 Theme。已确认本库 Theme 里有现成的：`Color/Status/Error`、`Color/Status/Error Subtle`、`Radius/Control`(8)、`Color/Interaction/Hover`、`Label/Small`、`Space/x2..x8` |
-| T2 | 字体三套并存：Ledger 正文 **Inter**（`12pt/regular` / `Body/Medium`），库是 **Mona Sans**（`Label/Small` / `Body/Large`），另有一处 **Geist**（`text-sm/leading-normal/normal`） | 同上；`❖ Message` 用 `Body/Large` Mona Sans | 同一个库里三种字体 | **P1** | 12px 文字改挂 `Label/Small`，14px 改挂 `Body/Large`；Geist 那条查清来源后移除 |
-| T3 | 裸值：chip 的 radius 999、gap 3、pl 2 / pr 3 / py 2；Event Trigger 的 gap 4 / px 10 / py 4（Human takeover 的 pl 6）；Transcript bubble 的 radius 18 / padding 12 / 8；Event detail Body 的 16 / 24；`took over from` 那层文字的 12px / 16 行高完全没绑 | `get_design_context` 输出里这些值是字面量而非 `var(...)` | 调间距刻度时 Ledger 不跟 | P1 | 间距改绑 `Space/x1..x8`（3 这种非刻度值先归到 x2=4）；pill 圆角需要一个 `Radius/Pill`(999) —— Theme 里目前只有 Card Medium 16 / Card Small 12 / Control 8，要新增（决策点） |
+| T1 | 大量 remote 变量混进来，不跟随本文件 Theme 的 Oreo / Dark Oreo 模式：`text/xs/font-size`、`text/xs/line-height`、`12pt/regular`、`line height/12`、`line height/14`、`Body/Medium`、`radius-md`、`radius-full`、`fill/Nav-Hover`、`fill/Gray`、`bg/body`、`border/Divider`、`border/Default`、`border-width/w-100`、`Icon/Primary`、`Status/Error`、`Status/Error-bg`、`text-sm`、`font/family/font-sans`(**Geist**)、`font/line-height/leading-5`、`font/weight/font-normal`、`text-sm/leading-normal/normal` | `get_variable_defs` on `6227:22991` 与 `6220:20440` | 切 Dark Oreo 时这些节点不动；Ledger 会和库里其它组件对不上 | **P1** | 全部改绑本文件 Theme。已确认本库 Theme **变量**集合里有现成的：`Color/Status/Error`、`Color/Status/Error Subtle`、`Color/Status/Progress`、`Color/Status/Success`、`Color/Status/Warning`、`Color/Interaction/Hover`、`Color/Interaction/Press`、`Color/Border/Focus`、`Radius/Capsule`、`Radius/Container`、`Radius/Control`。注意 `Label/Small` / `Body/Large` **不是变量而是已发布的文字样式**（`styles/text/Label/Small`），那是「挂样式」不是「绑变量」，两种操作返工成本不同 |
+| T2 | 字体四套并存：Ledger 正文 **Inter**（`12pt/regular` / `Body/Medium`），库是 **Mona Sans**（`Label/Small` / `Body/Large`），一处 **Geist**（`text-sm/leading-normal/normal`），Event detail 的代码块是 **Roboto Mono** 12/18 写死（`6220:20647`、`6220:20651`） | 同上；`❖ Message` 用 `Body/Large` Mona Sans | 同一个库里四种字体 | **P1** | 12px 挂 `Label/Small`，14px 挂 `Body/Large`；代码块挂库里的 `Code/*` 样式；Geist 那条查清来源后移除 |
+| T3 | 裸值：chip 的 radius 999、gap 3、pl 2 / pr 3 / py 2；Event Trigger 的 gap 4 / px 10 / py 4（Human takeover 的 pl 6）；Transcript bubble 的 radius 18 / padding 12 / 8；Event detail Body 的 16 / 24；`took over from` 那层文字的 12px / 16 行高完全没绑 | `get_design_context` 输出里这些值是字面量而非 `var(...)` | 调间距刻度时 Ledger 不跟 | P1 | 间距改绑 `Space/x1..x8`（3 这种非刻度值先归到 x2=4）；pill 圆角直接绑**已经存在**的 `Radius/Capsule`（本库 Theme 的 radius 变量共 7 个：Capsule / Container / Card Large / Card Medium / Card Small / Control / Control Tiny，上一版误以为只有三个、还提议新增一个 `Radius/Pill`，是错的；Capsule 的具体数值本次没读到，落地前看一眼） |
 | T4 | 语义错位：`Ledger/Transcript bubble` 的 Agent 气泡底色绑的是 **`Color/Border/Subtle`**（描边 token 当面色用） | `6220:20449` 填充 `var(--color/border/subtle, rgba(0,0,0,0.09))` | 调描边色会连带改气泡底 | P1 | 随 V9 一起消失；若保留则改绑 `Color/Bg/Subtle` |
 | T5 | Auto Layout 断点：Event 行固定宽 581；Voice chat Expanded / Recording 固定高 272 且 Transcript 固定高 232，第 5 条气泡被裁一半；所有 pill 的 Trigger 开了 `overflow: clip` | `6220:20468`、`6220:20508`、`6220:20481`；截图 2.4 | 长文案会被切；组件无法随容器宽度走 | **P1** | 行宽改 Fill container；卡片高度改 Hug + 内部滚动区用 min/max height；Scroll fade 保留但不要靠裁切制造「还有更多」的假象 |
 | T6 | Figma 侧用 Inter 12 / 行高 16 的组合，但同页的 `❖ Message` 已经是 Mona Sans —— 两种字体在同一张截图里并排出现 | 截图 2.6「Row/Agent transfer」：ledger 行 Inter，气泡正文另一套 | 说明页自己就在展示不一致 | P1 | 随 T2 一起 |
@@ -210,95 +227,124 @@ section 里的实例统计（`6227:22991` 子树）：
 
 ## 4. 方案 A：Ledger 的变体结构
 
-目标：**7 个母版集 / 30 个变体 → 6 个母版集 / 22 个变体**，语义从变体轴迁到属性，图标全部走 Oreo Icon，删掉 3 个和库内重复的组件。
+### 4.0 先把两件事分开
+
+这一节里有两个独立的改动，之前写成了一件事，是错的：
+
+- **（a）补组件属性** —— 无争议。Figma 的组件属性定义在母版集层面、对所有变体生效，切变体时文本与实例替换的覆写会保留。所以「加属性」和「留变体轴」**完全可以并存**，不存在二选一。现状的真问题是 V3：7 个母版集里 5 个一个属性都没有。这件事不管变体轴怎么定都要做。
+- **（b）收敛变体轴** —— 这才是取舍。把 13 个 Type 收成 Tone 两轴能省变体、能让一条行通吃新事件类型，但要付两笔代价：Assets 面板里 13 个可选项消失（退化成去说明页找预设复制，比变体下拉和搜索弱）、Code Connect 失去语义维度（设计稿里不再有 `type`，而代码侧同角色 peer `activity-label` / `tool-call` 都是语义组件，`<LedgerRow type="tool-call">` 无处可映射，图标与文案的对应关系要在代码里另维护一份）。
+
+下面 4.2 把两种做法并列，推荐哪个由你定（决策点 ③）。
 
 ### 4.1 `_Ledger Participant Chip`（私有原子，由 `Ledger/Participant chip` 改）
 
 | 项 | 现状 | 建议 |
 | --- | --- | --- |
-| 变体轴 | `Count: 1 / Group` | `Count: 1 / Group` × `State: Default / Hover / Press / Focus` |
-| 变体数 | 2 | 8 |
-| 属性 | 无 | `Name`（文本）、`Avatar`（实例替换 → Avatar / Avatar stack）、`Show avatar`（布尔） |
+| 变体轴 | `Count: 1 / Group` | `Count: 1 / Group` × `State: Default / Hover` |
+| 变体数 | 2 | **4** |
+| 属性 | 无 | `Name`（文本）、`Avatar`（实例替换）、`Show avatar`（布尔） |
 | Default 填充 | `Color/Bg/Subtle` | **无填充** |
 | Hover 填充 | — | `Color/Bg/Subtle`（把今天的样子挪成 hover 的样子） |
-| Press 填充 | — | `Color/Interaction/Press` |
-| Focus | — | 1px `Color/Border/Focus` 外环（库里还没有 Focus 规范，见 6） |
-| radius | 999 裸值 | 绑 `Radius/Pill`（需新增）或先绑 `radius-full` 的本地替代 |
-| gap / padding | 3 / 2 / 3 / 2 裸值 | `Space/x2`(4) / `Space/x1`(2)，**四态盒模型完全一致** |
+| radius | 999 裸值 | 绑已有的 `Radius/Capsule` |
+| gap / padding | 3 / 2 / 3 / 2 裸值 | `Space/x2`(4) / `Space/x1`(2)，**两态盒模型完全一致** |
 
-两点要讲清楚：
+三点要讲清楚：
 
-1. **Default 无底色时，pill 的内边距仍然占位**（左 2 + 右 3），所以行内会比纯文本多出约 5px 的呼吸。这是故意的：只有盒模型不变，hover 才不会把整行文字推开。如果你要默认完全贴合文本流，就得接受 hover 时有 5px 位移 —— 我建议保留占位。
-2. **hover 意味着可点。** 现在 chip 只是展示物。要加 hover 就得同时定义点下去发生什么（打开参与者卡片？筛选该参与者的事件？），否则 hover 是个假承诺。这是决策点 ①。
+1. **Default 无底色时，pill 的内边距仍然占位**（左 2 + 右 3），行内会比纯文本多约 5px 呼吸。这是故意的：盒模型不变，hover 才不会把整行文字推开。位移比 5px 的额外呼吸更伤，所以我建议保留占位。
+2. **先只做 4 个变体，不做 Press / Focus。** 它们取决于决策点 ①：chip 到底可不可点。不可点的话这 4 个变体直接作废。
+3. **还有一个前置问题**：hover 是 chip 自己触发，还是「整行 hover 时 chip 跟着上底」？如果是后者，chip 连 `State` 轴都不需要 —— 父行的 Hover 变体直接指定子实例的样子就行。这一条并进决策点 ①。
+4. **`Count=Group` 现在没有可替换的目标**：Avatar stack 还没有母版集（D6）。
 
-### 4.2 `Ledger Row`（公开件，由 `Ledger/Event` 改）
+### 4.2 `Ledger Row`（公开件，由 `Ledger/Event` 改）—— 两种做法
+
+两种做法**共用**的部分（不管选哪个都要做）：
+
+- 属性：`Icon`（实例替换 → `Oreo Icon/*`）、`Show icon`（布尔）、`Label`（文本）、`Meta`（文本）、`Show meta`（布尔）、`Show chevron`（布尔）。
+- `State: Default / Hover / Disabled` 一个交互轴（Disabled 对齐基准件 `_Message Action Item`，见 4.10）。
+- 宽度从固定 581 改成 Fill container。
+
+| | A1 · 保留语义轴 | A2 · 收敛成 Tone |
+| --- | --- | --- |
+| 变体轴 | `Type` ×13 × `State` ×2 | `Tone` ×5 × `State` ×2 |
+| 变体数 | 26 | **10** |
+| Assets 可发现性 | 13 个具名选项都在 | 只有 Tone，具体事件靠说明页预设 |
+| Code Connect | `type` 可直接映射到代码的语义组件 | 语义维度丢失，图标/文案映射要在代码里另维护 |
+| 加一种新事件 | 要加 2 个变体 | 不用改母版 |
+| 适合 | 事件种类基本稳定、要和代码语义对齐 | 事件种类会长期增长、以配置驱动 |
+
+我倾向 **A1**：这套流水的 13 种事件是业务语义，不是样式变体；而且 §7 指出代码侧同角色组件都是语义组件，保留 `Type` 才接得上。A2 的「不折就要加变体」这个理由本身不成立 —— 属性和变体轴并存，加属性不需要折变体轴。
+
+**Tone 作为独立的小轴或属性**（两种做法都需要）：
+
+| Tone | 用于 | 施加范围 |
+| --- | --- | --- |
+| Neutral | 大多数 | icon `Color/Text/Tertiary`，label `Color/Text/Secondary` |
+| Progress | 运行中（Called check_availability 落定之前） | icon `Color/Status/Progress` |
+| Success | Compliance passed | icon `Color/Status/Success` |
+| Warning | 降级类（Model fallback、Calling hours） | icon `Color/Status/Warning` |
+| Error | Tool failed、Compliance blocked | icon `Color/Status/Error` **+ label 同色** |
+
+五个 token 在本库 Theme（Pro）里都已存在（`Color/Status/Progress` / `Progress Subtle` / `Success` / `Warning` / `Error` / `Error Subtle`，已核）。**施加范围统一成「只染图标」，Error 是唯一例外**（失败事件要在扫读一长串流水时跳出来，这是有意为之，写进组件描述）。现状是 Warning 只染图标、Error 染图标 + Label，但 Warning 这一档根本没做出来，Progress / Success 也没有 —— 而 ledger 是实时流水，「进行中 → 完成」是它的本职。
+
+### 4.3 `Ledger Divider` + `Ledger Disclosure`（由 `Collapsed run` + `Event/Hidden events` 拆合）
+
+原先打算合成一个 `Ledger Collapsed`，但那会把一个**不可点的分隔标记**和两个**可点的展开控件**塞进同一个轴，还顺手给时间戳配了个它不该有的 hover。拆成两个：
+
+| 组件 | 变体 | 属性 | 说明 |
+| --- | --- | --- | --- |
+| `Ledger Divider` | 无轴（1 个） | `Label`（文本）、`Show rules`（布尔，两侧横线） | 「Sun, Nov 15 5:51:12 PM」。不可点，没有任何状态 |
+| `Ledger Disclosure` | `Kind: Run / System events` × `State: Default / Hover` | `Label`（文本）、`Count`（文本） | 「View 12 more messages」「Show 4 system events」。可点，带 chevron |
+
+前提是决策点 ②：`Collapsed run` 的母版现在根本找不到（D3），归属没定之前这一节是悬空的。
+
+### 4.4 `Ledger Participant Row`（由 `Ledger/Participant event` + `Event/Human takeover` 合并）
 
 | 项 | 现状 | 建议 |
 | --- | --- | --- |
-| 变体轴 | `Type` ×13 | `Tone: Neutral / Warning / Error` × `State: Default / Hover` |
-| 变体数 | 13 | 6 |
-| 属性 | 无 | `Icon`（实例替换 → `Oreo Icon/*`）、`Show icon`（布尔）、`Label`（文本）、`Meta`（文本）、`Show meta`（布尔）、`Show chevron`（布尔，表示「可展开」） |
-| Tone 映射 | — | Neutral：icon `Color/Text/Tertiary` + label `Color/Text/Secondary`；Warning：只染图标 `Color/Status/Warning`；Error：icon + label 都染 `Color/Status/Error`（组件描述里已经是这么写的，但 Warning 这一档现在没做出来） |
-| Hover | 无 | Trigger 填 `Color/Interaction/Hover`，chevron 出现 |
-| 宽度 | 固定 581 | Fill container |
+| 变体轴 | `Type: Joined / Group joined / Handoff` | `Layout: Single / Handoff` × `State: Default / Hover` |
+| 变体数 | 3 | **4** |
+| 属性 | 无 | `Participant` / `Participant 2`（实例替换 → chip）、`Label`（文本，承载「joined the conversation」/「took over from」）、`Meta`（文本）、`Show meta`（布尔） |
 
-13 个 Type 变成 11 个预设（见 5.2 的 Row types 一节），`Human takeover` 挪去 4.4，`Hidden events` 挪去 4.5。
+轴只留**结构差异**：Single 是一个 chip，Handoff 是两个 chip 夹一个连接符。Joined / Left 只差文案 → 走 `Label` 属性；Group 只差 chip 的 `Count` → 走嵌套实例属性。这和 4.2 对 Event 用的是同一把尺子。
 
-这是整套方案里收益最大的一步：说明页上 33 个 Event 实例，从「只能双击进去改」变成「右栏改文案 + 换图标」。
+### 4.5 `Ledger Card`（公开件，由 Voice chat 卡片 + Event detail 合并）
 
-### 4.3 `Ledger Collapsed`（公开件，由 `Collapsed run` + `Hidden events` 合并）
+原先打算做 `_Ledger Card Header` → `Ledger Card`（纯透传）→ `Voice Chat Card` / `Event Detail` 三层。砍掉中间层：Figma 里嵌套实例的变体不会自动透传，父变体要逐个指定子实例变体，三层意味着 Tone 要接三次线。
 
 | 项 | 建议 |
 | --- | --- |
-| 变体轴 | `Kind: Run / Timestamp / System events` × `State: Default / Hover` |
-| 变体数 | 6 |
-| 属性 | `Label`（文本）、`Show rules`（布尔，两侧的分隔线） |
-| 说明 | Run = 「View 12 more messages」带两侧横线；Timestamp = 「Sun, Nov 15 5:51:12 PM」无横线；System events = 「Show 4 system events」带 chevron |
+| 组件 | `Ledger Card`（公开，一个） |
+| 变体轴 | `Tone: Neutral / Error`（Error 给 Compliance blocked 的粉底头） |
+| 变体数 | 2 |
+| 属性 | `Icon`（实例替换）、`Title`（文本）、`Meta`（文本）、`Show more` / `Show rate` / `Show copy` / `Show close`（四个布尔）、`Body`（**slot**） |
 
-前提是决策点 ②：`Collapsed run` 归 Ledger 还是归 ❖ Message。
+库里已有成熟的 slot 范式（`❖ Message` 的 `Blocks`、`❖ Menu` 的 `Slot`）。转写、工具调用的 Arguments/Result、合规的 key-value 四行，全部是 slot 内容，不是变体。
 
-### 4.4 `Ledger Participant Row`（公开件，由 `Ledger/Participant event` + `Event/Human takeover` 合并）
+### 4.6 Voice chat 和 Event detail 降级为预设
 
-| 项 | 现状 | 建议 |
-| --- | --- | --- |
-| 变体轴 | `Type: Joined / Group joined / Handoff` | `Type: Joined / Left / Handoff` × `State: Default / Hover` |
-| 变体数 | 3 | 6 |
-| 属性 | 无 | `Participant`（实例替换 → `_Ledger Participant Chip`）、`Participant 2`（Handoff 用）、`Label`（文本，承载「joined the conversation」/「took over from」）、`Meta`（文本）、`Show meta`（布尔） |
-| Group | 单独一个 Type | 删掉，改由嵌套 chip 的 `Count=Group` 控制 |
-| 交接措辞 | 两套 | 统一成一个 Type，措辞用 `Label` 文本属性区分（决策点 ③） |
+- **行形态**（Collapsed / Live）：结构上就是 `Ledger Row` + audio-lines 图标 + chevron，没有任何结构差异。Collapsed 和 Live 只差文案（「Voice chat · 00:15」vs「Voice chat in progress · 00:42」）。**不开母版**，做成说明页上 `Ledger Row` 的两个预设；hover 用 Row 自己的 `State=Hover`。这样也顺带修掉 V7（内容态和交互态混轴）。
+- **卡片形态**：`Ledger Card` + body slot 填转写。Expanded / Empty / Recording 三者的差别全在 body 里（五条气泡 / 一行「Nothing was said」/ 五条气泡 + 播放条），同样是预设不是变体。
+- **Event detail**：`Ledger Card`（`Tone=Error` 给 Compliance blocked）+ body slot 填 Arguments/Result 或 key-value 四行。
 
-### 4.5 `_Ledger Card Header` + `Ledger Card`（新抽，由 Voice chat / Event detail 的两份手抄合并）
+**Recording 必须真的做出播放条**（播放键 / 进度条 / 时间 / 复制转写），否则这个预设就删掉 —— 现在它和 Expanded 逐层一致（2.4）。决策点 ④。
 
-`_Ledger Card Header`：
-- 变体轴 `Tone: Neutral / Error`（Error 给 Compliance blocked 的粉底）× 无状态轴，共 2 个。
-- 属性：`Icon`（实例替换）、`Title`（文本）、`Meta`（文本）、`Show more`、`Show rate`、`Show copy`、`Show close`（四个布尔）。
+### 4.7 两个和库内重复的件（建议删，但要你点头）
 
-`Ledger Card` = `_Ledger Card Header` + `Body`（slot）。Voice chat 卡片和 Event detail 都嵌它，body 自己填。
-
-### 4.6 `Ledger Voice Chat` / `Ledger Voice Chat Card`（由 `Ledger/Voice chat` 拆分）
-
-| 组件 | 变体轴 | 变体数 | 属性 |
+| 件 | 重复对象 | 推荐 | 为什么要你点头 |
 | --- | --- | --- | --- |
-| `Ledger Voice Chat`（行） | `State: Default / Hover / Live` | 3 | `Duration`（文本）、`Label`（文本） |
-| `Ledger Voice Chat Card`（卡片） | `State: Transcript / Empty / Recording` | 3 | `Title`、`Duration`、`Show rate`、`Transcript`（slot） |
+| `Ledger/Transcript bubble` | `❖ Message` / `_Message Bubble`（`5851:6408`） | 删，改用 `❖ Message`（`Bubble=True`、`Emphasis=True/False`、不显示头像与名字） | 删公开母版不可逆。本次**没有核查**这两个母版在本文件之外有没有实例（MCP 查不到跨文件引用），库发布后使用方可能断链 |
+| `Ledger/Icon button` | 本库已发布的 `❖ Icon Button`（`716:2678`） | 删，改用 `❖ Icon Button` | 同上；另外要先确认它有没有 24 尺寸 + ghost 样式，没有的话是去补它（决策点 ⑦） |
 
-**Recording 必须真的做出播放条**（播放键 / 进度条 / 时间 / 复制转写），否则就把这个变体删掉 —— 现在它和 Expanded 一模一样（V-节 2.4）。决策点 ④。
-
-### 4.7 删掉的两个组件
-
-| 删 | 换成 | 条件 |
-| --- | --- | --- |
-| `Ledger/Transcript bubble` | `❖ Message`（`Bubble=True`，`Emphasis=True/False`，不显示头像与名字） | 紧凑转写如果嫌 24 圆角 / 16-10 内距太大，给 `_Message Bubble` 加 `Size: Default / Compact`（决策点 ⑤） |
-| `Ledger/Icon button` | `❖ Icon Button`（`716:2678`） | 先核对它有没有 24 尺寸 + ghost 样式；没有就去补它，不要在 Ledger 里另留一个 |
+如果 `❖ Message` 的 24 圆角 / 16-10 内距在紧凑转写里太松，给 `_Message Bubble` 加 `Size: Default / Compact`，不要留第二个气泡组件（决策点 ⑤）。
 
 ### 4.8 图标映射与尺寸
 
-16 个要换的图标：
+16 个要换的图标（**名字已逐个在 `5223:17343` 的 2055 个 `Oreo Icon/*` 母版里核对过**）：
 
 | 现在 | 换成 | 用在 |
 | --- | --- | --- |
 | `Icon / Wrench` | `Oreo Icon/wrench` | Tool call |
-| `Icon / TriangleAlert` | `Oreo Icon/triangle-alert` | Tool failed |
+| `Icon / TriangleAlert` | **`Oreo Icon/triangle-exclamation-point`** | Tool failed |
 | `Icon / GitBranch` | `Oreo Icon/git-branch` | Node transition |
 | `Icon / ArrowRightLeft` | `Oreo Icon/arrow-right-left` | Transfer（你点名的那条 ⇄） |
 | `Icon / Grid3x3` | `Oreo Icon/grid-3x3` | Keypad |
@@ -309,49 +355,75 @@ section 里的实例统计（`6227:22991` 子树）：
 | `Icon / BookOpen` | `Oreo Icon/book-open` | Knowledge base |
 | `Icon / PhoneOff` | `Oreo Icon/phone-off` | Call ended |
 | `Icon / EllipsisHorizontal` | `Oreo Icon/ellipsis` | 卡片头部 ··· |
-| `Icon / ThumbsUp` | `Oreo Icon/thumbs-up` | 卡片头部 👍（Message Actions 已在用这个） |
+| `Icon / ThumbsUp` | `Oreo Icon/thumbs-up` | 卡片头部 👍（Message Actions 已在用） |
 | `Icon / ThumbsDown` | `Oreo Icon/thumbs-down` | 卡片头部 👎（同上） |
 | `Icon / X` | `Oreo Icon/x` | 卡片头部 ✕ |
-| `Icon / ChevronDown` | `Oreo Icon/chevron-down` | 展开指示 |
+| `Icon / ChevronDown` | `Oreo Icon/chevron-down` | 展开指示（集里另有 `chevron-down_small`，按光学需要二选一） |
 
-换完 Oreo Icon 的笔画自动从 1.333px 降到 1.0px（同尺寸），这一步本身就解决掉大半「太抢眼」。Oreo Icon 里缺哪个，按 lucide 2.0 页的规则（48 框、stroke 3、方形主体 36 / 圆形 38、chevron 保持小）补进去。
+注意 lucide 原版的 `triangle-alert` 在这套集里叫 `triangle-exclamation-point`，照着原名搜会搜不到。
 
-尺寸规则建议：
-
-| 位置 | 现状 | 建议 | 换完的笔画 |
-| --- | --- | --- | --- |
-| 流水行内图标 | 16 | **14** | 0.875px |
-| 方向连接符（→） | 12 | 12 | 0.75px |
-| 展开 chevron | 14 | 14 | 0.875px |
-| 卡片头部按钮内图标 | 16（按钮 24） | 16（按钮 24） | 1.0px |
-
-颜色规则建议：
+**尺寸：全部用 16，不要再降到 14。** 理由是 Oreo Icon 的画法是 48 框 / stroke 3（`5243:414`），只有 16 和 32 能落在整数上 —— 16 → 笔画 1.0px、方形主体 12px；14 → 0.875px、主体 10.5px，全是半像素。而且「降到 14 和现有 chevron 对齐」这个理由站不住：那个 14px chevron 正是要被删掉的旧集里的。
 
 | 位置 | 现状 | 建议 |
 | --- | --- | --- |
-| 行内图标 | `Color/Text/Tertiary` | 不变 |
-| 行内图标（Error 行） | remote `Status/Error` | 本地 `Color/Status/Error` |
-| 头部按钮图标 默认 | `Color/Text/Primary`（#000） | **`Color/Text/Tertiary`** |
-| 头部按钮图标 hover | 同上 | `Color/Text/Secondary` |
-| 头部按钮图标 选中／按下 | — | `Color/Text/Primary` |
+| 流水行内图标 | 16 | **16** |
+| 卡片标题里的 audio-lines | 16 | **16**（原先四条规则漏了这一处） |
+| 方向连接符（→） | 12 | **16**（盒子统一；视觉重量交给 lucide 2.0 的画法规则，不要手工补偿） |
+| 展开 chevron | 14 | **16**（或换 `chevron-down_small` 保持 16 盒子） |
+| 卡片头部按钮内图标 | 16（按钮 24） | 16（按钮 24） |
+
+换集本身已经把笔画从 1.333 降到 1.0（−25%），「太抢眼」的主因到这里就解决了。如果实测还偏重，**先调色不要再调盒子**。
+
+**颜色：**
+
+| 位置 | 现状 | 建议 |
+| --- | --- | --- |
+| 行内图标 | `Color/Text/Tertiary` #8a8a8a | 不变 |
+| 行内图标（有 Tone 的） | remote `Status/Error` | 本地 `Color/Status/*`（见 4.2） |
+| 头部按钮图标 默认 | `Color/Text/Secondary` #646464 | **不变** |
+| 头部按钮图标 hover | `Color/Text/Primary` #000 | **不变** |
+| 卡片标题里的 audio-lines | `Color/Text/Tertiary` #8a8a8a | **改 `Color/Text/Secondary`**，和同一行的按钮齐平 |
 | 头部按钮 hover 底 | remote `fill/Nav-Hover` | `Color/Interaction/Hover` |
 
-行内 14 还是 16，是决策点 ⑥ —— 14 更安静但和头部按钮内的 16 不是同一个值；16 更统一但在 12px 文字旁仍然偏重。我倾向 14。
+颜色这块只需要动一处。上一版写「头部图标是纯黑，默认降到 Tertiary」是错的 —— 逐变体读过之后，默认态本来就是 Secondary、hover 才到 Primary，这个梯度是对的。真正不齐的是**卡片标题行内部**：audio-lines 用 Tertiary，紧挨着的 👍/👎 用 Secondary，标题图标反而比操作按钮浅。另外也不要把头部按钮降到 Tertiary：#8a8a8a 在 `Color/Bg/Subtle` 的卡片头上对比度只有约 3.08:1，刚压着非文本 3:1 的线（Dark Oreo 下未验证），而且会和 Meta 时间戳同色 —— 关闭是不可恢复操作，不该和元数据同重。
 
-### 4.9 改完的清单
+### 4.9 状态清单对齐库内基准
 
-| 母版 | 公开 | 变体数 | 来自 |
+基准：`_Message Action Item`（`5565:6577`）是 `Status: Default / Hover / Press / **Disabled**` × `Overlay`；`❖ Chip`（页 `1:14`）是 `Status × Selected × Disabled`。**两个都没有 Focus 变体。**
+
+所以把原先「全线补 Focus」改成：
+
+- **补 Disabled**（对齐基准），行若可选中再补 `Selected`。Contribution Workflow 的检查维度里 selected / disabled 是明写的，Focus 不是单独列的。
+- **Focus 不在 Ledger 这一层解决**：`Color/Border/Focus` 这个**变量已经有了**（已核，本库 Theme 集合），缺的是视觉规格（环宽、偏移、圆角跟随）和全库采用 —— 库内 Button / Icon Button / Chip / Message Action Item 都还没有 Focus 变体。这是库级决定，单给 Ledger 做会让它比别人多一档。立成决策点 ⑬。
+
+### 4.10 改完的清单（重算）
+
+| 母版 | 公开 | 变体数（A1 / A2） | 来自 |
 | --- | --- | --- | --- |
-| `Ledger Row` | ✅ | 6 | `Ledger/Event`（13） |
-| `Ledger Participant Row` | ✅ | 6 | `Ledger/Participant event`（3）+ Event/Human takeover |
-| `Ledger Collapsed` | ✅ | 6 | `Collapsed run` + Event/Hidden events |
-| `Ledger Voice Chat` | ✅ | 3 | `Ledger/Voice chat`（6）拆 |
-| `Ledger Voice Chat Card` | ✅ | 3 | 同上 |
-| `Ledger Card` + `_Ledger Card Header` | 私有 | 2 | Voice chat / Event detail 两份手抄 |
-| `Ledger Event Detail` | ✅ | 2（Tone 驱动） | `Ledger/Event detail` |
-| `_Ledger Participant Chip` | 私有 | 8 | `Ledger/Participant chip`（2） |
+| `Ledger Row` | ✅ | 39 / 15（Type 13 或 Tone 5 × State 3） | `Ledger/Event`（13）+ Voice chat 行形态 |
+| `Ledger Participant Row` | ✅ | 6（Layout 2 × State 3） | `Ledger/Participant event`（3）+ Event/Human takeover |
+| `Ledger Disclosure` | ✅ | 4（Kind 2 × State 2） | `Collapsed run` + Event/Hidden events |
+| `Ledger Divider` | ✅ | 1（无轴） | `Collapsed run` 的 Timestamp 用法 |
+| `Ledger Card` | ✅ | 2（Tone） | Voice chat 卡片 + Event detail 的两份手抄头部 |
+| `_Ledger Participant Chip` | 私有 | 4（Count 2 × State 2） | `Ledger/Participant chip`（2） |
 | ~~`Ledger/Transcript bubble`~~ | 删 | — | → `❖ Message` |
 | ~~`Ledger/Icon button`~~ | 删 | — | → `❖ Icon Button` |
+| ~~`Ledger/Voice chat`~~ | 删 | — | → `Ledger Row` 预设 + `Ledger Card` 预设 |
+| ~~`Ledger/Event detail`~~ | 删 | — | → `Ledger Card` 预设 |
+
+**口径说明（上一版这里算错了，特此更正）：**
+
+| | 母版集 | 变体总数 |
+| --- | --- | --- |
+| 现状 | 7 | 30 |
+| A1（保留 Type 轴） | 6 | **56** |
+| A2（收敛成 Tone） | 6 | **32** |
+
+也就是说：**这套方案不是「精简变体」。** A1 是拿变体数换语义完整 + 状态齐全（13 种事件 × 3 态，现在是 13 种 × 1 态）；A2 变体数基本持平（32 vs 30）但事件语义只剩 5 档 Tone。真正的收益是另外三条，和数字无关：
+
+1. 语义从「只能双击覆写」变成右栏可改的属性（V3）。
+2. 删掉 4 个和库内重复 / 可降级为预设的母版（bubble、icon button、voice chat、event detail）。
+3. 状态补齐（Hover / Disabled），交互态和内容态不再混轴。
 
 ---
 
@@ -363,88 +435,97 @@ section 里的实例统计（`6227:22991` 子树）：
 | --- | --- | --- |
 | Event / Participant event / Voice chat / Event detail / Collapsed run 的实例 | **本体** | 留，并换成改造后的组件 |
 | Participant chip | **本体（私有原子）** | 留，单独开一节讲 Default / Hover |
-| `❖ Message` 气泡（真实实例） | **上下文道具** | 只在「在对话流中」一节保留 1 处，用来说明 ledger 行夹在两条消息之间的位置关系；要标注「上下文，非本组件」 |
+| `❖ Message` 气泡（真实实例） | **上下文道具** | 只在「在对话流中」一节保留，标注「上下文，非本组件」 |
 | 17 份 `Free/_Prompt Box` 脱离气泡 | **不该在** | 删。该保留的那一处改成 `❖ Message` 实例 |
-| `Ledger/Transcript bubble` 母版与它的 2 个实例 | **不该在**（和 ❖ Message 重复） | 随 V9 删掉 |
-| `Ledger/Icon button` 母版与它的 2 个实例 | **不该在**（和 ❖ Icon Button 重复） | 随 V10 删掉 |
+| `Ledger/Transcript bubble` 母版与它的 2 个实例 | **不该在**（和 ❖ Message 重复） | 随 4.7 处理 |
+| `Ledger/Icon button` 母版与它的 2 个实例 | **不该在**（和 ❖ Icon Button 重复） | 随 4.7 处理 |
 | 17 个 hidden `Chips` + 14 个 hidden `lucide/bot` | **不该在**（Prompt 模板残留） | 删 |
-| Top Section 的渐变背景图 `Img` | 上下文道具 | 留（模板就是这么做的），但里面的 mockup 要换成真实例 |
+| Top Section 的渐变背景图 `Img` | 上下文道具 | 留（模板就是这么做的），里面的 mockup 换成真实例 |
 | Footer 的「Ledger components」实例清单 | **不该在**（和母版集重复） | 删，换成母版集本体 |
 
-一句话：**你看到的那些气泡，没有一个是 `❖ Message` 实例**，全是从 Prompt Box 脱出来的手搭图层（2.6）。所以不是「要不要留气泡」的问题，是「这页现在根本没有在用库里的气泡」。
+一句话：**你看到的那些气泡，没有一个是 `❖ Message` 实例**，全是从 Prompt Box 脱出来的手搭图层（2.6）。所以不是「要不要留气泡」，是「这页现在根本没在用库里的气泡」。
 
 ### 5.2 建议的 section 结构
 
-沿用 `❖ Message Actions` 的版式（Header → Floating Chip → Content Container → 若干语义 section → 底部母版区 → Footer 实例），每个示例配 `Status Container`（`Status Label / Slash / Status Value`）。
+沿用 `❖ Message Actions` 的版式（Header → Floating Chip → Content Container → 若干语义 section → 底部母版区 → Footer 实例），每个示例配 `Status Container`。
 
 | # | Section | 展示什么 | 用到的组件 |
 | --- | --- | --- | --- |
-| 0 | Top Section（Overview） | 一张真实的对话截面：两条 `❖ Message` 中间夹 Timestamp + 两条 Ledger Row | `❖ Message`、`Ledger Collapsed`、`Ledger Row` |
-| 1 | **Anatomy** · 构成 | 一条行拆开标注：Icon / Label / Meta / Chevron 四段，标出 14 / 12 / Tertiary / Secondary | `Ledger Row` |
-| 2 | **Row types** · 事件类型 | 11 条预设并排（Tool call、Tool failed、Node transition、Transfer、Keypad、Compliance passed、Compliance blocked、Calling hours、Model fallback、Knowledge base、Call ended），每条标 Tone | `Ledger Row` |
-| 3 | **States** · 状态 | Default / Hover / Press / Focus 四态，以及 Tone 三档 | `Ledger Row` |
-| 4 | **Participants** · 参与者 | 上半：chip 的 `Count=1 / Group` × `Default / Hover`（**这一节就是回答你第 1 点的地方**）；下半：Joined / Left / Handoff 三条行 | `_Ledger Participant Chip`、`Ledger Participant Row` |
-| 5 | **Collapsing** · 折叠 | Run / Timestamp / System events 三种，各带 hover | `Ledger Collapsed` |
-| 6 | **Voice chat** · 语音 | 行形态 Default / Hover / Live；卡片形态 Transcript / Empty / Recording | `Ledger Voice Chat`、`Ledger Voice Chat Card` |
-| 7 | **Detail cards** · 展开详情 | Tool call（Arguments / Result / Webhook）与 Compliance blocked（Error tone） | `Ledger Event Detail` |
-| 8 | **In the conversation** · 在对话流中 | 唯一一处上下文示例：真实 `❖ Message` 上下各一条，中间夹 ledger；说明最大宽度、与相邻 turn 的间距 | `❖ Message` + 全部 Ledger 件 |
-| 9 | Footer（母版区） | 每个母版一个 `_<组件名>` frame，装母版集本体 | 8 个母版集 |
-| 10 | Footer 实例 | 页脚条（模板件） | `Footer` |
+| 0 | Top Section（Overview） | 一张 overview 图即可（不要和第 8 节重复讲对话截面） | `Ledger Row` |
+| 1 | **Anatomy** · 构成 | 一条行拆开标注：Icon / Label / Meta / Chevron，标出 16 / 12 / Tertiary / Secondary | `Ledger Row` |
+| 2 | **Row types** · 事件类型 | 11 条预设并排，每条标 Tone。**Tone 五档只在这一节讲一次** | `Ledger Row` |
+| 3 | **States** · 状态 | Default / Hover / Disabled（+ Selected 若行可选中） | `Ledger Row` |
+| 4 | **Expansion** · 展开 | **新增**：行点开之后详情卡怎么出现 —— 行是否还在、卡片嵌在行里还是独立块、chevron 怎么转、收起后回到哪。这是 ledger 最核心的交互，现在母版和说明页都没定义 | `Ledger Row` + `Ledger Card` |
+| 5 | **Participants** · 参与者 | 上半：chip 的 `Count=1 / Group` × `Default / Hover`（**这一节回答你的第 1 点**）；下半：Single / Handoff 两种行 | `_Ledger Participant Chip`、`Ledger Participant Row` |
+| 6 | **Grouping** · 分隔与折叠 | Divider（时间戳）与 Disclosure（Run / System events，带 hover） | `Ledger Divider`、`Ledger Disclosure` |
+| 7 | **Voice chat** · 语音 | 行预设 Collapsed / Live；卡片预设 Transcript / Empty / Recording | `Ledger Row`、`Ledger Card` |
+| 8 | **Detail cards** · 展开详情 | Tool call（Arguments / Result / Webhook）与 Compliance blocked（Tone=Error） | `Ledger Card` |
+| 9 | **In the conversation** · 在对话流中 | 唯一一处上下文示例：真实 `❖ Message` 上下各一条，中间夹 ledger；说明最大宽度与相邻 turn 的间距。原「进阶场景」四个 Row 合并到这里，留 2–3 个代表性场景 | `❖ Message` + 全部 Ledger 件 |
+| 10 | **Resilience** · 极端情况 | **新增**，对齐 Contribution Workflow 里本次方案没覆盖的四个维度：① 主题（Oreo / Dark Oreo 各一套，T1 定的 P1 就是因为 remote 变量不跟暗色）；② 文字长度（T5 把固定宽改成 Fill container 之后，长 Label / Meta 是换行、截断还是裁掉 —— Trigger 现在开着 `overflow: clip`，这一条 4.2 也没定）；③ 窄屏；④ 减少动态效果（Live 的进行中指示、Recording、audio-lines 都涉及动效） | 全部 |
+| 11 | Footer（母版区） | 每个母版一个 `_<组件名>` frame，装母版集本体 | 6 个母版集 |
+| 12 | Footer 实例 | 页脚条（模板件） | `Footer` |
 
 原来的 8 个 Row 怎么落到新结构：
 
 | 现在 | 去处 |
 | --- | --- |
-| `Row/Timestamp 时间戳` | → 5 Collapsing（组件归属定了之后） |
-| `Row/Agent transfer 转接` | → 2 Row types（Transfer）+ 4 Participants（Handoff） |
-| `Row/Voice chat 语音对话` | → 6 Voice chat |
-| `Row/Agentic chat · multiple voice chats` | → 8 In the conversation（多个语音块的排布属于「在对话流中」） |
-| `Row/Voice agent call 语音 Agent 通话` | → 8 In the conversation（整通电话的流水） |
-| `Row/Agent actions 工具调用` | → 2 Row types + 7 Detail cards |
-| `Row/Compliance 合规 (Dialer)` | → 2 Row types（Tone=Error）+ 7 Detail cards |
-| `Row/Multi-agent workspace 多 Agent 协作` | → 4 Participants + 8 In the conversation |
+| `Row/Timestamp 时间戳` | → 6 Grouping |
+| `Row/Agent transfer 转接` | → 2 Row types（Transfer）+ 5 Participants（Handoff） |
+| `Row/Voice chat 语音对话` | → 7 Voice chat |
+| `Row/Agentic chat · multiple voice chats` | → 9 In the conversation |
+| `Row/Voice agent call 语音 Agent 通话` | → 9 In the conversation |
+| `Row/Agent actions 工具调用` | → 2 Row types + 8 Detail cards |
+| `Row/Compliance 合规 (Dialer)` | → 2 Row types（Tone=Error）+ 8 Detail cards |
+| `Row/Multi-agent workspace 多 Agent 协作` | → 5 Participants + 9 In the conversation |
 
-「进阶场景」那四个 Row 的价值是展示**组合**，不是展示组件，所以合并进第 8 节，用 2–3 个真实场景说清楚，而不是现在这样每个场景再把组件重演一遍（现在 33 个 Event 实例里大部分是重复展示）。
+「进阶场景」那四个 Row 的价值是展示**组合**，不是展示组件（现在 33 个 Event 实例里大部分是重复展示）。合并进第 9 节用 2–3 个真实场景说清楚 —— 不过这等于替你裁掉了说明页本来要教的内容，所以列成决策点 ⑭。
 
 ### 5.3 气泡的具体处置
 
 | 位置 | 现在 | 建议 |
 | --- | --- | --- |
-| `Example/Timestamp`（`6227:23032`） | 2 份脱离 Prompt Box 气泡 | 保留 1 组，换成 `❖ Message` 实例（Bubble=True + Bubble=False 各一条） |
-| `Example/Agent transfer`（`6227:23088`） | 2 份脱离气泡 | 同上，这一处并入第 8 节 |
+| `Example/Timestamp`（`6227:23032`） | 2 份脱离 Prompt Box 气泡 | 并入第 9 节，换成 `❖ Message` 实例 |
+| `Example/Agent transfer`（`6227:23088`） | 2 份脱离气泡 | 同上 |
 | 其余 13 份脱离气泡 | 散在各 Row | 删掉，这些 Row 只留 ledger 行 |
 | Voice chat 卡片里的转写气泡 | `Ledger/Transcript bubble` 实例 | 换成 `❖ Message`（见 4.7） |
-| Footer 清单里的 2 个 bubble 实例 | 作为「Ledger 的组件之一」展示 | 随组件一起删掉 |
+| Footer 清单里的 2 个 bubble 实例 | 作为「Ledger 的组件之一」展示 | 随组件处理 |
 
 ### 5.4 命名清理
 
-- `Row/xxx` → 语义名（`Anatomy` / `Row types` / `States` / `Participants` / `Collapsing` / `Voice chat` / `Detail cards` / `In the conversation`），和 Message Actions 一致。
-- `Example/xxx` → `Example / xxx`（斜杠两侧空格，和 Message Actions 一致）。
-- `Input Description Container` → `<Section> Description Container`（这个名字是从 Input 页抄来的残留）。
-- `Free/Prompt`、`Free/_Prompt Box`、`Frame 2147xxxxxxx` → 按角色重命名或删除。
+- `Row/xxx` → 语义名（Anatomy / Row types / States / Expansion / Participants / Grouping / Voice chat / Detail cards / In the conversation / Resilience），和 Message Actions 一致。
+- `Example/xxx` → `Example / xxx`（斜杠两侧空格）。
+- `Input Description Container` → `<Section> Description Container`（现在这个名字是从 Input 页抄来的残留）。
+- `Free/Prompt`、`Free/_Prompt Box`、121 个 `Frame 2147xxxxxxx` → 按角色重命名或删除。
 - Footer 的 7 个 `Footer Title` → 按母版名命名。
 
 ---
 
 ## 6. 需要你拍板的事项
 
-必须先定（会改变做法）：
+### 会改变做法的（必须先定）
 
-1. **Participant chip 可点吗？** 要 hover 就等于承诺可点。点了发生什么 —— 打开参与者卡片、筛选这个人的事件、还是只是高亮？如果其实不可点，那「默认无底、hover 有底」就要改成另一种表达（比如整行 hover 时所有 chip 一起上底）。
-2. **`Collapsed run` 归谁？** 它被用了 14 次，母版却不在 Ledger 的组件清单里，而且现在取不到节点。归 Ledger（并成 `Ledger Collapsed`）还是归 ❖ Message？
-3. **`Ledger Row` 的 13 个 Type 折成属性，你接受吗？** 折了之后右栏能直接改图标和文案，但 Assets 面板里不再有 13 个可选项，使用者需要知道「Transfer 这条长什么样」—— 靠说明页的预设清单补。不折的话，每加一种事件就要加一个变体。
-4. **Voice chat 的 Recording 要不要真做播放条？** 现在它和 Expanded 完全一样。做：按组件描述补播放键 / 进度条 / 时间 / 复制转写；不做：删掉这个变体。
-5. **Transcript bubble 删掉并入 `❖ Message` 后，要不要给 `_Message Bubble` 加 `Size: Default / Compact`？** 紧凑转写现在是 radius 18 / padding 12-8 / 14px，Message 是 radius 24 / padding 16-10。不加 Size 就直接用 Message 的取值，转写卡片会变松。
-6. **行内图标 14 还是 16？** 我建议 14（和已有的 chevron 对齐，笔画 0.875）。
+1. **Participant chip 可点吗？点了干什么？** 要 hover 就等于承诺可点。另外：hover 是 chip 自己触发，还是整行 hover 时 chip 跟着上底？后者的话 chip 连 State 轴都不用加。
+2. **`Collapsed run` 归谁？** 这首先是个事实问题而不是取舍 —— 它被用了 14 次，母版（`6068:16113`）现在根本找不到（和 D1 同类）。先在 Figma 界面里把它找出来，再定归 Ledger（拆成 Divider + Disclosure）还是归 ❖ Message。**找不到之前 4.3 整节悬空。**
+3. **`Ledger Row` 选 A1 还是 A2？** 我推荐 A1（保留 13 个 Type 语义轴 + 补齐属性），因为属性和变体轴本来就能并存，A2 省下的变体要拿 Assets 可发现性和 Code Connect 语义维度去换。
+4. **Recording 真做播放条还是删掉？** 现在它和 Expanded 逐层一致。
+5. **删 Transcript bubble 后，要不要给 `_Message Bubble` 加 `Size: Compact`？** 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松。
+6. **Tone 定五档（Neutral / Progress / Success / Warning / Error）、施加范围统一成「只染图标，Error 额外染 Label」** —— 确认一下，尤其是 Error 这个例外。
+7. **删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版** —— 删了不可逆，而且本次没能核查它们在本文件之外有没有实例。你点头我才算定。顺带：`❖ Icon Button` 如果没有 24 / ghost，允许我去补它吗？
+13. **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
+14. **「进阶场景」四个 Row 合并成一节、只留 2–3 个场景** —— 这是在裁你原本要教的内容，确认一下。
 
-顺手定（不影响结构）：
+### 我已经给了推荐，你否决即可
 
-7. 头部按钮改用 `❖ Icon Button` —— 要是它没有 24 / ghost，允许我去给它加吗？
-8. 交接的措辞统一成哪一种：「Linh took over from Ava」还是「Ava → Linh」？
-9. Theme 里要不要新增 `Radius/Pill`(999)？现在只有 Card Medium 16 / Card Small 12 / Control 8，pill 圆角全是裸值。
-10. 字体从 Inter 全部换到 Mona Sans（`Label/Small` / `Body/Large`）—— 这会让整页的字形变一遍，确认一下。
-11. 说明页标题的中英混排（`Row/Timestamp 时间戳`）保留吗？库里其它页是纯英文。
-12. 固定头像 fixture 用哪一套（渐变色块 还是 真人照片）。
+8. **交接措辞统一成整句式**（「Linh took over from Ava」），不要箭头式（`Ava → Linh`）：箭头在朗读和本地化里都不成句。
+9. **pill 圆角直接绑已有的 `Radius/Capsule`**，不用新增 token（上一版说 Theme 里没有，是我查漏了）。只需确认 Capsule 的数值确实是满圆角。
+10. **字体全部从 Inter 换到 Mona Sans**（12px → `Label/Small`，14px → `Body/Large`），另有一处 Geist 查清来源后移除。这会让整页字形变一遍，所以提一句。
+11. **说明页标题改纯英文**：库里其它页都是纯英文。
+12. **头像 fixture 统一成真人照片**：页内多数示例已经是真人照片，只有 `Row/Agent transfer` 第一个示例用渐变色块。
+
+### 不是取舍，是依赖项（见 D6）
+
+- 2055 个 `Oreo Icon/*` 还住在 🚧 lucide 2.0 页上，Foundations 的 `🌀 Icon` 是空页 → 需要 @Nicole 把它推进发布层，否则 Ledger 换完图标也发布不了。
+- Avatar stack 没有母版集（只有探索页）→ 需要 @Yiqi 出母版，否则 chip 的 `Count=Group` 没有可替换目标。
 
 ---
 
@@ -471,7 +552,8 @@ section 里的实例统计（`6227:22991` 子树）：
 
 - 2026-11-29：**只出方案，未改 Figma，未改代码。** 本文件是待你过目的提案。
 - 待决策项见第 6 节；决策之后再动手。
-- **未经第二双眼睛**：按惯例派了两个独立子代理（一个核事实、一个评审方案），到交付时都没回报，本文件是单人结论。第 2 / 3 节的事实有 node id 和截图可复核；第 4 / 5 节的方案只是一家之言，尤其是 4.2（13 个 Type 折成属性）和 4.6（Voice chat 拆两个组件）这两处划分，值得你先质疑再采纳。
+- **已过两轮独立复核**：派了两个独立子代理（一个核事实、一个评审方案），共提出 18 条意见。采纳并据此改稿的见第 11 节第二次修订 —— 其中 6 条是我原稿的事实错误（最严重的三条：把 hover 态的黑色当成默认态、把「取不到节点」当成「母版被删」、变体数算错），8 条是方案层面的结构问题。凡是推翻结论的意见我都自己用 Figma 重验过一遍（逐变体读 `6220:20442` / `6220:20444`、查 `Radius/Capsule`、在 2055 个 `Oreo Icon/*` 里逐个核对图标名），没有直接照搬。
+- 仍未复核的部分：方案第二轮改稿（拆 Divider / Disclosure、取消 Card 中间层、Tone 扩五档、尺寸改回 16）是在评审意见之后写的，没有再过一遍第三方。
 
 ---
 
@@ -499,7 +581,9 @@ section 里的实例统计（`6227:22991` 子树）：
 
 - **只读**：本次没有在 Figma 里改任何东西，也没有读原型交互（prototype / Smart Animate），所以 hover / 展开的动效现状是未知的（`hasMotion` 未出现在读到的节点上，但这不等于没有原型连线）。
 - **没有 Dark Oreo 截图**：切模式属于改文件。颜色是否跟随模式以变量绑定为准（第 2.7 / 3.4 节的绑定统计）。
-- **D1 的结论有一个未排除项**：`get_metadata` 对那 17 个 id 返回 invalid node selection，`search_design_system` 在所有已启用库里也搜不到它们。对照组（`6071:18687`、`5565:6586`）正常返回，所以不是工具够不着。但「母版被删 / 移出画布」和「母版在某个未发布的外部文件里」这两种解释本次无法从 MCP 侧区分 —— 在 Figma 界面里选中任一实例看右栏的库来源，一秒就能定。
+- **D1 的来源判断是推断，不是实测**：证据（node id 不挂在任何 canvas 页下、`Avatar Stack` 内部图层 id `35126:*` 在本文件 id 空间外、描述署名 `⚠️ Developed by Social ⚠️`、`get_libraries` 只列出本文件自己）都指向「从别的文件粘进来的外部件」，但 MCP 侧读不到节点的库归属字段。在 Figma 界面里选中任一实例看右栏的库来源，一秒就能定死。
+- **笔画只实测了 5 个图标**（X、ArrowRightLeft、Thumbs up、Thumbs down、audio-lines），其余 12 个是按「同属一套」推的。另外导出 SVG 的 `viewBox` 写的是 `0 0 16 16`，但矢量实际包围盒更小（X 是 10.67、audio-lines 是 11.67），比例换算不受影响。
+- **本次没有核查两个待删母版（`Ledger/Transcript bubble`、`Ledger/Icon button`）在本文件之外有没有实例** —— MCP 查不到跨文件引用。所以 4.7 列成决策项而不是结论。
 - **笔画粗细**是从导出 SVG 的路径几何量出来的（都是 16×16 viewBox 的 outline 图形，量的是两条平行边的垂距），不是目测，也不是从 stroke 属性读的（这些图标已经 outline，没有 stroke 属性）。
 - **代码侧没有跑渲染**：本仓库没有 ledger 组件，没有可截的 before/after。第 7 节提到的 peer 是读源码得到的，没有视觉比对。
 - 没有做外部参考检索：这是库内设计一致性审计，外部参考不改变结论。
@@ -509,3 +593,6 @@ section 里的实例统计（`6227:22991` 子树）：
 ## 11. 后续修订
 
 - 2026-11-29：首次记录（只读审计 + 两份方案，未改 Figma）。
+- 2026-11-29（第二次修订，经两名独立子代理复核后）：
+  - **事实更正**：① D1 / D3 的「幽灵母版、已被删除」改为「从未订阅的外部库粘进来、不挂在任何 canvas 页下」，并说明 `search_design_system` 搜不到不构成存在性证据（它对本地活母版 `Oreo Icon/audio-lines` 同样返回空）；② I3 原称头部图标是纯黑 `Text/Primary`，实为 **hover** 态，默认态本就是 `Text/Secondary` —— 错因是对母版集而非逐个变体调 `get_variable_defs`，该接口会把所有变体的变量合并返回；真正的不齐是卡片标题行里 audio-lines(Tertiary) 与相邻按钮(Secondary) 两档灰；③ Theme 的 radius 变量实为 7 个且**已有 `Radius/Capsule`**，原「需新增 `Radius/Pill`」的决策项取消；④ `Label/Small` / `Body/Large` 是文字样式不是变量；⑤ 字体由「三套」更正为四套（多一个写死的 Roboto Mono）；⑥ Voice chat 第 5 行被裁 12/36（约三分之一）而非一半；⑦ 实例统计补上 `Oreo Icon/audio-lines` 与 `Footer`，共 126 个实例 / 12 种名称；⑧ `Ledger/Event detail` 的属性已补测（确为无属性，V3 成立）。
+  - **方案调整**：① 澄清「补属性」与「收敛变体轴」是两件独立的事，Figma 组件属性定义在母版集层面、与变体轴并存，原 §4.2 的二选一框架是错的，改为 A1 / A2 并列并推荐 A1；② Tone 由三档扩到五档（补 Progress / Success，本库 Theme 已有 token），施加范围统一为只染图标、Error 例外；③ `Ledger Collapsed` 拆成不可点的 `Ledger Divider` 与可点的 `Ledger Disclosure`；④ Participant Row 的轴改为 `Layout: Single / Handoff`（只留结构差异）；⑤ 取消 `_Ledger Card Header` → `Ledger Card` 的透传中间层，合成一个带 slot 的公开 `Ledger Card`，Voice chat 卡片与 Event detail 降级为预设；⑥ Voice chat 行形态不再单开母版，改为 `Ledger Row` 预设；⑦ 状态清单对齐库内基准：补 Disabled（+ 可能的 Selected），Focus 改为库级决策项；⑧ 图标尺寸推荐由 14 改回 **16**（Oreo Icon 是 48 框 / stroke 3，只有 16 / 32 落整数）；⑨ `triangle-alert` 更正为 **`Oreo Icon/triangle-exclamation-point`**（16 个名字已逐个在 2055 个母版里核对）；⑩ 变体数口径重算并更正（原写「30 → 22」是错的，实际 A1 为 56、A2 为 32，方案不是精简变体）；⑪ §5 补 Expansion（行→详情卡的关系，原先完全未定义）与 Resilience（主题 / 文字长度 / 窄屏 / 减少动态效果）两节；⑫ §6 重新分配：原本该给推荐的四条给了推荐，两个「删公开母版」的动作改成决策项。
