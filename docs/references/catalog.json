@@ -24,7 +24,8 @@
         "本库 Theme 已有而 Ledger 没用上的：Color/Status/Progress / Success / Warning、Color/Interaction/Press、Color/Border/Focus、Radius/Capsule。",
         "chip 可点带出嵌套点击区问题（可点元素套在可点的行里），定为行 hover 不撤、chip 叠一层；Figma 侧靠覆写嵌套实例的变体得到这个组合，不为它新开行变体。",
         "库内 ❖ Icon Button 的真实母版集是 23:11978（search_design_system 的 assetId 给的 716:2678 在本文件取不到）：Type × Shape × Status × Disabled × is Floating 共 28 变体，有 Ghost 但没有 Size 轴、全部 32×32，对不上 Ledger 头部的 24。",
-        "❖ Menu 的做法是图标不包壳：Menu Item 的 Icon Slot 里直接放 Oreo Icon/* 实例，hover 由整行给。Ledger 流水行照此办理；但卡片头部那四个是并排的独立点击目标，Menu 没有这个形态，壳的归属另立 ⑰（推荐复用 _Message Action Item 并升为公开件 —— 实测 24×24 / padding Space/x2 / radius 6 裸值 / 图标 16，默认图标本来就是 Oreo Icon/copy）。"
+        "❖ Menu 的做法是图标不包壳：Menu Item 的 Icon Slot 里直接放 Oreo Icon/* 实例，hover 由整行给。Ledger 流水行照此办理；但卡片头部那四个是并排的独立点击目标，Menu 没有这个形态，壳的归属另立 ⑰（推荐复用 _Message Action Item 并升为公开件 —— 实测 24×24 / padding Space/x2 / radius 6 裸值 / 图标 16，默认图标本来就是 Oreo Icon/copy）。",
+        "Ledger 绑的 Color/Text/Tertiary 是 #8a8a8a，而本库 Theme 同名 token 是 #838383（其余同名颜色两边一致）—— Meta 和全部行内图标都压在这一档上，疑为 remote 副本，需在 Figma 里确认变量所属集合。"
       ],
       "lessons": [
         "get_metadata 返回 invalid node selection 只说明该节点不挂在任何 canvas 页下（Figma 就是这样存外部库组件的本地 stub），不等于母版被删；要判断存在与归属，改用 get_design_context 读使用它的节点，它会给出主组件名、node id 和组件描述。",
@@ -35,7 +36,7 @@
         "search_design_system 返回的 assetId 里那段 node id 不一定能在当前文件取到，引用前先用 get_metadata 验一次。",
         "推荐值不要来自对「正要否定的那个现状」的测量：本文栽过两次（行内图标降 14 是对齐正要删的旧集的 chevron；给 Message 加 Size: Compact 是照判定为错误的重复气泡反推）。原则——被判定为错误的件，它的具体数值不再有规格效力。"
       ],
-      "status": "部分已决（2026-11-29）：只读审计，未改 Figma 未改代码。经两轮独立复核改稿。17 项决策里已定 6 项 —— ① pill 可点但非筛选器；③ Ledger Row 走 A1（Type 12 × State 3 = 36）；⑤ 不给 _Message Bubble 加 Size: Compact，转写用 Message 默认值；⑦ 删 Transcript bubble 与 Icon button（写入阶段动作，前置只剩「先查外部引用」）；⑩「进行中 → 完成」走 loader 图标 + shimmer；⑯ 不扩展 ❖ Icon Button、照 ❖ Menu 直接用 Oreo Icon。全套 55 变体。其余 11 项待拍板，含 ⑰「头部四个图标动作用什么壳」。文档首部有决策台账。",
+      "status": "部分已决（2026-11-29）：只读审计，未改 Figma 未改代码。经两轮独立复核改稿。17 项决策里已定 7 项 —— ① pill 可点但非筛选器；③ Ledger Row 走 A1（Type 12 × State 3 = 36）；⑤ 不给 _Message Bubble 加 Size: Compact，转写用 Message 默认值；⑦ 删 Transcript bubble 与 Icon button（写入阶段动作，前置只剩「先查外部引用」）；⑩「进行中 → 完成」走 loader 图标 + shimmer；⑫ pill 圆角绑已有的 Radius/Capsule（实测 999）；⑯ 不扩展 ❖ Icon Button、照 ❖ Menu 直接用 Oreo Icon。全套 55 变体。其余 10 项待拍板，含 ⑰「头部四个图标动作用什么壳」。文档首部有决策台账。",
       "limits": "只读，未读原型交互与 Smart Animate；无 Dark Oreo 截图；外部件的库归属是依据 node id 空间与组件描述推断，MCP 侧读不到归属字段；笔画只实测 5 个图标；未核查两个待删母版在本文件之外的实例；代码侧无 ledger 组件，没有视觉比对。",
       "evidence": "evidence/figma-ledger-20261129/",
       "path": "records/2026-11-29-figma-ledger-audit.md"

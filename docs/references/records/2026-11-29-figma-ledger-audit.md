@@ -13,7 +13,7 @@
 
 用户逐条拍板，这里是当前状态（最后更新 2026-11-29）。详细理由见各自的小节。变体口径随决策变动，当前为 **`Ledger Row` 36 / 全套 55**。
 
-**已定 6 项**
+**已定 7 项**
 
 | # | 事项 | 定下来的是什么 | 出处 |
 | --- | --- | --- | --- |
@@ -22,9 +22,10 @@
 | ⑤ | 要不要给 `_Message Bubble` 加 `Size: Compact` | **不加**，转写直接用 `❖ Message` 的默认取值。那条「紧凑需求」是从判定为错误的 `Ledger/Transcript bubble` 上反推的，不成立；卡片宽 581 也不挤 | 4.7 |
 | ⑦ | 删 `Ledger/Transcript bubble` 与 `Ledger/Icon button` | **删**。Transcript bubble 换 `❖ Message`；Icon button 换成「`Oreo Icon/*` + ⑰ 定下来的壳」，**不是**换 `❖ Icon Button`。属写入阶段动作，前置只剩一条：先查本文件之外的引用，有就先替换再删 | 4.7 / 4.7.1 |
 | ⑩ | 「进行中 → 完成」怎么表达 | **走 (c)**：Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码。兜底是局部补 running Type，不加全局轴 | 4.2.2 |
+| ⑫ | pill 圆角用什么 token | **绑已有的 `Radius/Capsule`**（实测 = 999，满圆角），不新增 token | 4.1 / T3 |
 | ⑯ | 要不要给 `❖ Icon Button` 加 24 尺寸 | **不加，不碰这个共享件** —— 照 `❖ Menu` 的做法，图标直接用 `Oreo Icon/*`，不包按钮壳。⑦ 的第 2 条前置随之作废 | 4.7.1 |
 
-**还开着 11 项**
+**还开着 10 项**
 
 | # | 事项 | 现在卡在哪 | 出处 |
 | --- | --- | --- | --- |
@@ -34,7 +35,6 @@
 | ⑧ | 库级 focus ring 规范 | `Color/Border/Focus` 变量已有，但全库没一个组件有 Focus 变体，是库级决定 | 4.9 |
 | ⑨ | 「进阶场景」四个 Row 合并成一节、只留 2–3 个场景 | 等于裁掉说明页原本要教的内容 | 5.2 |
 | ⑪ | 交接措辞统一成整句式 | **已给推荐**，否决即可 | 4.4 / 6 |
-| ⑫ | pill 圆角绑已有的 `Radius/Capsule` | **已给推荐**，只需确认 Capsule 的数值是满圆角 | 4.1 / T3 |
 | ⑬ | 字体从 Inter 换到 Mona Sans | **已给推荐**，会让整页字形变一遍 | T2 |
 | ⑭ | 说明页标题改纯英文 | **已给推荐** | S5 |
 | ⑮ | 头像 fixture 统一成真人照片 | **已给推荐** | S7 |
@@ -245,7 +245,8 @@ section 里的实例统计（`6227:22991` 子树）：
 | --- | --- | --- | --- | --- | --- |
 | T1 | 大量 remote 变量混进来，不跟随本文件 Theme 的 Oreo / Dark Oreo 模式：`text/xs/font-size`、`text/xs/line-height`、`12pt/regular`、`line height/12`、`line height/14`、`Body/Medium`、`radius-md`、`radius-full`、`fill/Nav-Hover`、`fill/Gray`、`bg/body`、`border/Divider`、`border/Default`、`border-width/w-100`、`Icon/Primary`、`Status/Error`、`Status/Error-bg`、`text-sm`、`font/family/font-sans`(**Geist**)、`font/line-height/leading-5`、`font/weight/font-normal`、`text-sm/leading-normal/normal` | `get_variable_defs` on `6227:22991` 与 `6220:20440` | 切 Dark Oreo 时这些节点不动；Ledger 会和库里其它组件对不上 | **P1** | 全部改绑本文件 Theme。已确认本库 Theme **变量**集合里有现成的：`Color/Status/Error`、`Color/Status/Error Subtle`、`Color/Status/Success`、`Color/Status/Warning`、`Color/Interaction/Hover`、`Color/Interaction/Press`、`Color/Border/Focus`、`Radius/Capsule`、`Radius/Container`、`Radius/Control`。两点注意：① `Label/Small` / `Body/Large` **不是变量而是已发布的文字样式**（`styles/text/Label/Small`），那是「挂样式」不是「绑变量」，返工成本不同；② `Color/Status/Progress` 虽然存在，但 Ledger **不用**（决策点 ⑩ 走 (c)，进行中靠图标 + 动效，见 4.2.2） |
 | T2 | 字体四套并存：Ledger 正文 **Inter**（`12pt/regular` / `Body/Medium`），库是 **Mona Sans**（`Label/Small` / `Body/Large`），一处 **Geist**（`text-sm/leading-normal/normal`），Event detail 的代码块是 **Roboto Mono** 12/18 写死（`6220:20647`、`6220:20651`） | 同上；`❖ Message` 用 `Body/Large` Mona Sans | 同一个库里四种字体 | **P1** | 12px 挂 `Label/Small`，14px 挂 `Body/Large`；代码块挂库里的 `Code/*` 样式；Geist 那条查清来源后移除 |
-| T3 | 裸值：chip 的 radius 999、gap 3、pl 2 / pr 3 / py 2；Event Trigger 的 gap 4 / px 10 / py 4（Human takeover 的 pl 6）；Transcript bubble 的 radius 18 / padding 12 / 8；Event detail Body 的 16 / 24；`took over from` 那层文字的 12px / 16 行高完全没绑 | `get_design_context` 输出里这些值是字面量而非 `var(...)` | 调间距刻度时 Ledger 不跟 | P1 | 间距改绑 `Space/x1..x8`（3 这种非刻度值先归到 x2=4）；pill 圆角直接绑**已经存在**的 `Radius/Capsule`（本库 Theme 的 radius 变量共 7 个：Capsule / Container / Card Large / Card Medium / Card Small / Control / Control Tiny，上一版误以为只有三个、还提议新增一个 `Radius/Pill`，是错的；Capsule 的具体数值本次没读到，落地前看一眼） |
+| T3 | 裸值：chip 的 radius 999、gap 3、pl 2 / pr 3 / py 2；Event Trigger 的 gap 4 / px 10 / py 4（Human takeover 的 pl 6）；Transcript bubble 的 radius 18 / padding 12 / 8；Event detail Body 的 16 / 24；`took over from` 那层文字的 12px / 16 行高完全没绑 | `get_design_context` 输出里这些值是字面量而非 `var(...)` | 调间距刻度时 Ledger 不跟 | P1 | 间距改绑 `Space/*`（实测刻度：x1=2、x2=4、x3=6、x4=8、x5=10、x6=12、x8=16）—— Event Trigger 的 px 10 → `Space/x5`、py 4 / gap 4 → `Space/x2`、Human takeover 的 pl 6 → `Space/x3`、chip 的 pl 2 → `Space/x1`；chip 的 gap 3 和 pr 3 不在刻度上，归到 `Space/x2`(4)。pill 圆角绑**已经存在**的 `Radius/Capsule`（实测 = **999**）；本库 Theme 的 radius 变量共 7 个（Capsule / Container / Card Large / Card Medium / Card Small / Control / Control Tiny），上一版误以为只有三个、还提议新增 `Radius/Pill`，是错的 |
+| T7 | **同名不同值：Ledger 的 `Color/Text/Tertiary` 是 #8a8a8a，而本库 Theme 的是 #838383。** 行内 Meta、行内图标、卡片标题的 audio-lines 全绑在这个 #8a8a8a 上 | `get_variable_defs` on `6220:20440` / `6227:22991` / `6220:20630` 一律返回 `"Color/Text/Tertiary":"#8a8a8a"`；同一方法 on `4901:7662`（❖ Follow-up 说明页）返回 `"Color/Text/Tertiary":"#838383"`。其余同名 token（Text/Primary #000、Text/Secondary #646464、Bg/Subtle #0000000d、Border/Subtle #00000017、Bg/Elevated #f9f9f9）两边一致 | 如果这是两个不同的变量，那 T1 里「一半绑本地 Theme」的结论对 Tertiary 这一档不成立 —— 而 Ledger 最常用的就是 Tertiary（Meta + 所有行内图标） | **P1** | 在 Figma 里选中任一 Meta 文本，看右栏这个变量属于哪个集合。是 remote 副本就改绑本地 Theme 的 `Color/Text/Tertiary` |
 | T4 | 语义错位：`Ledger/Transcript bubble` 的 Agent 气泡底色绑的是 **`Color/Border/Subtle`**（描边 token 当面色用） | `6220:20449` 填充 `var(--color/border/subtle, rgba(0,0,0,0.09))` | 调描边色会连带改气泡底 | P1 | 随 V9 一起消失；若保留则改绑 `Color/Bg/Subtle` |
 | T5 | Auto Layout 断点：Event 行固定宽 581；Voice chat Expanded / Recording 固定高 272 且 Transcript 固定高 232，第 5 条气泡被裁一半；所有 pill 的 Trigger 开了 `overflow: clip` | `6220:20468`、`6220:20508`、`6220:20481`；截图 2.4 | 长文案会被切；组件无法随容器宽度走 | **P1** | 行宽改 Fill container；卡片高度改 Hug + 内部滚动区用 min/max height；Scroll fade 保留但不要靠裁切制造「还有更多」的假象 |
 | T6 | Figma 侧用 Inter 12 / 行高 16 的组合，但同页的 `❖ Message` 已经是 Mona Sans —— 两种字体在同一张截图里并排出现 | 截图 2.6「Row/Agent transfer」：ledger 行 Inter，气泡正文另一套 | 说明页自己就在展示不一致 | P1 | 随 T2 一起 |
@@ -459,11 +460,13 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 上一版提过「24 圆角 / 16-10 内距在紧凑转写里太松，给 Message 加一档 Compact」。**这条是方向搞反了，撤回**：
 
 - **没有需求。** radius 18 / padding 12-8 这组数字唯一的出处就是 `Ledger/Transcript bubble` 自己，而我们已经判定它是 `❖ Message` 的第二份实现（裸值、Inter 字体、底色还错绑到 `Color/Border/Subtle`，见 V9 / T4）。从一个判定为错误的件上反推出一条「紧凑尺寸需求」，再据此去改共享组件，是把毛病当规格。
-- **事实上也不挤。** 卡片宽 **581**（`6220:20451` 六个变体都是 581，Transcript 行宽 549），在这个宽度上 Message 的 radius 24 / padding 16-10 完全舒展。
+- **事实上也不挤。** 卡片宽 **581**（`6220:20451` 六个变体都是 581，Transcript 行宽 549），在这个宽度上 Message 的 radius 24 / padding 16-10 完全舒展。（581 是当前的固定宽度，T5 要把它改成 Fill container；改完只会更宽不会更窄，结论不受影响。）
 - **字号不变。** 转写现在是 14px，`Body/Large` 也是 14 —— 换过去只变字体家族（Inter → Mona Sans）和盒子，不变字号。
 
 > **原则：被判定为错误的件，它的具体数值就不再有规格效力。**
 > 一个件被判成「重复实现 / 裸值 / 绑错 token」之后，就不能再拿它量出来的数字去反推需求、或者去改别的组件。要么拿出独立于它的依据（真实内容宽度、可读性、同角色组件的既有取值），要么就用标准件的默认值。
+>
+> **这条不适用于「把现有裸值绑到最近的 token」**（T3 做的就是这个）—— 那是在保持现状观感的前提下把数值接进刻度，不是拿它当规格去推别的东西。两者的区别在于：前者只影响这个件自己，后者会外溢到共享组件或别的决策。
 
 
 #### 4.7.1 图标不包按钮壳：照 ❖ Menu 的做法
@@ -483,7 +486,7 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
 
 库里最近的先例是 `_Message Action Item`（`5565:6577`）。实测它的规格：
 
-- **24×24，padding 绑 `Space/x2`(4)，radius 6（裸值，没绑变量），图标 16×16。** 尺寸和 Ledger 头部按钮完全一致。
+- **24×24，padding 绑 `Space/x2`(4)，radius 6（裸值，没绑变量），图标 16×16。**
 - 轴：`Status: Default / Hover / Press / Disabled` × `Overlay: None / Tooltip / Menu`，12 个变体。
 - **默认图标已经是 `Oreo Icon/copy`（`5318:515`）** —— 它本来就在 Oreo Icon 上，不用迁。
 - `Icon` 是实例替换属性；Menu 那档另有一个 `Rate icon` 替换槽。
@@ -491,7 +494,7 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
 
 **我推荐复用它**，四个理由：
 
-1. **场景就是同一个** —— 「消息旁边一排小图标动作」，连 24 这个尺寸都一样。
+1. **场景就是同一个** —— 「消息旁边一排小图标动作」。尺寸也对得上：卡片头部高 **40**（`6220:20469` / `6220:20654`），上下各留 8 的话控件高就是 24，和 `_Message Action Item` 一致。（这里特意用头部高度而不是 `Ledger/Icon button` 的 24 来论证 —— 那个件正在被删，按 4.7 的原则它的数值不作数；它的 24 只能算旁证。）
 2. **状态已经齐了**（Default / Hover / Press / Disabled），Ledger 不用重做一遍。
 3. **Overlay 轴正好对得上 Ledger 的需求**：`···` 要开菜单（Overlay=Menu）、👍/👎/✕ 要 tooltip 或什么都不要（Tooltip / None）。
 4. **不复用就是第四份实现**。这个库里「小图标动作」已经有三份了（`Ledger/Icon button` 24/r8、`_Message Action Item` 24/r6、`❖ Icon Button` 32），审计的 V10 / I4 就是在说这件事。再加一个只会更糟。
@@ -703,7 +706,7 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
 ### 我已经给了推荐，你否决即可
 
 - ⑪ **交接措辞统一成整句式**（「Linh took over from Ava」），不要箭头式（`Ava → Linh`）：箭头在朗读和本地化里都不成句。
-- ⑫ **pill 圆角直接绑已有的 `Radius/Capsule`**，不用新增 token（上一版说 Theme 里没有，是我查漏了）。只需确认 Capsule 的数值确实是满圆角。
+- ⑫ ~~**pill 圆角直接绑已有的 `Radius/Capsule`**~~ **已定（2026-11-29）：绑 `Radius/Capsule`**。数值已核实 = **999**，确实是满圆角（`get_variable_defs` on `4901:7662`）。不用新增 token。
 - ⑬ **字体全部从 Inter 换到 Mona Sans**（12px → `Label/Small`，14px → `Body/Large`），另有一处 Geist 查清来源后移除。这会让整页字形变一遍，所以提一句。
 - ⑭ **说明页标题改纯英文**：库里其它页都是纯英文。
 - ⑮ **头像 fixture 统一成真人照片**：页内多数示例已经是真人照片，只有 `Row/Agent transfer` 第一个示例用渐变色块。
@@ -770,6 +773,7 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
 - **只读**：本次没有在 Figma 里改任何东西，也没有读原型交互（prototype / Smart Animate），所以 hover / 展开的动效现状是未知的（`hasMotion` 未出现在读到的节点上，但这不等于没有原型连线）。
 - **没有 Dark Oreo 截图**：切模式属于改文件。颜色是否跟随模式以变量绑定为准（第 2.7 / 3.4 节的绑定统计）。
 - **D1 的来源判断是推断，不是实测**：证据（node id 不挂在任何 canvas 页下、`Avatar Stack` 内部图层 id `35126:*` 在本文件 id 空间外、描述署名 `⚠️ Developed by Social ⚠️`、`get_libraries` 只列出本文件自己）都指向「从别的文件粘进来的外部件」，但 MCP 侧读不到节点的库归属字段。在 Figma 界面里选中任一实例看右栏的库来源，一秒就能定死。
+- **T7 有另一种解释没排除**：同名不同值也可能是两个页面解析了同一个变量的不同模式（Theme 有 Oreo / Dark Oreo 两个模式，frame 上可以单独设模式）。但 #8a8a8a 和 #838383 都是中灰，不像明暗两套，所以「两个不同变量」更可能。MCP 侧读不到变量所属集合，这一条要在 Figma 界面里确认。
 - **笔画只实测了 5 个图标**（X、ArrowRightLeft、Thumbs up、Thumbs down、audio-lines），其余 12 个是按「同属一套」推的。另外导出 SVG 的 `viewBox` 写的是 `0 0 16 16`，但矢量实际包围盒更小（X 是 10.67、audio-lines 是 11.67），比例换算不受影响。
 - **本次没有核查两个待删母版（`Ledger/Transcript bubble`、`Ledger/Icon button`）在本文件之外有没有实例** —— MCP 查不到跨文件引用。所以 4.7 列成决策项而不是结论。
 - **笔画粗细**是从导出 SVG 的路径几何量出来的（都是 16×16 viewBox 的 outline 图形，量的是两条平行边的垂距），不是目测，也不是从 stroke 属性读的（这些图标已经 outline，没有 stroke 属性）。
@@ -813,4 +817,8 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
   - §4.7 删掉「要不要加 `Size: Compact`」这个分支，写定为**转写直接用 `❖ Message` 的默认取值**，并把撤回理由写进去：这条需求没有独立出处，radius 18 / padding 12-8 唯一来自判定为错误的 `Ledger/Transcript bubble`（裸值 + Inter + 底色错绑 `Color/Border/Subtle`）；卡片宽 581（六个变体都是）本来也不挤；字号不变（转写 14px，`Body/Large` 也是 14，只换字体家族和盒子）。
   - **新增一条原则并写进 4.7**：被判定为错误的件，它的具体数值就不再有规格效力 —— 不能拿它量出来的数字反推需求或去改别的组件。V9 的建议最终态也补了这句提醒。
   - §8 记下这类错误本身：本文前几版栽过两次（图标 14「对齐」的是正要删的旧集的 chevron；Compact 来自正要删的重复气泡），并区分开第三次 `Radius/Pill` —— 那是 Theme 变量没查全（漏了 `Radius/Capsule`），成因不同。
+- 2026-11-29（第九次修订）：
+  - **决策点 ⑫ 关闭**：`Radius/Capsule` 实测 = **999**（`get_variable_defs` on `4901:7662`），确实是满圆角，pill 直接绑它，不新增 token。
+  - 同一次读数把 `Space/*` 的刻度也拿全了（x1=2 / x2=4 / x3=6 / x4=8 / x5=10 / x6=12 / x8=16），T3 从「改绑 Space/*」具体到逐个裸值的落点：Event Trigger 的 px 10 → `Space/x5`、py 4 与 gap 4 → `Space/x2`、Human takeover 的 pl 6 → `Space/x3`、chip 的 pl 2 → `Space/x1`；chip 的 gap 3 / pr 3 不在刻度上，归 `Space/x2`。
+  - **新增 T7（P1）**：Ledger 绑的 `Color/Text/Tertiary` 是 **#8a8a8a**，而本库 Theme 的同名 token 是 **#838383**（两边其余同名颜色都一致）。Ledger 的 Meta 和全部行内图标都压在这一档上，所以如果是 remote 副本，T1 的结论对 Tertiary 不成立。另一种解释（两个页面解析了不同模式）写进了限制一节 —— MCP 读不到变量所属集合，要在 Figma 里确认。
 
