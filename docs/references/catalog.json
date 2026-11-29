@@ -32,9 +32,10 @@
         "get_variable_defs 对母版集调用会把所有变体的变量合并返回；要判断某个状态的取值必须逐个变体节点读，否则会把 hover 的颜色当成默认色。",
         "图标「太重」要量不要看：导出 SVG 量 outline 两条平行边的垂距，1.333 vs 1.0 一次说清。",
         "Figma 组件属性定义在母版集层面、与变体轴并存，「加属性」和「砍变体轴」是两件独立的事，不要写成二选一。",
-        "search_design_system 返回的 assetId 里那段 node id 不一定能在当前文件取到，引用前先用 get_metadata 验一次。"
+        "search_design_system 返回的 assetId 里那段 node id 不一定能在当前文件取到，引用前先用 get_metadata 验一次。",
+        "推荐值不要来自对「正要否定的那个现状」的测量：本文栽过两次（行内图标降 14 是对齐正要删的旧集的 chevron；给 Message 加 Size: Compact 是照判定为错误的重复气泡反推）。原则——被判定为错误的件，它的具体数值不再有规格效力。"
       ],
-      "status": "部分已决（2026-11-29）：只读审计，未改 Figma 未改代码。经两轮独立复核改稿。17 项决策里已定 5 项 —— ① pill 可点但非筛选器（6 变体，不做 Selected）；③ Ledger Row 走 A1（Type 12 × State 3 = 36）；⑦ 删 Transcript bubble 与 Icon button（写入阶段动作，前置只剩「先查外部引用」）；⑩「进行中 → 完成」走 loader 图标 + shimmer；⑯ 不扩展 ❖ Icon Button、照 ❖ Menu 直接用 Oreo Icon。全套 55 变体。其余 12 项待拍板，含新拆出的 ⑰「头部四个图标动作用什么壳」。文档首部有决策台账。",
+      "status": "部分已决（2026-11-29）：只读审计，未改 Figma 未改代码。经两轮独立复核改稿。17 项决策里已定 6 项 —— ① pill 可点但非筛选器；③ Ledger Row 走 A1（Type 12 × State 3 = 36）；⑤ 不给 _Message Bubble 加 Size: Compact，转写用 Message 默认值；⑦ 删 Transcript bubble 与 Icon button（写入阶段动作，前置只剩「先查外部引用」）；⑩「进行中 → 完成」走 loader 图标 + shimmer；⑯ 不扩展 ❖ Icon Button、照 ❖ Menu 直接用 Oreo Icon。全套 55 变体。其余 11 项待拍板，含 ⑰「头部四个图标动作用什么壳」。文档首部有决策台账。",
       "limits": "只读，未读原型交互与 Smart Animate；无 Dark Oreo 截图；外部件的库归属是依据 node id 空间与组件描述推断，MCP 侧读不到归属字段；笔画只实测 5 个图标；未核查两个待删母版在本文件之外的实例；代码侧无 ledger 组件，没有视觉比对。",
       "evidence": "evidence/figma-ledger-20261129/",
       "path": "records/2026-11-29-figma-ledger-audit.md"

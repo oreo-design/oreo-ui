@@ -13,23 +13,23 @@
 
 用户逐条拍板，这里是当前状态（最后更新 2026-11-29）。详细理由见各自的小节。变体口径随决策变动，当前为 **`Ledger Row` 36 / 全套 55**。
 
-**已定 5 项**
+**已定 6 项**
 
 | # | 事项 | 定下来的是什么 | 出处 |
 | --- | --- | --- | --- |
 | ① | 人名 pill 可不可点 | **可点，但不是筛选器，点击落点不由组件负责** —— 组件只表达可供性。`Count` × `State: Default / Hover / Press` = 6 变体，**不做 Selected**，Focus 归 ⑬。嵌套点击区：行 hover 不撤、chip 叠一层 | 4.1 / 4.1.1 |
 | ③ | `Ledger Row` 的变体结构 | **走 A1**：保留 `Type` 语义轴（12 个取值）× `State` 3 态 = 36 变体，属性与变体轴并存。A2 留档 | 4.2 / 4.2.1 |
+| ⑤ | 要不要给 `_Message Bubble` 加 `Size: Compact` | **不加**，转写直接用 `❖ Message` 的默认取值。那条「紧凑需求」是从判定为错误的 `Ledger/Transcript bubble` 上反推的，不成立；卡片宽 581 也不挤 | 4.7 |
 | ⑦ | 删 `Ledger/Transcript bubble` 与 `Ledger/Icon button` | **删**。Transcript bubble 换 `❖ Message`；Icon button 换成「`Oreo Icon/*` + ⑰ 定下来的壳」，**不是**换 `❖ Icon Button`。属写入阶段动作，前置只剩一条：先查本文件之外的引用，有就先替换再删 | 4.7 / 4.7.1 |
 | ⑩ | 「进行中 → 完成」怎么表达 | **走 (c)**：Tone 不动，进行中换 `Oreo Icon/loader-circle` + 关 `Show meta` + label 走 shimmer，切换交给代码。兜底是局部补 running Type，不加全局轴 | 4.2.2 |
 | ⑯ | 要不要给 `❖ Icon Button` 加 24 尺寸 | **不加，不碰这个共享件** —— 照 `❖ Menu` 的做法，图标直接用 `Oreo Icon/*`，不包按钮壳。⑦ 的第 2 条前置随之作废 | 4.7.1 |
 
-**还开着 12 项**
+**还开着 11 项**
 
 | # | 事项 | 现在卡在哪 | 出处 |
 | --- | --- | --- | --- |
 | ② | `Collapsed run` 归 Ledger 还是归 ❖ Message | **先是事实问题**：母版不在本文件任何页面上，要先在 Figma 里查来源。没查清之前 4.3 整节悬空 | 4.3 / D3 |
 | ④ | Voice chat 的 Recording 真做播放条还是删掉这个预设 | 现在它和 Expanded 逐层一致，描述承诺的播放条不存在 | 4.6 |
-| ⑤ | 删 Transcript bubble 后要不要给 `_Message Bubble` 加 `Size: Compact` | 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松 | 4.7 |
 | ⑥ | Tone 四档（Neutral / Success / Warning / Error）+「只染图标、Error 例外」 | 等确认，尤其 Error 这个例外 | 4.2 |
 | ⑧ | 库级 focus ring 规范 | `Color/Border/Focus` 变量已有，但全库没一个组件有 Focus 变体，是库级决定 | 4.9 |
 | ⑨ | 「进阶场景」四个 Row 合并成一节、只留 2–3 个场景 | 等于裁掉说明页原本要教的内容 | 5.2 |
@@ -226,7 +226,7 @@ section 里的实例统计（`6227:22991` 子树）：
 | V6 | `Hidden events`（Show 4 system events）是个展开控件，不是一条事件，却和 12 条事件挤在同一个 `Type` 轴上；它和 `Collapsed run` 是同一件事（把若干条折成一行） | `6220:20602`（无 Icon、尾部 chevron）与 `Collapsed run` 的描述「A run of older messages folded into one line」 | 语义混在一个轴里；同一个交互两个实现 | P1 | 从 `Type` 轴移出，和 `Collapsed run` 合成一个 `Ledger Collapsed`（`Kind: Run / Timestamp / Hidden events`） |
 | V7 | `Ledger/Voice chat` 的 `State` 轴把「hover 反馈」和「展开形态」混在一个轴上（Collapsed / **Hover** / Live / Expanded / Empty / Recording）—— 和 Message Actions 上一轮刚拆掉的 `State` 轴是同一个毛病 | `6220:20451`；对照 Message Actions 已改为 `Rating × Reading` | 以后要加「Live 的 hover」就得再加变体，组合爆炸 | **P1** | 拆成两个组件：`Ledger Voice Chat`（行形态，`State: Default / Hover / Live`，建在 `Ledger Row` 上）+ `Ledger Voice Chat Card`（卡片形态，`State: Transcript / Empty / Recording`） |
 | V8 | 缺状态：Event / Participant event / Event detail / Participant chip 全系列没有 hover（尽管 `Ledger/Event` 的组件描述白纸黑字写着「Hover shows the same pill fill + chevron」）；全系列没有 focus-visible；Icon button 只有 Default / Hover，没有 Press / Disabled | 各母版集变体清单；`Ledger/Event` 描述文本 | 描述承诺的态没做出来，代码实现时只能自己发明 | **P1** | 每个可点原子补 Default / Hover / Press / Focus；不可点的（纯展示行）就在描述里写明不可点 |
-| V9 | `Ledger/Transcript bubble` 是 `❖ Message` 气泡的第二份实现，参数还对不上 | `6220:20446`：radius **18 裸值**、padding 12/8 裸值、14px 裸值、**Inter**；`_Message Bubble`（`5851:6408`）：radius 24 绑 `Radius/Container`、padding 16/10 绑 `Space/x8`、`Body/Large` **Mona Sans** | 库里有两种气泡，字体都不一样 | **P1** | 删掉 `Ledger/Transcript bubble`，Voice chat 卡片里改用 `❖ Message`（`Emphasis=True/False`，无头像无名字）。若 24 的圆角在紧凑转写里太大，给 `_Message Bubble` 加 `Size: Default / Compact`，不要留第二个气泡组件 |
+| V9 | `Ledger/Transcript bubble` 是 `❖ Message` 气泡的第二份实现，参数还对不上 | `6220:20446`：radius **18 裸值**、padding 12/8 裸值、14px 裸值、**Inter**；`_Message Bubble`（`5851:6408`）：radius 24 绑 `Radius/Container`、padding 16/10 绑 `Space/x8`、`Body/Large` **Mona Sans** | 库里有两种气泡，字体都不一样 | **P1** | 删掉 `Ledger/Transcript bubble`，Voice chat 卡片里改用 `❖ Message`（`Emphasis=True/False`，无头像无名字，默认尺寸）。**注意它这组数字（18 / 12-8 / Inter）不构成规格** —— 不要拿它去反推 Message 该加什么尺寸，见 4.7 的原则 |
 | V10 | `Ledger/Icon button` 是库内 `Icon Button`（**`23:11978`**，在 ❖ Button 页）的第三份实现 | `6220:20441` 24×24 / radius `radius-md` / hover `fill/Nav-Hover`；库内 `Icon Button` 28 变体（`Type × Shape × Status × Disabled × is Floating`），**有 Ghost、没有 Size 轴，全是 32×32** | 同一个 ghost 图标按钮三套尺寸与圆角；而且库内那个尺寸对不上 Ledger 的 24 | P1 | 已定（⑦）：删掉改用 `❖ Icon Button`，但要等 ⑯ 先给它加 24 尺寸。见 4.7 |
 | V11 | Voice chat Header 和 Event detail Header 是两份手抄的相同结构（Leading / Title / Trailing） | `6220:20469` 与 `6220:20654` 层级一致 | 改一处要改八个变体 | P1 | 抽出 `_Ledger Card Header`，用布尔属性控制 `Show more / Show rate / Show copy / Show close`，Voice chat 卡片和 Event detail 都嵌它 |
 
@@ -441,7 +441,7 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 
 | 删 | 换成 | 换法 |
 | --- | --- | --- |
-| `Ledger/Transcript bubble`（`6220:20446`） | `❖ Message` / `_Message Bubble`（`5851:6408`） | `Bubble=True`、`Emphasis=True/False`、不显示头像与名字 |
+| `Ledger/Transcript bubble`（`6220:20446`） | `❖ Message` / `_Message Bubble`（`5851:6408`） | `Bubble=True`、`Emphasis=True/False`、不显示头像与名字，**用默认尺寸**（决策点 ⑤） |
 | `Ledger/Icon button`（`6220:20441`） | **不换成 `❖ Icon Button`** —— 按决策点 ⑯，直接用 `Oreo Icon/*`，壳的归属见 ⑰ | 见 4.7.1 |
 
 **这是写入阶段（write pass）的动作，不是现在就动手。** 少了下面任何一条前置条件都不许真删：
@@ -454,7 +454,16 @@ A1 把 Tone 焊死在 Type 上，意味着同一条 `Tool call` 没法既是「�
 
 删 `Ledger/Icon button` 现在只卡前置条件 1。
 
-如果 `❖ Message` 的 24 圆角 / 16-10 内距在紧凑转写里太松，给 `_Message Bubble` 加 `Size: Default / Compact`，不要留第二个气泡组件（决策点 ⑤）。
+**转写气泡直接用 `❖ Message` 的默认取值，不给 `_Message Bubble` 加 `Size: Compact`**（2026-11-29，决策点 ⑤ 关闭）。
+
+上一版提过「24 圆角 / 16-10 内距在紧凑转写里太松，给 Message 加一档 Compact」。**这条是方向搞反了，撤回**：
+
+- **没有需求。** radius 18 / padding 12-8 这组数字唯一的出处就是 `Ledger/Transcript bubble` 自己，而我们已经判定它是 `❖ Message` 的第二份实现（裸值、Inter 字体、底色还错绑到 `Color/Border/Subtle`，见 V9 / T4）。从一个判定为错误的件上反推出一条「紧凑尺寸需求」，再据此去改共享组件，是把毛病当规格。
+- **事实上也不挤。** 卡片宽 **581**（`6220:20451` 六个变体都是 581，Transcript 行宽 549），在这个宽度上 Message 的 radius 24 / padding 16-10 完全舒展。
+- **字号不变。** 转写现在是 14px，`Body/Large` 也是 14 —— 换过去只变字体家族（Inter → Mona Sans）和盒子，不变字号。
+
+> **原则：被判定为错误的件，它的具体数值就不再有规格效力。**
+> 一个件被判成「重复实现 / 裸值 / 绑错 token」之后，就不能再拿它量出来的数字去反推需求、或者去改别的组件。要么拿出独立于它的依据（真实内容宽度、可读性、同角色组件的既有取值），要么就用标准件的默认值。
 
 
 #### 4.7.1 图标不包按钮壳：照 ❖ Menu 的做法
@@ -677,7 +686,7 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
 - ② **`Collapsed run` 归谁？** 这首先是个事实问题而不是取舍 —— 它被用了 14 次，母版（`6068:16113`）不在本文件任何页面上（D3，和 D1 同因，多半也是外部库粘进来的）。先在 Figma 界面里选中实例看右栏来源，再定归 Ledger（拆成 Divider + Disclosure）还是归 ❖ Message。**来源没查清之前 4.3 整节悬空。**
 - ③ ~~**`Ledger Row` 选 A1 还是 A2？**~~ **已定（2026-11-29）：走 A1**，保留 `Type` 语义轴（12 个取值）+ 补齐属性。A2 的权衡留档在 4.2.1。
 - ④ **Recording 真做播放条还是删掉？** 现在它和 Expanded 逐层一致。
-- ⑤ **删 Transcript bubble 后，要不要给 `_Message Bubble` 加 `Size: Compact`？** 不加就直接用 Message 的 radius 24 / padding 16-10，转写卡片会变松。
+- ⑤ ~~**删 Transcript bubble 后，要不要给 `_Message Bubble` 加 `Size: Compact`？**~~ **已定（2026-11-29）：不加** —— 转写直接用 `❖ Message` 的默认取值。原来那条「紧凑需求」是从被判定为错误的 `Ledger/Transcript bubble` 上反推出来的，卡片宽 581 本来也不挤。理由见 4.7。
 - ⑥ **Tone 定四档结果语义（Neutral / Success / Warning / Error）、施加范围统一成「只染图标，Error 额外染 Label」** —— 确认一下，尤其是 Error 这个例外。（原来的第五档 Progress 是生命周期不是结果，已拆出去，归决策点 10。）
 - ⑦ ~~**删 `Ledger/Transcript bubble` 和 `Ledger/Icon button` 这两个公开母版**~~ **已定（2026-11-29）：删，改用 `❖ Message` 与 `❖ Icon Button`**。属写入阶段动作，两条前置条件见 4.7：① 先查本文件之外的引用、有外部引用就先替换再删；② `❖ Icon Button` 得先有 24 尺寸（归 ⑯）。⑯ 没定之前 `Ledger/Icon button` 不要删。
 - ⑧ **库级 focus ring 规范** —— `Color/Border/Focus` 变量已有，但库内 Button / Icon Button / Chip / Message Action Item 都没有 Focus 变体。要么先立规范全库一起补，要么 Ledger 也先不做、只在组件描述里写交互契约。
@@ -722,6 +731,8 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
 - 先做 D1 / D2（母版归属 + Oreo Icon）和 T1（remote 变量）这三件事，它们是「这套组件能不能发布」的前提；V3（补齐组件属性）是收益最大的一步，而且已经不依赖任何决策 —— 属性和 `Type` 轴并存，A1 定了之后可以直接动手。
 - 上一轮 Message Actions 的 `State` 轴拆成 `Rating × Reading` 是同一类问题的正解；Ledger 的 `Voice chat / State`（V7，内容态和交互态混轴）可以照着那次的做法来，不用另发明体系。
 - 说明页的「脱离件当示例」（S1）已经是本库第二次出现（上一轮 Follow-up 的 Overview 示例 F6 也是）。值得在 Contribution Workflow 的「交付前逐项打勾」里加一条机器可查的：**说明 section 里不允许出现 `Frame 2147…` 这种自动命名的图层**。
+- **做审计时最容易犯的一类错：推荐值来自对现状的测量，而那个现状正是你要否定的东西。** 本文前几版栽了两次 —— ① 建议行内图标降到 14「和现有 chevron 对齐」，而那个 14px chevron 属于正要删掉的旧图标集；② 建议给 `_Message Bubble` 加 `Size: Compact`，而那组紧凑数字唯一的出处是判定为错误的 `Ledger/Transcript bubble`。两次都是把被告的供词当成了判决依据。写进 4.7 的原则是：**被判定为错误的件，它的具体数值就不再有规格效力**；要改共享组件，依据必须独立于它（真实内容宽度、可读性、同角色组件的既有取值）。
+  （第三类错长得像但成因不同：建议新增 `Radius/Pill` 是因为我没把 Theme 的 radius 变量查全，漏了已经存在的 `Radius/Capsule` —— 那是检索不完整，不是推理方向反了。）
 
 ---
 
@@ -798,4 +809,8 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
   - **新增 4.7.1**：把「图标包不包壳」分成两种情形 —— 流水行内的图标不要壳（照 Menu：`Menu Item` 的 `Icon Slot` 里直接放 `Oreo Icon/*`，hover 由行给）；卡片头部那四个是并排的独立点击目标，Menu 没有这个形态，需要壳。
   - **新增决策点 ⑰「头部图标动作用什么壳」**，给了推荐但没替用户定归属：推荐复用 `_Message Action Item`（`5565:6577`）并升为公开件。实测它 24×24 / padding 绑 `Space/x2`(4) / radius 6（裸值）/ 图标 16，**默认图标已经是 `Oreo Icon/copy`**，轴是 `Status: Default / Hover / Press / Disabled` × `Overlay: None / Tooltip / Menu`，而且它自己的描述就写着「None when the row supplies its own affordance」。三条路 A（升公开件，推荐）/ B（保留 `_` 但共用）/ C（Ledger 自己做）的代价都写了。
   - 顺带记一条：`_Message Action Item` 的 radius 6 是裸值没绑变量，Theme 里有 `Radius/Control Tiny`，落地时核一下数值。
+- 2026-11-29（第八次修订，决策点 ⑤ 按「不加」关闭）：
+  - §4.7 删掉「要不要加 `Size: Compact`」这个分支，写定为**转写直接用 `❖ Message` 的默认取值**，并把撤回理由写进去：这条需求没有独立出处，radius 18 / padding 12-8 唯一来自判定为错误的 `Ledger/Transcript bubble`（裸值 + Inter + 底色错绑 `Color/Border/Subtle`）；卡片宽 581（六个变体都是）本来也不挤；字号不变（转写 14px，`Body/Large` 也是 14，只换字体家族和盒子）。
+  - **新增一条原则并写进 4.7**：被判定为错误的件，它的具体数值就不再有规格效力 —— 不能拿它量出来的数字反推需求或去改别的组件。V9 的建议最终态也补了这句提醒。
+  - §8 记下这类错误本身：本文前几版栽过两次（图标 14「对齐」的是正要删的旧集的 chevron；Compact 来自正要删的重复气泡），并区分开第三次 `Radius/Pill` —— 那是 Theme 变量没查全（漏了 `Radius/Capsule`），成因不同。
 
