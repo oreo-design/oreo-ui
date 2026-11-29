@@ -28,6 +28,10 @@ Upstream updates: `npx skills@latest add emilkowalski/skills`, then copy the ref
 
 Everything else under `.claude/` stays git-ignored; only `skills/` is committed.
 
+## Figma library work
+
+Writes to the Oreo UI Figma library are logged in the issue tracker, one comment per component, grouped by category with a `problem → fix` line per change. The `oreo-figma-linear-sync` skill holds that workflow and the page-to-issue mapping; it is a personal skill (alongside `linear-ops`), not committed here, because the mapping is tracker-internal. Load it before editing the library, not after — it asks you to keep the change list as you go, since Figma has no diff. Without that skill, don't improvise the sync: ask.
+
 ## Research continuity
 
 Start reference research from [docs/references/README.md](docs/references/README.md). Keep user-requested analyses in that tracked archive with source URLs, dates, evidence limits and adoption status; link an existing task REVIEW instead of duplicating its authority. Historical suggestions are not automatically current requirements or implemented features.
