@@ -145,7 +145,7 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 ## 采用状态
 
 - 2026-12-01：建议。只读审计，Figma 未改动。用户看完结论后回复「先改必改的 7 条」。
-- 2026-12-09：**部分采用（Figma 已改 6 条 P1）**。PU1、PU2、PU3、PU5、PU6、PU7 已在 Figma 主文件落地并回读，明细见「后续修订」；PU4（`Has Close#60:7` 补落点还是删属性）用户尚未决定，未动。P2 与 6 个决策项未动。代码侧未动。**Linear 未同步**：执行修改的账号没有接入 Linear connector，`oreo-figma-linear-sync` 的评论稿留在「后续修订」末尾，待有 Linear 权限的 session 发到对应 issue。
+- 2026-12-09：**部分采用（Figma 已改 6 条 P1）**。PU1、PU2、PU3、PU5、PU6、PU7 已在 Figma 主文件落地并回读，明细见「后续修订」；PU4（`Has Close#60:7` 补落点还是删属性）用户尚未决定，未动；Pop-up 的 `Date` / `Title` 各有变体没有落点，与 PU4 同类，未决。P2 与 6 个决策项未动。代码侧未动。**Linear 未同步**：执行修改的账号没有接入 Linear connector，`oreo-figma-linear-sync` 的评论稿留在「后续修订」末尾，待有 Linear 权限的 session 发到对应 issue。
 
 ---
 
@@ -188,7 +188,7 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 - 2026-12-09 Figma 修改（用户 12-01 授权「先改必改的 7 条」；PU4 待决定未动）。全部在主文件 `9DedWc3BMXrLdlN44jBIFz` 用 `use_figma` 写入，每步后回读子层 `componentPropertyReferences` 与说明页示例实例的可见文字：
   - **PU1 Dialog `6043:4530`**：新增 `Title#6456:0`、`Description#6456:3`（TEXT，默认值取原文本）、`Has Buttons#6456:6`、`Has Close#6456:9`（BOOLEAN，默认 true），两个变体的标题 / 正文 / `Button Group` / `_Pop-up close` 逐个绑上。外观不变。
   - **PU2 Notice `6043:4552`**：`Title#6043:0` / `Description#6043:1` 的默认值从 Pop-up 的那套文案改成母版实际显示的 "Notice" 与 beta 提示文案，再把 Default / Compact 的四个文本层绑上。外观不变。
-  - **PU3 Pop-up `782:28389`**：Wrapped / No image 的标题层绑 `Title#60:4`、正文层加绑 `characters: Description#60:5`（原 visible 绑定保留）；Horizontal 的 `Date` 层新开 `Date#6456:18`（TEXT，默认 "Published on Jan 01, 2026"），不占用 Title。四个变体母版现在显示同一套默认文案（Wrapped / No image 母版原先的 "Oreo is now updated to v2.0" 换成了 "Introducing Team function"）；说明页两个示例实例 `6039:2162` / `6039:2186` 用实例属性写回原文案，显示不变。
+  - **PU3 Pop-up `782:28389`**：Wrapped / No image 的标题层绑 `Title#60:4`、正文层加绑 `characters: Description#60:5`（原 visible 绑定保留）；Horizontal 的 `Date` 层新开 `Date#6456:18`（TEXT，默认 "Published on Jan 01, 2026"），不占用 Title。Banner / Wrapped / No image 三个母版现在显示同一套默认标题与正文（Wrapped / No image 原先的 "Oreo is now updated to v2.0" / "70+ templates…" 换成了 "Introducing Team function" 与 Banner 的正文），Horizontal 仍以日期开头。新正文折成 3 行，Wrapped 母版高度 318 → 338、No image 164 → 184，组件集 1259×598 → 1259×618，变体之间不重叠、没有撑破 Footer；说明页两个示例实例 `6039:2162` / `6039:2186` 用实例属性写回原文案，文案与高度（318 / 164）都不变。**遗留**：Figma 的属性对整个组件集可见，`Date#6456:18` 只在 Horizontal 有落点，在另外三个变体是死控件；`Title#60:4` 在 Horizontal 没有落点（12-01 已存在）。和 PU4、PU8 属于同一类，要么拆母版、要么在组件描述里写明，留给决策项 6 一起定。
   - **PU5 Pop-up Horizontal**：`6055:1133` 补 `visible: Has description#60:9`。
   - **PU6 Notice 关闭按钮**：两个手搭 `_File Delete Ghost` FRAME（`6033:350` / `6043:4536`）原位换成 `_Pop-up close` Status=Default 实例（`6456:24112` / `6456:24115`），`visible` 绑 `Has Close#6043:3`。实例按原占位摆成 20×20（母版 32×32），标题行与卡片高度不变；可见变化是 ✕ 外多了 `_Pop-up close` 默认态的圆形描边，和 Dialog 的关闭一致。20×20 会让 hover / press 底色比 Dialog 的小一圈，是否改回 32 需要设计确认。
   - **PU7 Notice 图标**：新增 `Icon#6456:15`（INSTANCE_SWAP，默认 `circle-alert` 远程库组件 `6033:300`），两个图标实例绑 `mainComponent`。没有设 preferredValues；提示级别要不要进变体轴仍是决策项 2。
@@ -196,7 +196,7 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 
     ![Pop-up 修改后](../evidence/popup-20261201/figma/after-popup-set-782-28389.png)
 
-    *Pop-up 修改后：Wrapped / No image 母版的文案改由属性驱动，和 Banner 一致；Horizontal 顶部日期改由 `Date` 属性驱动。与上方修改前图对比，只有这两格的文案变了。*
+    *Pop-up 修改后：Wrapped / No image 母版的文案改由属性驱动，和 Banner 一致，正文多折一行、两格各高 20px（整张图因此 598 → 618 高）；Horizontal 顶部日期改由 `Date` 属性驱动，外观不变。*
 
     ![Notice 修改后](../evidence/popup-20261201/figma/after-notice-set-6043-4552.png)
 
@@ -206,4 +206,4 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 
     *Dialog 修改后：外观与修改前一致，变化全在属性面板。*
   - **未覆盖**：没有截暗色；没有在别的文件里检查这三套组件的远程实例（本文件内 9 个实例已全部回读）；组件库未重新发布。
-  - **待发 Linear 的评论稿**（Pop-up 对应 OREO-84；Dialog、Notice 在 Linear 是否有独立条目未查，执行账号无 Linear 权限）：按 `oreo-figma-linear-sync` 第三节格式，内容即上面 6 条「问题 → 解法」，`未做` 写 PU4 待决定、PU6 关闭按钮尺寸待确认、P2 与 6 个决策项。
+  - **待发 Linear 的评论稿**（Pop-up 对应 OREO-84；Dialog、Notice 在 Linear 是否有独立条目未查，执行账号无 Linear 权限）：按 `oreo-figma-linear-sync` 第三节格式，内容即上面 6 条「问题 → 解法」，`未做` 写 PU4 待决定、PU6 关闭按钮尺寸待确认、`Date` / `Title` 只在部分变体有落点、P2 与 6 个决策项。完整稿另存在本组 session 的共享笔记 `popup-figma-linear-draft-1209.md`。
