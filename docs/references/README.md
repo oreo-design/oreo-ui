@@ -9,7 +9,7 @@
 
 - [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md)：新增 `Overlay = None / Tooltip / Menu` 变体属性，把 hover 揭示的 Tooltip 与 Menu 做进 24×24 按钮内部；说明页改用新变体，删掉指向已删除母版的散装 tooltip 示例。
 
-- [Figma · ❖ Pop-up 页组件属性审计](records/2026-12-01-figma-popup-audit.md)：Dialog / Pop-up / Notice / _Pop-up close 四套母版的属性开放度 —— Dialog 一个文本属性都没定义，Notice 的 Title / Description 定义了 0/2 绑定，Pop-up 的 Title 只在 4 个变体中的 1 个生效、`Has Close` 四个变体全无落点；只读审计，变量绑定与双模式未核。
+- [Figma · ❖ Pop-up 页组件属性审计](records/2026-12-01-figma-popup-audit.md)：Dialog / Pop-up / Notice / _Pop-up close 四套母版的属性开放度 —— Dialog 一个文本属性都没定义，Notice 的 Title / Description 定义了 0/2 绑定，Pop-up 的 Title 只在 4 个变体中的 1 个生效、`Has Close` 四个变体全无落点；2026-12-09 已在 Figma 改掉其中 6 条 P1（PU4 待决定），Linear 未同步，变量绑定与双模式未核。
 
 - [Figma · Menu 2.0 收敛与迁移](records/2026-11-29-figma-menu-2-0-migration.md)：三个 session 接力把 menu 体系收敛成单一 `Menu` 家族——更名迁移、清重复、紫框与语义图标、30 个 Type 变体当天演进为「基础 Menu + 29 个 `Menu / X Menu` 独立预设」；权威细节链接任务 [REVIEW](../reviews/menu-icons-variants-20261129/REVIEW.md)，Effort Ultracode 三选一仍待决策。
 

@@ -616,7 +616,7 @@
         "审「属性有没有开出去」不能只读 componentPropertyDefinitions：定义齐全而子层未绑时，实例面板照常显示输入框，填进去无反应，只有逐个回读子层 componentPropertyReferences 才看得见。",
         "一个页可能托管多套母版：❖ Pop-up 页同时有 Dialog / Pop-up / Notice / _Pop-up close，按页名猜范围会漏审。"
       ],
-      "status": "建议（2026-12-01）。只读，Figma 未改动，Linear 未同步，代码侧未动。",
+      "status": "部分采用（2026-12-09）：PU1、PU2、PU3、PU5、PU6、PU7 已在 Figma 落地；PU4 待决定；P2 与决策项未动；Linear 未同步（执行账号无 Linear 权限），代码侧未动。",
       "limits": "按用户切入点只审属性与结构，变量/token 绑定（清单 D 组）与双模式取值未逐节点核，不能读成通过；暗色截图、原型动效、窄屏与键盘未覆盖；代码侧无对应实现故未做几何对比。",
       "evidence": "evidence/popup-20261201/",
       "path": "records/2026-12-01-figma-popup-audit.md"
