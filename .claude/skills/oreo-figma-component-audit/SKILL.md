@@ -173,5 +173,5 @@ residue). Give each group a 范围 and a 验证方式 line. Each finding is a ro
 
 Report severity counts, the P0 decisions, and the archive path. The audit itself is read-only, so
 nothing goes to Linear yet. If the user then asks for fixes, run `oreo-figma-linear-sync`: keep a
-change log while editing, and comment the result on the component's Linear issue afterwards —
+change log while editing, and comment the result in Linear where that skill directs —
 findings you only *proposed* never go in that comment.
