@@ -651,6 +651,35 @@
       "limits": "按用户切入点只审属性与结构，变量/token 绑定（清单 D 组）与双模式取值未逐节点核，不能读成通过；暗色截图、原型动效、窄屏与键盘未覆盖；代码侧无对应实现故未做几何对比。",
       "evidence": "evidence/popup-20261201/",
       "path": "records/2026-12-01-figma-popup-audit.md"
+    },
+    {
+      "id": "2026-12-01-figma-citation-family-audit",
+      "title": "Figma · 引用家族三页审计与重组方案（Inline Citation / Resource Link / Link Preview）",
+      "date": "2026-12-01",
+      "category": "Agent 工作流",
+      "sources": [
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=4020-1478",
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=4020-1479",
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=6012-1979"
+      ],
+      "thread": null,
+      "summary": "三个蓝点页实际是一个行内引用原子加一个共用浮层：Link Preview 已内嵌在另外两个母版里，自己的示例却用 Inline Citation 实例。审计列出两套浮层开关、两种 hover token、三套图标模型与状态覆盖缺口，并给出收敛成一页三母版的重组方案。",
+      "observations": [
+        "Link Preview 的实例出现在 Inline Citation 两个变体与 Resource Link 两个变体内部，均为 ABSOLUTE 的 304×145 浮层塞进 110×20 / 115×21 的行内原子。",
+        "浮层开关在 Inline Citation 是 Preview 变体轴，在 Resource Link 是 Show preview 布尔；Inline Citation 的 Preview 轴同时改变 chip 自身底色与文字色。",
+        "hover 在两个兄弟组件里取两种 token：Inline Citation 用 Bg/Subtle 替换静止的 Bg/Elevated，Resource Link 用 Interaction/Hover 亮色 2% 黑；颜色全部绑本文件 Theme 集，无 remote 变量。",
+        "两个 ↪ Design 子页已有 15+ 条目的目的地分类（外部站点 favicon、品牌彩标、频道、任务、12 个文件类型）与 8 类行内位置 case，说明页一条都没落地。",
+        "代码侧无 inline-citation / resource-link / link-preview 任一 slug，无 rules.ts；行内引用有 Popover 125ms 与 PreviewCard 300ms 两套互不相干实现；Markdown 渲染器没有任何引用节点。"
+      ],
+      "lessons": [
+        "先定结构再补 case：把形态（Pill / Plain）切成两个组件、把共用浮层切成第三个组件，会让同一件事长出三套实现。",
+        "目的地类型不进变体轴——清单有 15+ 条且会长，与 State 相乘会炸；用 INSTANCE_SWAP 图标表达，和代码侧 AttachmentType 的 icon map 一致。",
+        "行内小目标的 hover 反馈强度需要单独定档：Interaction/Hover 亮色 2% 黑在 20px 高目标上不可感知。"
+      ],
+      "status": "建议，未实施（2026-12-01）。只读审计，Figma 与代码均未改动；方案 A/B 与三项待决策需设计师确认后才进入写入阶段。2026-12-09 入库前复审：含真实会话与人名的子页截图未归档，计数已更正。",
+      "limits": "未核原型与 Smart Animate、暗色截图（逐模式取值已读）、窄屏/键盘/减少动态效果、本文件以外消费这三个母版的设计文件；代码侧只做静态核对，未起 dev server 渲染。",
+      "evidence": "evidence/citation-family-20261201/",
+      "path": "records/2026-12-01-figma-citation-family-audit.md"
     }
   ],
   "implementationReviews": [
