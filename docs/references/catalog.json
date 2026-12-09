@@ -13,7 +13,7 @@
         "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=6068-15761"
       ],
       "thread": null,
-      "summary": "对 Figma 库 ❖ Ledger 子页（Design @Yiqi）做只读审计：7 个母版集、说明 section、变量绑定与图标来源，并给出变体结构方案与展示面板组织方案两份提案。",
+      "summary": "（11-29）对 Figma 库 ❖ Ledger 子页（Design @Yiqi）做只读审计：7 个母版集、说明 section、变量绑定与图标来源，并给出变体结构方案与展示面板组织方案两份提案。12-09 已按 Figma 现状复核，见文首第 0 节。",
       "observations": [
         "7 个母版集 30 个变体，语义几乎全压在 Type / State 轴上；Event 13 个 Type 结构完全相同，且 7 个母版集里 5 个一个组件属性都没有。",
         "Ledger 依赖的 18 个主组件（17 个图标 + Avatar Stack）是从未订阅的外部库粘进来的，不挂在本文件任何 canvas 页下；Collapsed run 同理，却被说明页用了 14 次且不在 Ledger 的组件清单里。",
