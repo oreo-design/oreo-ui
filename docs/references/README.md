@@ -6,6 +6,7 @@
 ## 从这里找
 
 - [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md)：新增 `Overlay = None / Tooltip / Menu` 变体属性，把 hover 揭示的 Tooltip 与 Menu 做进 24×24 按钮内部；说明页改用新变体，删掉指向已删除母版的散装 tooltip 示例。
+- [Figma · Menu 2.0 收敛与迁移](records/2026-11-29-figma-menu-2-0-migration.md)：三个 session 接力把 menu 体系收敛成单一 `Menu` 家族——更名迁移、清重复、紫框与语义图标、30 个 Type 变体当天演进为「基础 Menu + 29 个 `Menu / X Menu` 独立预设」；权威细节链接任务 [REVIEW](../reviews/menu-icons-variants-20261129/REVIEW.md)，Effort Ultracode 三选一仍待决策。
 
 - [Figma 组件审计：社区现成做法调研](records/2026-11-29-figma-audit-skill-prior-art.md)：为仓库自有 skill `oreo-figma-component-audit` 打底的 6 个来源（1 个域名已停放），列出采纳了什么、为什么不采纳社区的百分比阈值与占位规范值；规则主体来自本仓库自己的审计实践。
 
