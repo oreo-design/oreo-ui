@@ -570,6 +570,31 @@
       "limits": "首两段 Figma 改动无代码提交对应，依据 transcript 与 Linear 评论重建；深色主题证据未截。",
       "evidence": "evidence/figma-menu-20261129/",
       "path": "records/2026-11-29-figma-menu-2-0-migration.md"
+    },
+    {
+      "id": "2026-12-01-figma-ledger-component-simplify",
+      "title": "Figma · Ledger 收敛成单一基础行（删掉展开态那一半）",
+      "date": "2026-12-01",
+      "category": "组件库改动记录",
+      "sources": [
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=6227-22991"
+      ],
+      "thread": null,
+      "summary": "按用户要求把 Ledger 收回「只做 ledger」：8 套母版 / 32 变体收敛成 Ledger/Row（Status × State，5 变体）+ Ledger/Participant row + _Ledger participant chip，展开态组件与说明页示例删除，53 个实例迁移。",
+      "observations": [
+        "Ledger/Event 的 13 个 Type 变体结构完全相同，只换 lucide 图标与文案——变体轴表达的是内容不是结构。",
+        "Voice chat 的 Expanded / Empty、Event detail、Transcript bubble、Icon button 都是「点开之后」的面，不属于一行 ledger。",
+        "Timestamp 的 History 与 Event 的 Hidden events 重复拥有「折叠入口」角色。"
+      ],
+      "lessons": [
+        "可选元素用布尔属性 + INSTANCE_SWAP + 文本属性，不要为内容预设开变体。",
+        "clone 出来的变体会丢 componentPropertyReferences，属性读数仍正常但渲染是母版默认值。",
+        "同一源节点克隆出的两个同名兄弟在实例里会互相串，分隔线这类左右成对的元素要分别新建。"
+      ],
+      "status": "已实施（2026-12-01，Pro 文件主分支，库未重新发布）；代码侧无对应实现。",
+      "limits": "仅浅色模式截图，暗色未截；无改动前的说明页整页截图，说明页 before/after 非同条件对照；原型与动效未核；母版仍托管在 ↪ Design 子页（规则 A1）。",
+      "evidence": "evidence/ledger-component-simplify-20261201/",
+      "path": "records/2026-12-01-figma-ledger-component-simplify.md"
     }
   ],
   "implementationReviews": [
