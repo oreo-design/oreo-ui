@@ -502,7 +502,7 @@
         "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=5907-640"
       ],
       "thread": null,
-      "summary": "对 Figma 库 ❖ Markdown 🔵 页（说明 section 5907:640）做只读审计。范围限定为仅 Figma，不含代码一致性比对。",
+      "summary": "（11-29 时点）对 Figma 库 ❖ Markdown 🔵 页（说明 section 5907:640）做只读审计。范围限定为仅 Figma，不含代码一致性比对。",
       "observations": [
         "变量绑定是全库标杆：页上 11 个母版树内 42 处可见填充全部绑本文件 Theme，0 remote、0 裸值，另有 138 处标量绑定；问题已不在绑没绑，而在组织与可发现性。",
         "_Markdown List Item（5948:627）是游离母版集：parent 为 null，扫整页扫不到，却带 6 个活实例、驱动所有 Bulleted/Numbered 列表行。",
@@ -519,7 +519,7 @@
         "审计清单 G2 的底部留白 116 与现场模板不符，实测模板与 Message 页都是 72，已按「文件是权威」更正清单。",
         "修复后只读回读：12 个母版自身 25 处可见填充全绑（含实例内部 49 处；初读的 42 是 11 个母版含实例内部的口径）、0 remote、section 内 0 处 explicitVariableModes、页面顶层只剩 section。自己引入的两处问题（描述误用中文、覆盖掉 Example 描述的 token 绑定）已在同一轮修正。"
       ],
-      "status": "部分已实施（2026-11-29）：审计只读；用户授权后同日在 Pro 主文件改掉 9 条（游离母版集归位、Example 帧并入 section、手搭气泡换成 _Message Bubble 并去掉模式钉死、12 个母版 + 8 行补描述、Blockquote 行宽与命名、隐藏容器命名、图层名残留、底部留白 72）。8 条未改：focus-visible 与边框粗细待库级决策，caption 需重做页面呈现，变体下拉顺序 API 改不了，Inline Code 圆角 6 不在 Radius 刻度里，H6 字重 / 链接归属 / marker 配色是设计取舍；MD7 的 Copied 态展示未做。2026-12-09 复核：11-29 之后有人移除了 Example 行与气泡，section 底部留白变为 169，改动人未知，是否恢复待决定。",
+      "status": "部分已实施（2026-11-29）：审计只读；用户授权后同日在 Pro 主文件改掉 9 条（游离母版集归位、Example 帧并入 section、手搭气泡换成 _Message Bubble 并去掉模式钉死、12 个母版 + 8 行补描述、Blockquote 行宽与命名、隐藏容器命名、图层名残留、底部留白 72）。9 项未改：focus-visible 与边框粗细待库级决策，caption 需重做页面呈现，变体下拉顺序 API 改不了，Inline Code 圆角 6 不在 Radius 刻度里，H6 字重 / 链接归属 / marker 配色是设计取舍，MD7 的 Copied 态展示未做（MD7 的命名与 hug 部分已改）。2026-12-09 复核：11-29 之后有人移除了 Example 行与气泡，section 底部留白变为 169，改动人未知，是否恢复待决定。",
       "limits": "仅 Figma，代码一致性不在本次范围。无暗色截图（切 mode 需写文件），暗色结论来自 valuesByMode 与 explicitVariableModes 只读读数；未读原型与 Smart Animate；窄屏/键盘/触屏/减少动态效果 Figma 侧无表达也未查；S2 只抽查 4 页。",
       "evidence": "evidence/markdown-20261129/",
       "path": "records/2026-11-29-figma-markdown-audit.md"
