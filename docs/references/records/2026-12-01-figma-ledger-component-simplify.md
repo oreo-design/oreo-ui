@@ -46,11 +46,15 @@
 
 删除：`Ledger/Event`、`Ledger/Timestamp`、`Ledger/Voice chat`、`Ledger/Event detail`、`Ledger/Transcript bubble`、`Ledger/Icon button` 六套母版及其持有帧。删除前逐套核过「本集之外零存活实例」。
 
+2026-12-09 复核：`Ledger/Transcript bubble` 的 id `6347:1901` 用 `getNodeByIdAsync` 仍能取到（COMPONENT_SET，`parent=null`，不在 85 页中任何一页，0 实例）；画布与资源面板里已经没有它，可能是 Figma 内部保留已删组件，原因未证实。其余五套返回 `null`。下次核对不要据此判定删除失败。
+
 实例迁移 **53 个**：34 个 Event（Tool failed / Compliance blocked → `Status=Error`，Hidden events → 无图标 + chevron，其余 → `Status=Default`）、6 个 Timestamp（Time → Quiet，History → 两侧 Divider）、10 个 Voice chat 折叠/hover/live、3 个 Human takeover → Participant row。文案与图标改走属性，渲染结果与改动前一致。
 
 ![改动后：Ledger/Row 的 5 个变体](../evidence/ledger-component-simplify-20261201/figma-after/after-ledger-row-set.png)
 
 ![改动后：说明页 footer 的行展示，13 种场景仍由同一个 Row 渲染](../evidence/ledger-component-simplify-20261201/figma-after/after-footer-row-exhibit.png)
+
+![改动后：原 Timestamp 的两种用法（Quiet 时间戳；两侧 Divider 的历史入口，默认与 hover）](../evidence/ledger-component-simplify-20261201/figma-after/after-timestamp-rows.png)
 
 ![改动后：↪ Design 页只剩 3 套母版](../evidence/ledger-component-simplify-20261201/figma-after/after-design-page.png)
 
@@ -64,6 +68,8 @@
 
 - **`clone()` 丢 `componentPropertyReferences`**：Quiet 变体是克隆出来的，属性读数全对、渲染却是母版默认值（文案不跟着实例走）。按 [mcp-pitfalls 第 5 条](../../../.claude/skills/oreo-figma-component-audit/references/mcp-pitfalls.md)逐个回读子节点的 `componentPropertyReferences` 才发现。
 - **两条线不要克隆自同一个源节点**：左右分隔线最初是同一个矩形 `6347:1676` 的两个克隆，实例里只有一条真的翻开（渲染实测左右交替各出现一条），改名、拆成两个布尔属性都无效；在每个变体里**新建**两个独立矩形后才正常。
+
+  ![改动中：分隔线只有一侧真的翻开](../evidence/ledger-component-simplify-20261201/figma/during-divider-bug-one-sided.png)
 - **`use_figma` 的读数在同一次 mutate 之后不可信**：同名兄弟节点的 `x` / `absoluteBoundingBox` / `name` 会互相串（两条分隔线被报成同一个节点）。判断以 `get_screenshot` 的渲染为准，不要信同一脚本里的回读。
 - **`addComponentProperty` 在已存在的 COMPONENT_SET 上可用**（2026-12-01 实测，BOOLEAN / TEXT / INSTANCE_SWAP 都成功），与 figma-use skill 里「只在 combineAsVariants 之前加」的说法不冲突但更宽。
 
@@ -78,9 +84,9 @@
 - 全部截图取自 Pro 文件主分支、浅色模式、Figma 默认渲染。**暗色（Dark Oreo 模式）未截图**，只核了变量绑定仍是原来的本地 Theme 变量。
 - 没有改动前的说明页整页截图（开工时只拍了 ↪ Design 页与两套母版），所以说明页的 before/after 不是同条件对照；变更本身逐块有记录。
 - 原型交互、Smart Animate、键盘与窄屏未核（规则 I9）。
-- 母版仍托管在 `↪ Design` 子页而不是说明页 footer（规则 A1），footer 里是实例；说明页示例里的会话气泡仍是远端 `Collapsed run` 实例（规则 F2），草稿页「In a conversation」的两个气泡在删除 Transcript bubble 时做了 detach —— 三项都是本次未处理的既有问题。
+- 母版仍托管在 `↪ Design` 子页而不是说明页 footer（规则 A1），footer 里是实例；说明页示例里的会话气泡仍是远端 `Collapsed run` 实例（规则 F2），草稿页「In a conversation」的两个气泡在删除 Transcript bubble 时做了 detach（detach 出的两个 FRAME `6413:620` / `6413:622` 图层名仍叫 `Ledger/Transcript bubble`） —— 三项都是本次未处理的既有问题。
 - 库未重新发布，下游 `search_design_system` 仍会拿到旧母版（规则 A7）。
 
 ## 后续修订
 
-（暂无）
+- 2026-12-09：独立只读复核（`use_figma` 只读脚本 + 截图）确认 3 套母版 / 11 变体与 Row 的 8 个组件属性、六套旧母版不在任何页面、两个 section 高度与说明页删改均与本记录一致；补记 `6347:1901` 仍可按 id 取到、detach 帧的旧图层名，并嵌入两张已提交未引用的证据图。53 个实例的按来源拆分无法从现状反推，仍以当时记录为准。
