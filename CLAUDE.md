@@ -28,9 +28,11 @@ Upstream updates: `npx skills@latest add emilkowalski/skills`, then copy the ref
 
 Everything else under `.claude/` stays git-ignored; only `skills/` is committed.
 
-## Figma library work
+## Figma library skills
 
-Writes to the Oreo UI Figma library are logged in the issue tracker, one comment per component, grouped by category with a `problem → fix` line per change. The `oreo-figma-linear-sync` skill holds that workflow and the page-to-issue mapping; it is a personal skill (alongside `linear-ops`), not committed here, because the mapping is tracker-internal. Load it before editing the library, not after — it asks you to keep the change list as you go, since Figma has no diff. Without that skill, don't improvise the sync: ask.
+`oreo-figma-component-audit` is this repo's own skill (not part of the emilkowalski set). It auto-triggers on a Figma link into the Oreo library plus a request to audit, review or check a component page, and it is **read-only** — it never writes to Figma. Its rule list is the single checklist at [.claude/skills/oreo-figma-component-audit/references/audit-checklist.md](.claude/skills/oreo-figma-component-audit/references/audit-checklist.md); append new rules there rather than starting a competing list.
+
+Writing to the Figma library is a separate step the user has to approve, governed by the personal `oreo-figma-linear-sync` skill. It lives alongside `linear-ops` rather than in this repo because its page-to-issue mapping is tracker-internal. Load it before the first write, not after: Figma has no diff, so the change list has to be kept while editing; afterwards it becomes one Linear comment per component, grouped by category with a `problem → fix` line per change. Without that skill, don't improvise the sync: ask.
 
 ## Research continuity
 
