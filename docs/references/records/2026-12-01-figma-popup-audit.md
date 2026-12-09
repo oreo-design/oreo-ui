@@ -4,7 +4,7 @@
 - 原始来源 URL：https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=2-22
 - 作者／产品：Oreo Agentic UI Library - Pro version（file `9DedWc3BMXrLdlN44jBIFz`，main 分支）
 - 原聊天标题与 ID（若有）：本次 session（worktree `oreo-component-properties-9e58d8`）
-- 分类：组件审计
+- 分类：组件库审计
 - 代码基线：`8bf7534`，分支 `claude/oreo-component-properties-9e58d8`
 - 用户提出的切入点：「有些属性没开出去（比如文本绑定的）」
 
@@ -27,7 +27,7 @@
 | Notice | `6043:4552` | COMPONENT_SET | 2 | `Type` = Default / Compact |
 | _Pop-up close | `6032:319` | COMPONENT_SET | 3 | `Status` = Default / Hover / Press |
 
-四套都带 Figma 标准紫色虚线框（截图实看，规则 A8 通过）。文字全部挂了文字样式、全部是 Mona Sans（24 / 17 / 14 / 12），没有裸字号、没有 Inter 混入（规则 D6 通过）。
+Dialog / Pop-up / Notice 三套带 Figma 标准紫色虚线框（截图实看，规则 A8 通过；`_Pop-up close` 没有截图，见「没看的」）。文字全部挂了文字样式、全部是 Mona Sans（24 / 17 / 14 / 12），没有裸字号、没有 Inter 混入（规则 D6 通过）。
 
 ### 核心读数：属性定义 vs 子层实际绑定
 
@@ -98,7 +98,7 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 - `use_figma` 读取脚本 3：`4568:45` 的 `page.loadAsync()` + 文本全文（库自己的检查维度与交付清单）；
 - `get_screenshot` 三张变体网格，`curl` 落盘后逐张实看。
 
-代码侧：`src/lib/catalog.ts` 395 条目里没有 popup / dialog / notice / banner / modal 对应条目；`src/lib/component-rules.ts` 只是类型与格式化函数，规则记录分散在 `src/components/<name>/rules.ts`，这三个组件都没有。最近的同角色 peer 是 `src/components/confirmation/confirmation.tsx`。
+代码侧：`src/lib/catalog.ts` 395 条目里没有 Dialog / Pop-up / Notice 的对应条目（`assistant-modal` 是浮动聊天启动器，角色不同）；`src/lib/component-rules.ts` 只是类型与格式化函数，规则记录分散在 `src/components/<name>/rules.ts`，这三个组件都没有。最近的同角色 peer 是 `src/components/confirmation/confirmation.tsx`。
 
 ---
 
@@ -115,7 +115,7 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 | PU3 | Pop-up 的 `Title#60:4` 只在 4 个变体中的 1 个生效，`Description#60:5` 只在 2 个生效 | Title：Banner `782:28397` ✅ / Wrapped `6033:313` ✗ / No image `6033:330` ✗ / Horizontal 无标题层；Description：Banner `782:28398` ✅ / Horizontal `6055:1133` ✅ / Wrapped `6033:314` 仅 visible / No image `6033:331` 仅 visible | 切 `Type` 会把填好的文案丢回母版硬编码（Wrapped / No image 固定显示「Oreo is now updated to v2.0」+「70+ templates…」），而且切回来也回不来 —— 这是典型的克隆变体丢 propRefs（规则 B7） | P1 | 四个变体的标题层与正文层全部绑到同一对属性上；Horizontal 的 `Date` 另开一个属性，不要占用 Title |
 | PU4 | `Has Close#60:7` 在 Pop-up 的四个变体里没有任何落点，四个变体也都没有关闭按钮 | 四个变体子层树中无 `visible: Has Close#60:7`；截图 `figma/popup-set-782-28389.png` 四格都无 ✕ | 面板上一个永远无效的开关；而真正有关闭按钮的 Dialog 反倒没有这个属性（与 PU1 正好互为反面） | P1 | 要么给四个变体补 `_Pop-up close` 实例并绑上，要么删掉这个属性；不要留着空挂 |
 | PU5 | `Has description#60:9` 在 Horizontal 变体没绑 visible | `6055:1133` propRefs 只有 `characters`，没有 `visible`；另外三个变体都有 | 三个变体能隐藏正文，第四个不能，同一个开关行为不一致 | P1 | 给 `6055:1133` 补 `visible: Has description#60:9` |
-| PU6 | Notice 的关闭按钮是手搭件，且图层名是别处复制来的残留 | `6033:350` / `6043:4536` 名为 `_File Delete Ghost`，内部 `Icon_Small/Close` + `Union`；同页就有 `_Pop-up close` 母版 `6032:319`（Dialog 在用，本文件 5 个实例） | 手搭件不跟随 `_Pop-up close` 升级（规则 F1）；Notice 的关闭没有 hover / press，Dialog 的有，同一个动作两套行为。图层名误导代码映射（规则 G3） | P1 | Notice 两个变体换成 `_Pop-up close` 实例，`Has Close` 绑到实例上 |
+| PU6 | Notice 的关闭按钮是手搭件，且图层名是别处复制来的残留 | `6033:350` / `6043:4536` 名为 `_File Delete Ghost`，内部 `Icon_Small/Close` + `Union`；同页就有 `_Pop-up close` 母版 `6032:319`（Dialog 在用，2 个；全文件共 5 个实例） | 手搭件不跟随 `_Pop-up close` 升级（规则 F1）；Notice 的关闭没有 hover / press，Dialog 的有，同一个动作两套行为。图层名误导代码映射（规则 G3） | P1 | Notice 两个变体换成 `_Pop-up close` 实例，`Has Close` 绑到实例上 |
 | PU7 | Notice 无法表达提示级别：图标实例没有 swap 属性，标题写死 "Notice" | `circle-alert` 实例 `6033:347` / `6043:4534` 无 INSTANCE_SWAP 属性、无 visible 属性；标题层见 PU2 | Notice 作为提示条只能是一种语气，info / warning / error 做不出来，代码实现时只能自己发明一套 | P1 | 开 `Icon`(INSTANCE_SWAP, preferredValues 指向 lucide 集) + PU2 的 `Title`；级别配色是否要进变体轴见决策项 2 |
 
 #### 可选优化（P2）
@@ -124,12 +124,12 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 | --- | --- | --- | --- | --- | --- |
 | PU8 | Notice Compact 变体没有 `Has Buttons#6043:2` 与 `Media#6055:15` 的落点 | Compact `6043:4531` 子层树中无 Button 实例、无 SLOT | Figma 的 set 级属性对所有变体都显示，Compact 下这两个开关是死的；但这也可能是「Compact 本来就不带按钮和图」的刻意设计 | P2 | 见决策项 1 |
 | PU9 | 三套母版的按钮区实现不一致，按钮文案一处都没提升为属性 | Dialog / Pop-up 用 `Button Group`（`57:11914`）；Notice Default 用 `Button`（`23:11447`，自身有 `Text#57:0` 等属性但未提升） | 改按钮文案要钻到嵌套实例面板；三套组件的「动作区」没有统一归属 | P2 | 统一用 `Button Group`；按钮文案是否提升到母版属性见决策项 3 |
-| PU10 | 图层命名：自动名与「正文当图层名」并存，说明页有模板残留 | `Frame 2147238856/857/858/860/861`；标题层名如 `Oreo is now updated to v2.0`、`70+ templates, 2000+ Icon has been added to the design library.`；`Floating Chip Text` `6039:217`、隐藏文本 `Backgrounds` `6039:221` | 图层名是代码映射的依据（规则 G3）；正文当图层名的那几层恰好就是 PU3 里没绑属性的那几层 | P2 | 统一成 `Title` / `Description` / `Date` / 语义容器名，清掉说明页模板残留 |
+| PU10 | 图层命名：自动名与「正文当图层名」并存，说明页有模板残留 | `Frame 2147238856/857/858/860/861`；标题层名如 `Oreo is now updated to v2.0`、`70+ templates, 2000+ Icon has been added to the design library.`；`Floating Chip Text` `6039:217`、隐藏文本 `Backgrounds` `6039:221` | 图层名是代码映射的依据（规则 G3）；正文当图层名的那几层恰好就是 PU1 / PU3 中未绑 TEXT 属性的那几层 | P2 | 统一成 `Title` / `Description` / `Date` / 语义容器名，清掉说明页模板残留 |
 | PU11 | 组件描述缺失或只有关键词 | Pop-up description 整条是关键词串；Dialog、Notice 为 `null`；四套都无 documentation link | 规则 H1：整条都是关键词等于没有文档。使用者分不清 Dialog / Pop-up / Notice 什么时候用哪个 —— 这一页同时放了三套，正是最需要描述的场合 | P2 | 每套写「用途 + 属性含义 + 与另两套的边界」，关键词留最后一行 |
 | PU12 | `_Pop-up close` 缺 Disabled，全库缺 focus-visible | `6032:319` 只有 Status = Default / Hover / Press | Contribution Workflow 的检查维度明确列了 focus-visible（规则 C1 / C2） | P2 | Disabled 可以本组件补；focus-visible 是库级规范，见决策项 4 |
 | PU13 | 说明 section 几何非整数，宽度与清单记的模板标准不一致 | section `6039:205` 宽 1764；Main Frame `6039:206` 宽 1637.010009765625；Header `6039:207` x=73.0099401473999 | 规则 E2 的小数尺寸通常意味着缩放过的拷贝；清单 G1 记的标准宽是 1261 | P2 | 确认模板是否换代（见决策项 5），然后把小数位归整 |
 | PU14 | 页名与托管内容不符 | 页 `2:22` 名为 `      ❖ Pop-up 🔵`（6 个前导空格），托管 Dialog / Pop-up / Notice / _Pop-up close 四套 | 找 Dialog 或 Notice 的人不会想到翻 Pop-up 页；`search_design_system` 之外没有别的入口 | P2 | 要么页名改成覆盖三者的名字，要么拆页；前导空格是库内缩进惯例，保留 |
-| PU15 | 代码侧没有对应实现 | `src/lib/catalog.ts` 395 条无 popup / dialog / notice / banner / modal 条目；`src/components/` 下无对应目录；三者都没有 `rules.ts` | 规则 I1 的轴↔props 映射本次无法做 | P2 | 起点是 `src/components/confirmation/confirmation.tsx`：它已经是 `title`（必填）+ `description?` + `children` slot + `danger` + approve/deny 标签的形状，正是这三套 Figma 母版想表达的属性模型；次近的是 `assistant-modal`、`inline-confirm` |
+| PU15 | 代码侧没有对应实现 | `src/lib/catalog.ts` 395 条无 Dialog / Pop-up / Notice 条目；`src/components/` 下无对应目录（`assistant-modal` 是浮动聊天启动器，不算）；三者都没有 `rules.ts` | 规则 I1 的轴↔props 映射本次无法做 | P2 | 起点是 `src/components/confirmation/confirmation.tsx`：它已经是 `title`（必填）+ `description?` + `children` slot + `danger` + approve/deny 标签的形状，正是这三套 Figma 母版想表达的属性模型；次近的是 `assistant-modal`、`inline-confirm` |
 
 ### 需要设计师决定的事项
 
@@ -177,9 +177,10 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 - 原型交互与 Smart Animate、`src/lib/motion.ts` 未核（规则 I9）。
 - 窄屏、键盘路径、减少动态效果未核。
 - 代码侧没有渲染对比：这三个组件在代码里不存在，无从渲染；`confirmation` 作为 peer 只读了 props 类型，没有跑 dev server、没有读 computed style，所以 I2 几何对比本次**没有做**。
+- `_Pop-up close` `6032:319` 没有截图，紫框与变体外观未实看。
 - `_Pop-up close` 的 Hover / Press 在本文件内 0 实例 —— 交互态变体如此属正常，不作为发现；但这也意味着没有现场实例能证明它们被正确消费。
 - Figma MCP 的 `/figma-use` skill 在本环境不可用（该 server 报 `does not support resources`，技能列表里也没有同名 skill）。读取脚本按仓库 `.claude/skills/oreo-figma-component-audit/references/mcp-pitfalls.md` 的只读约束编写。
 
 ## 后续修订
 
-- 2026-12-09 复核（只读，合入前）：用同一套读取脚本重读四套母版的 `componentPropertyDefinitions` 与子层 `componentPropertyReferences`，PU1–PU7 涉及的节点 id、属性 key 与绑定状态与 12-01 读数逐条一致，Figma 期间未被改动。Dialog / Notice 的 `description` 现场读为空字符串（12-01 记为 `null`），含义相同。
+- 2026-12-09 复核（只读，合入前）：用同一套读取脚本重读四套母版的 `componentPropertyDefinitions` 与子层 `componentPropertyReferences`，PU1–PU7 涉及的节点 id、属性 key 与绑定状态与 12-01 读数逐条一致，Figma 期间未被改动。Dialog / Notice 的 `description` 现场读为空字符串（12-01 记为 `null`），含义相同。独立子代理审查后订正 5 处措辞：分类名统一为「组件库审计」、A8 只覆盖有截图的三套、代码侧排除 `assistant-modal` 的说法、`_Pop-up close` 实例数、PU10 对 PU1 / PU3 的指代。
