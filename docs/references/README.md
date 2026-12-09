@@ -7,6 +7,8 @@
 
 - [Figma · Ledger 收敛成单一基础行](records/2026-12-01-figma-ledger-component-simplify.md)：按用户要求把 Ledger 收回「只做 ledger」——8 套母版 / 32 变体收敛成 `Ledger/Row`（Status × State，5 变体）+ `Ledger/Participant row` + `_Ledger participant chip`，展开态（Event detail / Transcript bubble / Icon button / Voice 的 Expanded·Empty）连同说明页示例一起删除，53 个实例迁移；含 clone 丢属性引用、两条线克隆自同源的两个坑。
 
+- [Figma · 引用家族三页审计与重组方案](records/2026-12-01-figma-citation-family-audit.md)：Inline Citation / Resource Link / Link Preview 实为「一个行内原子 + 一个共用浮层」，却被建成三个平级页；列出两套 hover token、两套浮层开关、三套图标模型，并给出收敛成一页三母版的方案与三项待决策。只读，未改 Figma。
+
 - [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md)：新增 `Overlay = None / Tooltip / Menu` 变体属性，把 hover 揭示的 Tooltip 与 Menu 做进 24×24 按钮内部；说明页改用新变体，删掉指向已删除母版的散装 tooltip 示例。
 
 - [Figma · ❖ Pop-up 页组件属性审计](records/2026-12-01-figma-popup-audit.md)：Dialog / Pop-up / Notice / _Pop-up close 四套母版的属性开放度 —— Dialog 一个文本属性都没定义，Notice 的 Title / Description 定义了 0/2 绑定，Pop-up 的 Title 只在 4 个变体中的 1 个生效、`Has Close` 四个变体全无落点；2026-12-09 已在 Figma 改掉其中 6 条 P1（PU4 待决定），Linear 未同步，变量绑定与双模式未核。
@@ -67,6 +69,7 @@
 | 日期 | 参考 | 重点 |
 | --- | --- | --- |
 | 2026-12-01 | [Figma · Ledger 收敛成单一基础行](records/2026-12-01-figma-ledger-component-simplify.md) | 内容预设不该当变体轴：13 个 Type 收成 Status × State + 图标/文案/chevron/分隔线属性；展开后的卡片、转录气泡、图标按钮移出 Ledger。 |
+| 2026-12-01 | [Figma · 引用家族三页审计与重组方案](records/2026-12-01-figma-citation-family-audit.md) | 行内引用家族的结构收敛：浮层归属、变体轴职责、目的地类型该不该进变体轴，以及子页已有但说明页缺失的八类行内位置 case。 |
 | 2026-11-29 | [Figma · Agent · Markdown 说明页审计（仅 Figma）](records/2026-11-29-figma-markdown-audit.md) | 只读设计评审，不含代码比对：绑定完整，问题在组织与可发现性——游离母版集、游离布局示例、钉死的主题模式、全空的母版描述。 |
 | 2026-11-29 | [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md) | hover 揭示物成为组件自身的 `Overlay` 属性：标签类动作出 Tooltip，rate 出共享 Menu；绝对定位不改变 24×24 占位。 |
 | 2026-11-29 | [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md) | 只读设计评审：四页组件的变量绑定、状态覆盖、组件复用与 Figma↔代码一致性；Ledger 页为空。 |
