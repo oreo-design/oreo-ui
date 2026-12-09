@@ -19,7 +19,7 @@
 
 - [Figma · Agent · Markdown 说明页审计（仅 Figma）](records/2026-11-29-figma-markdown-audit.md)：只审设计侧。变量绑定满分，问题全在组织与可发现性——`_Markdown List Item` 是 parent 为 null 的游离母版集却驱动着全部列表行，唯一的布局示例摆在 section 外且把主题模式钉死在 Dark Oreo，12 个母版描述全空。授权后同日改掉 9 条（MD5、MD7 为部分完成），9 项待决策或改不了；`figma/` 与 `figma-after/` 为同节点同条件前后对照。2026-12-09 复核：Example 行与气泡已被后续改动移除、底部留白变为 169，改动人未知，待决定。
 
-- [Figma · Ledger 组件审计与两份方案](records/2026-11-29-figma-ledger-audit.md)：11-29 对 7 个母版集与说明面板的只读审计和两份方案；**12-09 已按 Figma 现状复核（第 0 节）**——12-01 的简化把 Ledger 收成 3 套母版 / 11 变体，原定的 A1 变体结构被单一 `Ledger/Row` 取代；17 项决策里 8 项已解决或被取代、2 项已定待落地、7 项仍开着（含 ⑰，题面已转给还没建的展开面组件）。只读，未改 Figma。
+- [Figma · Ledger 组件审计与两份方案](records/2026-11-29-figma-ledger-audit.md)：11-29 对 7 个母版集与说明面板的只读审计和两份方案；**12-09 已按 Figma 现状复核（第 0 节）**——11-29 之后先有一次无记录的重建，再由 12-01 的简化收成 3 套母版 / 11 变体，原定的 A1 变体结构被单一 `Ledger/Row` 取代；17 项决策里 7 项已解决或被取代、3 项已定但没（完全）落地、7 项仍开着（含 ⑰，题面已转给还没建的展开面组件）。只读，未改 Figma。
 
 - [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md)：Message / Message Actions / Follow-up / Ledger 四页对照 Theme 变量与代码实现，列出 remote 变量混用、状态缺口、组件复用与五项待决策；三页可直接修的项已在 Figma 改掉。
 
