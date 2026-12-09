@@ -626,6 +626,31 @@
       "limits": "仅浅色模式截图，暗色未截；无改动前的说明页整页截图，说明页 before/after 非同条件对照；原型与动效未核；母版仍托管在 ↪ Design 子页（规则 A1）。",
       "evidence": "evidence/ledger-component-simplify-20261201/",
       "path": "records/2026-12-01-figma-ledger-component-simplify.md"
+    },
+    {
+      "id": "2026-12-01-figma-popup-audit",
+      "title": "Figma · ❖ Pop-up 页组件属性审计（Dialog / Pop-up / Notice / _Pop-up close）",
+      "date": "2026-12-01",
+      "category": "组件库审计",
+      "sources": [
+        "https://www.figma.com/design/9DedWc3BMXrLdlN44jBIFz/?node-id=2-22"
+      ],
+      "thread": null,
+      "summary": "只读审计 ❖ Pop-up 页托管的四套母版的属性开放度：Dialog 6043:4530 只定义了 Media slot 与 Image 轴，标题/正文/关闭/按钮四处都没开；Notice 6043:4552 的 Title / Description 定义了但 0/2 绑定；Pop-up 782:28389 的 Title 仅 1/4 变体生效、Description 2/4、Has Close 四个变体全无落点。另有手搭关闭按钮、图标无 swap、组件描述缺失。",
+      "observations": [
+        "属性缺口有三种，报告要分开写：属性压根没定义（Dialog）、定义了但子层没绑（Notice 的 Title/Description 0/2）、绑了但该变体没有对应图层（Pop-up 的 Has Close 0/4）。",
+        "克隆变体丢 componentPropertyReferences 的后果在 Pop-up 上看得最清楚：Banner 绑全了，Wrapped / No image 的标题层 propRefs 为空且显示另一套硬编码文案，切 Type 会丢掉填好的文案且切不回来。",
+        "Notice 的关闭按钮是手搭 FRAME，图层名 _File Delete Ghost 是从别的组件复制来的残留，而同页就有 _Pop-up close 母版 6032:319 在被 Dialog 使用。",
+        "库自己的 📖 Contribution Workflow 4568:45 在步骤 04 的完成标准里已经写明「用文字、布尔和实例替换属性控制内容」，本页三套母版都没达到。"
+      ],
+      "lessons": [
+        "审「属性有没有开出去」不能只读 componentPropertyDefinitions：定义齐全而子层未绑时，实例面板照常显示输入框，填进去无反应，只有逐个回读子层 componentPropertyReferences 才看得见。",
+        "一个页可能托管多套母版：❖ Pop-up 页同时有 Dialog / Pop-up / Notice / _Pop-up close，按页名猜范围会漏审。"
+      ],
+      "status": "部分采用（2026-12-09）：PU1、PU2、PU3、PU5、PU6、PU7 已在 Figma 落地；PU4 待决定；P2 与决策项未动；Linear 未同步（执行账号无 Linear 权限），代码侧未动。",
+      "limits": "按用户切入点只审属性与结构，变量/token 绑定（清单 D 组）与双模式取值未逐节点核，不能读成通过；暗色截图、原型动效、窄屏与键盘未覆盖；代码侧无对应实现故未做几何对比。",
+      "evidence": "evidence/popup-20261201/",
+      "path": "records/2026-12-01-figma-popup-audit.md"
     }
   ],
   "implementationReviews": [
