@@ -13,6 +13,8 @@
 
 - [Figma 组件审计：社区现成做法调研](records/2026-11-29-figma-audit-skill-prior-art.md)：为仓库自有 skill `oreo-figma-component-audit` 打底的 6 个来源（1 个域名已停放），列出采纳了什么、为什么不采纳社区的百分比阈值与占位规范值；规则主体来自本仓库自己的审计实践。
 
+- [Figma · Agent · Markdown 说明页审计（仅 Figma）](records/2026-11-29-figma-markdown-audit.md)：只审设计侧。变量绑定满分，问题全在组织与可发现性——`_Markdown List Item` 是 parent 为 null 的游离母版集却驱动着全部列表行，唯一的布局示例摆在 section 外且把主题模式钉死在 Dark Oreo，12 个母版描述全空。授权后同日改掉 9 条（MD5、MD7 为部分完成），9 项待决策或改不了；`figma/` 与 `figma-after/` 为同节点同条件前后对照。2026-12-09 复核：Example 行与气泡已被后续改动移除、底部留白变为 169，改动人未知，待决定。
+
 - [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md)：Message / Message Actions / Follow-up / Ledger 四页对照 Theme 变量与代码实现，列出 remote 变量混用、状态缺口、组件复用与五项待决策；三页可直接修的项已在 Figma 改掉。
 
 - [Juliette：引用与来源联动](records/2026-11-23-shedsgns-citation-reader.md)：行内摘录预览、原句高亮、来源反向定位与完整阅读模板。
@@ -63,6 +65,7 @@
 | 日期 | 参考 | 重点 |
 | --- | --- | --- |
 | 2026-12-01 | [Figma · Ledger 收敛成单一基础行](records/2026-12-01-figma-ledger-component-simplify.md) | 内容预设不该当变体轴：13 个 Type 收成 Status × State + 图标/文案/chevron/分隔线属性；展开后的卡片、转录气泡、图标按钮移出 Ledger。 |
+| 2026-11-29 | [Figma · Agent · Markdown 说明页审计（仅 Figma）](records/2026-11-29-figma-markdown-audit.md) | 只读设计评审，不含代码比对：绑定完整，问题在组织与可发现性——游离母版集、游离布局示例、钉死的主题模式、全空的母版描述。 |
 | 2026-11-29 | [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md) | hover 揭示物成为组件自身的 `Overlay` 属性：标签类动作出 Tooltip，rate 出共享 Menu；绝对定位不改变 24×24 占位。 |
 | 2026-11-29 | [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md) | 只读设计评审：四页组件的变量绑定、状态覆盖、组件复用与 Figma↔代码一致性；Ledger 页为空。 |
 | 2026-10-15 | [Agent-Native：人和 Agent 操作同一份工作对象](records/2026-10-15-agent-native.md) | 人类直接编辑与 Agent 委托围绕同一数据、动作和上下文协作；Oreo 应区分构建时 AI 使用设计系统与运行时人机协作。 |

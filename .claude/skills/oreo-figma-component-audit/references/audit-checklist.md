@@ -146,8 +146,11 @@
   → 底部 Footer bar。说明 section 标准宽 1261，footer bar 80 高贴底。
 - **G2 Main Frame 是 GROUP，绝不 resize**：GROUP resize 会等比拉伸子内容。它自动 hug。
   Content Container 是 VERTICAL auto-layout（gap 88）会自动回流。section 高度按
-  `sectionH = group 底 + 116 + 80` 调，footer bar 放 `sectionH - 80`。
+  `sectionH = group 底 + 72 + 80` 调，footer bar 放 `sectionH - 80`。
   这条是写操作的规则，审计阶段用它判断「高度/底部对不上」是不是 resize 造成的。
+  底部留白 **72** 是 2026-11-29 实测现场值：`📋 Component Template` 的 `Template` section
+  （`5222:7645`，content 底 3739 / footer 顶 3811）与 `❖ Message`（`5870:205`，2272 / 2344）
+  都是 72。此前这里写的 116 与现场模板不符，按「文件是权威」更正。
 - **G3 语义化图层名**：不留 `Frame 2147239004`、`Floating Chip Text`（复制模板的残留）、
   `Icons`（实际是 Time 帧）。图层名是代码映射的依据，自动名要猜。
 - **G4 caption 与帧名对齐**：caption 写「No avatar」而帧叫「No identity」，读文档时对不上。
