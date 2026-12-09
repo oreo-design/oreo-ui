@@ -7,6 +7,8 @@
 
 - [Figma · Ledger 收敛成单一基础行](records/2026-12-01-figma-ledger-component-simplify.md)：按用户要求把 Ledger 收回「只做 ledger」——8 套母版 / 32 变体收敛成 `Ledger/Row`（Status × State，5 变体）+ `Ledger/Participant row` + `_Ledger participant chip`，展开态（Event detail / Transcript bubble / Icon button / Voice 的 Expanded·Empty）连同说明页示例一起删除，53 个实例迁移；含 clone 丢属性引用、两条线克隆自同源的两个坑。
 
+- [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md)：新增 `Overlay = None / Tooltip / Menu` 变体属性，把 hover 揭示的 Tooltip 与 Menu 做进 24×24 按钮内部；说明页改用新变体，删掉指向已删除母版的散装 tooltip 示例。
+
 - [Figma · Menu 2.0 收敛与迁移](records/2026-11-29-figma-menu-2-0-migration.md)：三个 session 接力把 menu 体系收敛成单一 `Menu` 家族——更名迁移、清重复、紫框与语义图标、30 个 Type 变体当天演进为「基础 Menu + 29 个 `Menu / X Menu` 独立预设」；权威细节链接任务 [REVIEW](../reviews/menu-icons-variants-20261129/REVIEW.md)，Effort Ultracode 三选一仍待决策。
 
 - [Figma 组件审计：社区现成做法调研](records/2026-11-29-figma-audit-skill-prior-art.md)：为仓库自有 skill `oreo-figma-component-audit` 打底的 6 个来源（1 个域名已停放），列出采纳了什么、为什么不采纳社区的百分比阈值与占位规范值；规则主体来自本仓库自己的审计实践。
@@ -61,6 +63,7 @@
 | 日期 | 参考 | 重点 |
 | --- | --- | --- |
 | 2026-12-01 | [Figma · Ledger 收敛成单一基础行](records/2026-12-01-figma-ledger-component-simplify.md) | 内容预设不该当变体轴：13 个 Type 收成 Status × State + 图标/文案/chevron/分隔线属性；展开后的卡片、转录气泡、图标按钮移出 Ledger。 |
+| 2026-11-29 | [Figma · _Message Action Item 内置 hover overlay](records/2026-11-29-figma-message-action-item-overlay.md) | hover 揭示物成为组件自身的 `Overlay` 属性：标签类动作出 Tooltip，rate 出共享 Menu；绝对定位不改变 24×24 占位。 |
 | 2026-11-29 | [Figma · Agent · Message 蓝点页审计](records/2026-11-29-figma-agent-message-audit.md) | 只读设计评审：四页组件的变量绑定、状态覆盖、组件复用与 Figma↔代码一致性；Ledger 页为空。 |
 | 2026-10-15 | [Agent-Native：人和 Agent 操作同一份工作对象](records/2026-10-15-agent-native.md) | 人类直接编辑与 Agent 委托围绕同一数据、动作和上下文协作；Oreo 应区分构建时 AI 使用设计系统与运行时人机协作。 |
 
