@@ -64,11 +64,11 @@
 
 ## 问题清单
 
-下表是每一条的落地状态（2026-11-29 同日修复，详见「采用状态」）。清单正文保留发现时的原始描述，不改写成已完成的口吻。
+下表是每一条的落地状态（2026-11-29 同日修复，详见「采用状态」；其中 MD2 / MD3 / MD11 的结果在之后被他人改动覆盖，见「现场复核（2026-12-09）」）。清单正文保留发现时的原始描述，不改写成已完成的口吻。
 
 | 已改 | 未改 |
 | --- | --- |
-| MD1 游离母版集 · MD2 游离 Example 帧 · MD3 钉死模式的手搭气泡 · MD4 12 个母版描述 · MD5 的描述部分 · MD6 Blockquote 行宽与命名 · MD7 隐藏容器命名与 hug · MD9 图层名残留 · MD11 底部留白 | S1 focus-visible（待库级决策） · S2 边框粗细（待库级决策） · MD5 的 caption 部分（需重做页面呈现） · MD8 变体下拉顺序（API 改不了） · MD10 Inline Code 圆角（刻度里没有 6） · MD12 H6 字重 · MD13 链接元素 · MD14 marker 配色 |
+| MD1 游离母版集 · MD2 游离 Example 帧 · MD3 钉死模式的手搭气泡 · MD4 12 个母版描述 · MD5 的描述部分 · MD6 Blockquote 行宽与命名 · MD7 的命名与 hug 部分 · MD9 图层名残留 · MD11 底部留白 | S1 focus-visible（待库级决策） · S2 边框粗细（待库级决策） · MD5 的 caption 部分（需重做页面呈现） · MD7 的 Copied 态展示 · MD8 变体下拉顺序（API 改不了） · MD10 Inline Code 圆角（刻度里没有 6） · MD12 H6 字重 · MD13 链接元素 · MD14 marker 配色 |
 
 ### 系统性（库级）
 
@@ -127,7 +127,7 @@
 
 ## 采用状态
 
-**部分已实施（2026-11-29）。** 审计本身只读；用户看过结论后授权「全部做好」，同日在 Pro 主文件上执行了下面这些写操作。改动清单全程记录（副本在 `../evidence/markdown-20261129/figma-change-log.md`），并已同步 Linear：[OREO-68 Markdown](https://linear.app/oreo-design/issue/OREO-68/markdown) 上发了一条「Figma 改动」评论（按页面组织 / 组件复用 / 变量 token / 布局间距 / 命名 / 文案六类分组，末尾 未做），并加了 `needs-decision` 标签。该 issue 描述里原记的「Section 外面还有一个 Example frame」本轮已解决；另一项「8 个 component 没进变体集」未动。
+**部分已实施（2026-11-29）。** 审计本身只读；用户看过结论后授权「全部做好」，同日在 Pro 主文件上执行了下面这些写操作。改动清单全程记录（副本在 `../evidence/markdown-20261129/figma-change-log.md`），并已同步 Linear：[OREO-68 Markdown](https://linear.app/oreo-design/issue/OREO-68/markdown) 上发了一条「Figma 改动」评论（按页面组织 / 组件复用 / 变量 token / 布局间距 / 命名 / 文案六类分组，末尾列出未做项），并加了 `needs-decision` 标签。该 issue 描述里原记的「Section 外面还有一个 Example frame」本轮已解决；另一项「8 个 component 没进变体集」未动。
 
 **已改**
 
@@ -139,7 +139,7 @@
 | MD4 | 12 个母版全部补上英文描述（用途 + 属性含义），对齐 ❖ Message / ❖ Resource link 的现场写法 |
 | MD5（描述部分） | 8 个特性行各加一条 `Description`（Body/Large），容器本就是 VERTICAL gap 5，与 ❖ Inline Citation 的 `Description Container` 同构；9 条描述（含 Example）统一绑 `Color/Text/Placeholder`，与页面顶部既有描述一致 |
 | MD6 | `❖ Blockquote` 行 998 → 1124；`Footer Text Container` → `Add-ons Description Container`，`Footer Title` → `Title` |
-| MD7 | `Internal cell components` → `Private · Table cell components`，两个隐藏容器两轴设为 HUG，`5926:644` 关掉 clipsContent |
+| MD7（命名与 hug 部分） | `Internal cell components` → `Private · Table cell components`，两个隐藏容器两轴设为 HUG，`5926:644` 关掉 clipsContent。建议最终态里的「把 Copied 态显式展示出来」未做，见下表 |
 | MD9 | 删除残留隐藏文本 `Backgrounds`（`5907:656`）；表格第三列三个实例由 `Time` 改回母版名 |
 | MD11 | 底部留白 80 → 72（Main Frame 底 3619、footer y 3691、section h 3771、tail 0），与模板和 ❖ Message 一致 |
 
@@ -150,18 +150,38 @@
 | S1 focus-visible | 要先定库级 focus 画法，单页自创会制造第二套规范（清单 C2 明确禁止） |
 | S2 边框粗细 | 全库 0.5 / 1 / 1.2 / 1.25 / 1.5 并存，取哪一档是库级决策；本页目前与 ❖ Message 一致 |
 | MD5 的 caption 部分 | Fragment Mono `Prop / Value` 确实是活约定（Message Actions 27 处、Resource link 21 处、Follow-up 15 处，结构 `Status Container` > Status Label / Slash / Status Value），但它标的是**单个示例实例**；本页右栏直接摆的是 COMPONENT_SET 变体网格（发布页上能看到紫色虚线框）。配 caption 要先把示例改成逐个实例摆放，那是页面呈现方式的重做 |
+| MD7 的 Copied 态展示 | 两个隐藏容器仍是 `visible:false`，`State=Copied` 与表格原子在说明页上依旧看不到；显式展示要在 `❖ Code Block` 行加示例，属于页面呈现的补充，本轮未做 |
 | MD8 变体下拉顺序 | 两个集的 children 顺序本来就对，`variantOptions` 仍报 `H1\|H6\|H2…` / `Bulleted\|Task\|Numbered`。顺序不由 children 决定，Plugin API 没有设置入口 |
 | MD10 Inline Code 圆角 6 | Radius 刻度是 4 / 8 / 12 / 16 / 20 / 24 / 999，**没有 6**。绑任何一档都会改变外观 |
 | MD12 / MD13 / MD14 | H6 字重、链接元素归属、marker 配色都是设计取舍，不是实现错误 |
 
+## 现场复核（2026-12-09）
+
+推送前由独立子代理只读回读 Figma，主 session 再抽查确认。**11-29 之后有人在 Figma 里改过这页**；本仓库能读到的 agent 会话（原审计会话、Linear 同步会话）都没有这次删除，Plugin API 也读不到版本历史，所以改动人和时间未知，以下只记事实：
+
+| 项 | 11-29 收尾 | 2026-12-09 现场 |
+| --- | --- | --- |
+| Example 行（`5984:48597`，「In a conversation」）与气泡 `6311:908` | 在 Content Container 末尾 | **节点已不存在**；整页无 `_Message Bubble` 实例，也无该示例文案。Content Container 为 Top Section + 8 个特性行，高 2550 |
+| section 几何 | Main Frame 底 3619 · footer y 3691 · section h 3771 · 留白 72 | Main Frame 底 2855 · footer y 3024 · section h 3104 · **留白 169**（删掉 676 高的行和 88 间距共 764，section 只缩了 667） |
+| 页名 | `❖ Markdown 🔵` | `❖ Markdown`（蓝点已去掉） |
+| `↪ Design @nicole` 子页 `5952:34269` 与 MD13 证据节点 `5952:34687` | 存在 | 按 id 查不到 |
+
+仍然成立：12 个母版可见填充 25 处全绑、0 remote；8 个特性行均 1124 宽、带英文 Description 且绑 `Color/Text/Placeholder`；`5948:627` 在 `6308:5706` 下且 `fills: []`；12 个母版描述为非空英文；Batch A / B 的命名、HUG、clip、Blockquote 行宽均在；Inline Code 圆角 6 仍未绑；页面顶层只剩 `5907:640`；section 内 0 处 `explicitVariableModes`（因为带模式的气泡已不在）。
+
+本次复核没有写 Figma。是否恢复 Example 行或调回留白，列入下方决策第 1 条。
+
 ## 需要设计师决定的事项
 
-1. **`_Markdown List Item` 应该放哪** —— 收进 `❖ List` 行，还是与其他私有原子合并到一个统一的私有容器？（MD1）
-2. **focus-visible 的库级画法** —— 定了才能往各组件补。（S1）
-3. **全库边框粗细** —— 0.5／1／1.2／1.25／1.5 现在五种并存，取哪一档、要不要做成变量。（S2）
-4. **H6 降字重是否刻意**，以及 H5／H6 是否要保留。（MD12）
-5. **链接元素的 owner** —— Markdown 页，还是 Inline Citation / Resource link 页？（MD13）
-6. **列表 marker 是否降到 `Text/Tertiary`**。（MD14）
+1. **Example 行被移除是否有意**（2026-12-09 复核发现）—— 若是有意，section 底部留白要从现在的 169 调回 72；若不是，需重新放回「In a conversation」示例（含 `_Message Bubble` 实例）。（MD2 / MD3 / MD11）
+2. **Inline Code 圆角 6** —— snap 到 Radius 刻度的 8（或 4），还是给刻度加一档 6？（MD10）
+3. **`_Markdown List Item` 的私有容器** —— MD1 已收进 `❖ List` 行下的 `Private · List item component`；是否再与另外两个私有容器合并成统一的私有容器。（MD1 / MD7）
+4. **Copied 态是否在说明页显式展示**。（MD7）
+5. **变体下拉顺序** —— 接受现状，还是在 Figma 界面里手动重排（Plugin API 改不了）。（MD8）
+6. **focus-visible 的库级画法** —— 定了才能往各组件补。（S1）
+7. **全库边框粗细** —— 0.5／1／1.2／1.25／1.5 现在五种并存，取哪一档、要不要做成变量。（S2）
+8. **H6 降字重是否刻意**，以及 H5／H6 是否要保留。（MD12）
+9. **链接元素的 owner** —— Markdown 页，还是 Inline Citation / Resource link 页？（MD13）
+10. **列表 marker 是否降到 `Text/Tertiary`**。（MD14）
 
 ## 证据与验证限制
 
@@ -192,4 +212,5 @@
 - 2026-11-29：首次归档（含 Figma↔代码比对）。
 - 2026-11-29：按要求把范围收窄为**仅 Figma**，移除代码侧比对与由它派生的结论（Code Block 表面、标题音阶、Task 列表实现、两端 token 分叉、组件命名）及其证据文件；同时补查出 MD1（游离母版集）、MD11（底部留白）、MD12（H6 字重）、MD14（marker 同色）四项纯 Figma 问题，并确认 `Type=Task` 正确复用了库 Check box。
 - 2026-11-29：确认 MD1 的影响面——封面小样与 `Example` 帧里真实渲染的 Bulleted／Numbered 行，逐个解析后主组件都是那个游离集；同时发现 `Type=Task` 的行不走该原子，同一变体集里并存两套组合模型。
-- 2026-11-29：用户授权「全部做好」后执行修复，9 条已改、8 条未改（原因见「采用状态」）。过程中自己引入过两处问题并已修正：行描述第一版误写成中文（整页是英文），以及对齐样式时把 `Example` 描述原本绑好的 `Color/Text/Placeholder` 覆盖成未绑——9 条描述现已统一绑回该 token。另顺带查出并清掉了 `_Markdown List Item` 自带的不透明白底（规则 E3）。收尾只读回读：25 处可见填充全绑、0 remote、section 内 0 处模式钉死、页面顶层只剩 section。
+- 2026-11-29：用户授权「全部做好」后执行修复，9 条已改、8 条未改（原因见「采用状态」）。过程中自己引入过两处问题并已修正：行描述第一版误写成中文（整页是英文），以及对齐样式时把 `Example` 描述原本绑好的 `Color/Text/Placeholder` 覆盖成未绑——9 条描述现已统一绑回该 token。另顺带查出并清掉了 `_Markdown List Item` 自带的不透明白底（规则 E3）。收尾只读回读：25 处可见填充全绑、0 remote、section 内 0 处模式钉死、页面顶层只剩 section。（25 只数 12 个母版自身节点；审计初读的「11 个母版 42/42」把实例内部节点也算进去了，口径不同，不是修复后变少——同口径下 12 个母版含实例内部为 49 处，同样全绑。）
+- 2026-12-09：独立只读复核 Figma 现场，记录 11-29 之后的漂移（见「现场复核（2026-12-09）」）；MD7 改标为部分完成；决策清单补上 MD10 圆角、MD8 下拉顺序、Copied 态展示和 Example 行去留，并更新已过时的 MD1 一条。

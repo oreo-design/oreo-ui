@@ -510,18 +510,18 @@
         "该帧的用户气泡手搭，并把 Theme 模式钉死在 Dark Oreo（explicitVariableModes），底色还绑了文字 token Text/On Inverse；切暗色时整页翻而它不翻。",
         "12 个母版 description 全空；8 个特性行左栏只有 Title，无描述与 Prop/Value caption。",
         "全库描边粗细不统一：抽查四页出现 0.5 / 1 / 1.2 / 1.25 / 1.5 五种。",
-        "Type=Task 正确复用了库 ❖ Check box；表格第三列母版、Divider 细线、封面表头底色三项初判问题均已排除。"
+        "Type=Task 正确复用了库 ❖ Check box；表格第三列母版、Divider 细线、封面表头底色、页面大标题字体等疑点逐一回读后均已排除。"
       ],
       "lessons": [
         "基于页面树的扫描会漏掉 parent 为 null 的母版，必须同时从实例反查主组件。",
         "explicitVariableModes 钉模式能做出「亮色看着对、切暗色就塌」的效果，只读可查但容易漏查。",
         "极端结论先自查：表格第三列用错母版、页面大标题字体异常、Divider 为空三条初判都是误判，逐一回读后排除。",
         "审计清单 G2 的底部留白 116 与现场模板不符，实测模板与 Message 页都是 72，已按「文件是权威」更正清单。",
-        "修复后只读回读：25 处可见填充全绑、0 remote、section 内 0 处 explicitVariableModes、页面顶层只剩 section。自己引入的两处问题（描述误用中文、覆盖掉 Example 描述的 token 绑定）已在同一轮修正。"
+        "修复后只读回读：12 个母版自身 25 处可见填充全绑（含实例内部 49 处；初读的 42 是 11 个母版含实例内部的口径）、0 remote、section 内 0 处 explicitVariableModes、页面顶层只剩 section。自己引入的两处问题（描述误用中文、覆盖掉 Example 描述的 token 绑定）已在同一轮修正。"
       ],
-      "status": "部分已实施（2026-11-29）：审计只读；用户授权后同日在 Pro 主文件改掉 9 条（游离母版集归位、Example 帧并入 section、手搭气泡换成 _Message Bubble 并去掉模式钉死、12 个母版 + 8 行补描述、Blockquote 行宽与命名、隐藏容器命名、图层名残留、底部留白 72）。8 条未改：focus-visible 与边框粗细待库级决策，caption 需重做页面呈现，变体下拉顺序 API 改不了，Inline Code 圆角 6 不在 Radius 刻度里，H6 字重 / 链接归属 / marker 配色是设计取舍。",
+      "status": "部分已实施（2026-11-29）：审计只读；用户授权后同日在 Pro 主文件改掉 9 条（游离母版集归位、Example 帧并入 section、手搭气泡换成 _Message Bubble 并去掉模式钉死、12 个母版 + 8 行补描述、Blockquote 行宽与命名、隐藏容器命名、图层名残留、底部留白 72）。8 条未改：focus-visible 与边框粗细待库级决策，caption 需重做页面呈现，变体下拉顺序 API 改不了，Inline Code 圆角 6 不在 Radius 刻度里，H6 字重 / 链接归属 / marker 配色是设计取舍；MD7 的 Copied 态展示未做。2026-12-09 复核：11-29 之后有人移除了 Example 行与气泡，section 底部留白变为 169，改动人未知，是否恢复待决定。",
       "limits": "仅 Figma，代码一致性不在本次范围。无暗色截图（切 mode 需写文件），暗色结论来自 valuesByMode 与 explicitVariableModes 只读读数；未读原型与 Smart Animate；窄屏/键盘/触屏/减少动态效果 Figma 侧无表达也未查；S2 只抽查 4 页。",
-      "evidence": "evidence/markdown-20261129/（figma/ 为修复前，figma-after/ 为修复后）",
+      "evidence": "evidence/markdown-20261129/",
       "path": "records/2026-11-29-figma-markdown-audit.md"
     },
     {

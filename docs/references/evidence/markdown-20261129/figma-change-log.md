@@ -58,3 +58,13 @@
 - 几何：Main Frame(GROUP) 底 3619，footer y 3691，section h 3771，gap 72、tail 0
 - 气泡 `6311:908` = `_Message Bubble/Emphasis=True`，307×40，无模式钉死
 - 页扫描能列出 `_Markdown List Item`
+- 口径：25 处只数 12 个母版自身节点；含实例内部节点为 49 处，同样全绑（审计初读「11 个母版 42/42」是含实例内部的口径）
+
+## 2026-12-09 现场复核（只读，未写 Figma）
+
+11-29 之后有人在 Figma 里改过这页，改动人与时间未知（Plugin API 读不到版本历史，已知 agent 会话里没有这次操作）：
+
+- Example 行 `5984:48597` 及其内 `5984:48600`、`5984:48677`、气泡 `6311:908` **均已不存在**；Content Container 只剩 Top Section + 8 行，高 2550
+- section 几何：Main Frame 底 2855，footer y 3024，section h 3104 → 底部留白 **169**，不再是 72
+- 页名由 `❖ Markdown 🔵` 变为 `❖ Markdown`；`5952:34269`、`5952:34687` 按 id 查不到
+- 其余收尾核验项仍成立（25 处填充全绑、8 行 1124 + Description、`_Markdown List Item` 归位且 `fills: []`、母版描述英文、Inline Code 圆角 6 仍未绑、页面顶层只剩 section）
