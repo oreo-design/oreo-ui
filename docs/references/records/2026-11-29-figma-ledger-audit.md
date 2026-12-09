@@ -6,7 +6,7 @@
 - 分类：Agent 工作流 · 设计评审（**只读，本次未改 Figma 一个字，未改组件代码**）
 - 代码基线：`e5457f8`（main，worktree 分支 `claude/ledger-figma-audit-d0b46d`）
 - 关联记录：[2026-11-29 Agent · Message 蓝点页审计](2026-11-29-figma-agent-message-audit.md)（当时 Ledger 两页都是空画布，记作 L1；本次内容是那之后新建的）
-- 12-09 对照：按 main `8bf7534` 与 Figma 2026-12-09 的现状复核，结果在第 0 节；12-01 的 Ledger 简化记录在分支 `claude/ledger-component-simplify-057749`
+- 12-09 对照：按 main `0e558a4` 与 Figma 2026-12-09 的现状复核，结果在第 0 节；12-01 的 Ledger 简化见 [2026-12-01 Ledger 收敛记录](2026-12-01-figma-ledger-component-simplify.md)（PR #173，2026-12-09 合入）
 
 ---
 
@@ -15,7 +15,7 @@
 > **先读这一节。** 本文写于 11-29，当时 Ledger 有 7 套母版（节点 `6220:*`）。之后 Ledger 在 Figma 里被改过**两轮**：
 >
 > 1. **11-29 到 12-01 之间，有人重建过一次（没有找到记录，作者不明）。** 12-01 记录里「改动前」已经是 **8 套母版 / 32 变体**，节点是 `6347:*`，母版已经从游离 frame 搬到 `↪ Design` 子页，多了一套 `Ledger/Timestamp`，图标已经是 lucide、圆角已经绑 `Radius/Capsule`。12-01 记录还写了「全部可见值沿用原有绑定」。所以下面 0.1 里图标、变量、字体、圆角的变化，**多半是这一轮做的，不是 12-01**，本节不再逐条归属。
-> 2. **12-01，另一个 session 按用户给的新方向简化了 Ledger**（8 套 → 3 套），记录在分支 `claude/ledger-component-simplify-057749` 的 `docs/references/records/2026-12-01-figma-ledger-component-simplify.md`（写本节时还没合入 main）。
+> 2. **12-01，另一个 session 按用户给的新方向简化了 Ledger**（8 套 → 3 套），记录见 [2026-12-01 Ledger 收敛记录](2026-12-01-figma-ledger-component-simplify.md)（PR #173，2026-12-09 合入 main）。
 >
 > 结果是正文里引用的 `6220:*` 节点**已经全部不存在**。第 1 节起保留 11-29 原文当历史；和本节冲突的，以本节为准。
 >
@@ -29,12 +29,12 @@
 | --- | --- | --- |
 | 母版 | 7 套 / 30 变体，放在游离 frame `6220:20440` | **3 套 / 11 变体**，放在 `↪ Design @Yiqi` 的 section `6342:12430`：`Ledger/Row` `6391:604`（`Status: Default / Error / Quiet` × `State: Default / Hover`，Quiet 不配 Hover，共 5 个）、`Ledger/Participant row` `6347:1746`（`Type: Joined / Group joined / Handoff / Human takeover`，4 个）、`_Ledger participant chip` `6347:1852`（`Count: 1 / Group`，2 个） |
 | 组件属性 | 7 套里 5 套一个都没有 | `Ledger/Row` 有 8 个：`Show icon`、`Icon`（实例替换）、`Label`、`Show meta`、`Meta`、`Show chevron`、`Divider left`、`Divider right`。另外两套仍然**一个属性都没有** |
-| 图标 | 17 个外部库的 `Icon / *`（16px 下 1.333px）+ 1 个 `Oreo Icon/audio-lines` | 全部换成本地 `Lucide/*`：`lucide icon 2.0` 页上「Lucide original」分组的 23 个母版，48 框，笔画 3 已 outline，16px 下是 1.0px。**用的不是 `Oreo Icon/*`**（同一页上有 2159 个）。名字和 4.8 的映射一致（如 `Lucide/triangle-exclamation-point`） |
+| 图标 | 17 个外部库的 `Icon / *`（16px 下 1.333px）+ 1 个 `Oreo Icon/audio-lines` | 全部换成本地 `Lucide/*`：`lucide icon 2.0` 页上 11 个「… · Lucide original」分组里的 23 个母版，48 框，笔画 3 已 outline，16px 下是 1.0px。**用的不是 `Oreo Icon/*`**（同一页上有 2159 个）。名字和 4.8 的映射一致（如 `Lucide/triangle-exclamation-point`） |
 | 字体 | Inter、Geist、Roboto Mono、Mona Sans 混用 | 三套母版的文字都是 Mona Sans Regular 12，挂文字样式 `Body/Small` |
 | 变量 | 22 个 remote 变量；`Color/Text/Tertiary` 读到 #8a8a8a，疑为 remote | 三套母版上的绑定**全部来自本地 `Theme` 集合**（`Space/*`、`Radius/Capsule`、`Color/Text/*`、`Color/Status/Error`、`Color/Interaction/Hover`、`Color/Bg/Subtle`、`Color/Border/Subtle`，以及嵌套 Avatar 带进来的 `Color/Bg/Base`、`Color/Palette/Purple Text`）。本地只有一个 `Color/Text/Tertiary`：Oreo #838383 / Dark Oreo #7b7b7b |
 | 宽度 | 固定 581 | 仍是固定 581（`Ledger/Row` 和 `Participant row` 都是 FIXED） |
 | 说明 section `6227:22991` | 高 10561；7 套 Ledger 件的实例 + `Collapsed run` 14 个 + 隐藏残留 31 个 | 高 7694。实例（含嵌套）：`Ledger/Row` 37（`Status=Default` 33、`Error` 4，**`Quiet` 0、开 Divider 的 0**）、`Participant row` 19、chip 28（全部嵌在 Participant row 里）、`Collapsed run` 14，另有顶层 `Avatar` 9、`Lucide/audio-lines` 1。展开卡示例已删。隐藏残留还剩 13 个 `Chips` + 14 个 `Lucide/bot`；名字含 Prompt 的非实例图层 26 个；`❖ Message` 实例 0 个；实例之外的 242 个 frame 里 121 个叫 `Frame 2147…`；Footer 里仍是实例展示，不是母版集 |
-| `Collapsed run` `6068:16113` | 推断是外部件 | **已证实**：`remote: true`（库组件 key `712f230e…`），不在任何页面上。它不是会话气泡，是两侧带线的胶囊行，文案是「View 12 more messages」或「Sun, Nov 15 5:51:12 PM」。说明页 14 个实例分布在 Top Section 2、Timestamp 5、Agent transfer 1、Voice chat 2、Agentic chat 3、Voice agent call 1 |
+| `Collapsed run` `6068:16113` | 推断是外部件 | **已证实**：`remote: true`（库组件 key `712f230e…`），不在任何页面上。12-01 记录把它叫作「会话气泡」（规则 F2），**这里更正**：它不是会话气泡，是两侧带线的胶囊行，文案是「View 12 more messages」或「Sun, Nov 15 5:51:12 PM」。说明页 14 个实例分布在 Top Section 2、Timestamp 5、Agent transfer 1、Voice chat 2、Agentic chat 3、Voice agent call 1 |
 
 ### 0.2 决策台账（12-09 重算，取代下面 11-29 的台账）
 
@@ -42,10 +42,10 @@
 
 | # | 11-29 状态 | 12-09 状态 |
 | --- | --- | --- |
-| ③ | 已定 A1（`Type` 12 × `State` 3 = 36，全套 55） | **被 12-01 取代。** 用户那天选了「单一 `Ledger/Row`」：没有 `Type` 轴，13 种事件全是同一个 Row 靠属性填出来的。结构上接近 4.2.1 的 A2，但轴不一样（是 `Status: Default / Error / Quiet`，不是 Tone 四档）。4.2 和 4.10 的 36 / 55 口径作废 |
+| ③ | 已定 A1（`Type` 12 × `State` 3 = 36，全套 55） | **被 12-01 取代。** 用户那天选了「单一 `Ledger/Row`」：没有 `Type` 轴，原来 `Ledger/Event` 上的事件（`Human takeover` 挪进了 `Participant row`，其余 12 种）全是同一个 Row 靠属性填出来的。结构上接近 4.2.1 的 A2，但轴不一样（是 `Status: Default / Error / Quiet`，不是 Tone 四档）。4.2 和 4.10 的 36 / 55 口径作废 |
 | ④ | 开着 | **关闭**：`Ledger/Voice chat` 整套删了，Recording 预设也就不存在了 |
 | ⑤ | 已定：不加 Compact | **失去对象**：转写卡已经不属于 Ledger |
-| ⑨ | 开着 | **用户已定**（12-01）：保留 Advanced 场景行，只删展开态示例。也就是不合并 |
+| ⑨ | 开着 | **用户已定**（12-01）：保留 Advanced 场景行，只删展开态示例。原题问的是「合并成一节、只留 2–3 个场景」，12-01 没有正面回答；这里按「保留现有各行」理解为不按原提案合并。以后要再裁，另起一题 |
 | ⑫ | 已定：绑 `Radius/Capsule` | **已落地**：Row、Participant row、chip 的圆角都绑了 `Radius/Capsule` |
 | ⑬ | 给了推荐：换 Mona Sans | **已落地**：Mona Sans 12，挂 `Body/Small`（本文原来建议的是 `Label/Small`） |
 | ⑯ | 已定：不碰 `❖ Icon Button` | **一致，没有后续**：`Ledger/Icon button` 已删，Ledger 里不再有按钮壳 |
@@ -55,10 +55,10 @@
 | # | 定下来的是什么 | 12-09 现状 |
 | --- | --- | --- |
 | ① | chip 可点，`State: Default / Hover / Press`，Default 无底色 | 没落地：chip 仍然只有 `Count`，`Color/Bg/Subtle` 还写死在默认态上；`Participant row` 也没有 State。4.1 / 4.1.1 不受 12-01 影响，照用 |
-| ⑦ | 删 Transcript bubble 和 Icon button，转写换 `❖ Message` | **删除已落地，替换没做。** 12-01 删了两套母版（记录写明删前核过「本集之外零存活实例」；跨文件引用仍没法用 MCP 查），但用到的两个转写气泡是 detach 掉的：`6413:620`、`6413:622` 现在是 FRAME，名字仍叫 `Ledger/Transcript bubble`，挂在 `Message` 下。`6347:1901` 按 id 还能取到（COMPONENT_SET，不挂在任何页面上）。剩下的是把这两个 detach 出来的 frame 换成 `❖ Message` |
+| ⑦ | 删 Transcript bubble 和 Icon button，转写换 `❖ Message` | **删除已落地，替换没做。** 12-01 删了两套母版（记录写明删前核过「本集之外零存活实例」；跨文件引用仍没法用 MCP 查），但用到的两个转写气泡是 detach 掉的：`6413:620`、`6413:622` 现在是 FRAME，名字仍叫 `Ledger/Transcript bubble`，挂在 `Message` 下。`6347:1901` 按 id 还能取到（COMPONENT_SET，不挂在任何页面上，0 实例；12-01 记录的 12-09 复核也记了这一点，原因未证实，不算删除失败）。剩下的是把这两个 detach 出来的 frame 换成 `❖ Message` |
 | ⑩ | 进行中 → 完成走 (c)：loader 图标 + 关 Meta + shimmer | 方案仍然成立：`Ledger/Row` 的 `Icon` / `Show meta` / `Label` 刚好够画 (c) 的两端，不用改结构。说明页还没有「进行中」示例 |
 
-**仍开着（7 项，其中 3 项问题本身变了）**
+**仍开着（7 项，其中 3 项问题本身变了；⑰ 已移交给展开面组件）**
 
 | # | 事项 | 12-09 要问的是什么 |
 | --- | --- | --- |
@@ -68,7 +68,7 @@
 | ⑪ | 交接措辞 | 不变：`Participant row` 里 `Handoff`（箭头式）和 `Human takeover`（整句式）两种语法还并存，只是现在归在同一个母版下 |
 | ⑭ | 说明页标题改纯英文 | 不变：标题仍是「Timestamp 时间戳」这种中英混排 |
 | ⑮ | 头像 fixture 统一 | 本次没有复核 |
-| ⑰ | 卡片头部四个图标动作用什么壳 | **问题变了。** 12-01 把展开卡（Voice chat 卡片、Event detail）整个移出了 Ledger，说明页写明「展开后的转录面是另一个组件」，**所以 Ledger 里已经没有卡片头部了**。⑰ 现在问的是：那个还没建的展开面组件，图标动作要不要用升为公开件的 `_Message Action Item`。`_Message Action Item`（`5565:6577`）现状和 4.7.1 写的一致：12 个变体（`Status` ×4 × `Overlay: None / Tooltip / Menu`；Overlay 轴来自 PR #168 记录的那次 Figma 改动，PR 本身还开着），radius 6 仍是裸值 |
+| ⑰ | 卡片头部四个图标动作用什么壳 | **问题变了。** 12-01 把展开卡（Voice chat 卡片、Event detail）整个移出了 Ledger，说明页写明「展开后的转录面是另一个组件」，**所以 Ledger 里已经没有卡片头部了**。⑰ 已经**不是 Ledger 的事**，留在这张表里只为可追溯。它现在问的是：负责展开面的那个组件（本次没有查它是否已经存在），图标动作要不要用升为公开件的 `_Message Action Item`。`_Message Action Item`（`5565:6577`）现状和 4.7.1 写的一致：12 个变体（`Status` ×4 × `Overlay: None / Tooltip / Menu`；Overlay 轴来自 PR #168 记录的那次 Figma 改动，PR 已于 2026-12-09 合入），radius 6 仍是裸值 |
 
 **依赖别人的 2 项，都还在**
 
@@ -941,6 +941,7 @@ Menu 的结构（在 Message Actions 的评价菜单实例里读到）：`Menu I
   - 同时给原则加了一条例外说明：**「把现有裸值绑到最近的 token」（T3 做的）不在此列** —— 那是保持观感把数值接进刻度，只影响这个件自己；禁止的是拿它当规格去推共享组件或别的决策。
 - 2026-12-09（第十次修订，接续 session）：
   - rebase 到 main `8bf7534`，按 Figma 现状只读复核，新增**第 0 节**：现状对照、重算的决策台账、第 3 节逐条状态、第 4/5 节方案的去留。原台账改名为「11-29 原样，已过时」，正文其余部分保留原文。
-  - 11-29 之后 Ledger 被改过两轮：先是一次没有记录、作者不明的重建（7 套 `6220:*` → 8 套 / 32 变体 `6347:*`，换了图标、绑了 Theme 和 Capsule），再是 12-01 的简化（分支 `claude/ledger-component-simplify-057749`，8 套 → 3 套 / 11 变体）。③ 被「单一 `Ledger/Row`」取代；④⑤⑨⑫⑬⑯ 已解决或失去对象；①⑦⑩ 已定但没（完全）落地（⑦ 删了母版，转写气泡是 detach 的，没换成 `❖ Message`）；②⑥⑰ 的问题本身变了（②：说明页的时间戳和折叠入口仍用远端 `Collapsed run`，没换成 Row；⑰：Ledger 里已经没有卡片头部，问题转给还没建的展开面组件）。
-  - 新冒出三条：Ledger 的图标落在 23 个 `Lucide/*`（「Lucide original」）上而不是 `Oreo Icon/*`；`Collapsed run` 已证实是 `remote: true`；`Oreo Icon/*` 现在读到 stroke 1.667 / 48，和 4.8 的前提（stroke 3）对不上，记为待核。
+  - 11-29 之后 Ledger 被改过两轮：先是一次没有记录、作者不明的重建（7 套 `6220:*` → 8 套 / 32 变体 `6347:*`，换了图标、绑了 Theme 和 Capsule），再是 12-01 的简化（[2026-12-01 Ledger 收敛记录](2026-12-01-figma-ledger-component-simplify.md)，8 套 → 3 套 / 11 变体）。③ 被「单一 `Ledger/Row`」取代；④⑤⑨⑫⑬⑯ 已解决或失去对象；①⑦⑩ 已定但没（完全）落地（⑦ 删了母版，转写气泡是 detach 的，没换成 `❖ Message`）；②⑥⑰ 的问题本身变了（②：说明页的时间戳和折叠入口仍用远端 `Collapsed run`，没换成 Row；⑰：Ledger 里已经没有卡片头部，问题转给还没建的展开面组件）。
+  - 新冒出三条：Ledger 的图标落在 23 个 `Lucide/*`（分布在 11 个「… · Lucide original」分组）上而不是 `Oreo Icon/*`；`Collapsed run` 已证实是 `remote: true`；`Oreo Icon/*` 现在读到 stroke 1.667 / 48，和 4.8 的前提（stroke 3）对不上，记为待核。
   - 初稿经一名独立子代理复核，采纳了 3 条必须改（漏了中间那轮重建、② 的题面、⑦ 说成全落地）和 4 条小问题（⑥ 的出处、实例计数混了层级、变量清单漏项、4.8 前提），推翻结论的都用只读脚本重验过。
+  - 第二名独立子代理复核后又改了一轮：12-01 记录和 PR #168 都已在 2026-12-09 合入 main，引用改成链接、状态改成已合入；③ 不再说「13 种事件都由 Row 画」（`Human takeover` 去了 `Participant row`）；⑨ 写明原题没被正面回答；⑰ 标为移交、不再算 Ledger 的事；`Collapsed run` 一条点明是在更正 12-01 记录的「会话气泡」说法；「Lucide original」写成 11 个分组。分支 rebase 到 main `0e558a4`。

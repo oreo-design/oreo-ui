@@ -26,7 +26,7 @@
         "库内 ❖ Icon Button 的真实母版集是 23:11978（search_design_system 的 assetId 给的 716:2678 在本文件取不到）：Type × Shape × Status × Disabled × is Floating 共 28 变体，有 Ghost 但没有 Size 轴、全部 32×32，对不上 Ledger 头部的 24。",
         "❖ Menu 的做法是图标不包壳：Menu Item 的 Icon Slot 里直接放 Oreo Icon/* 实例，hover 由整行给。Ledger 流水行照此办理；但卡片头部那四个是并排的独立点击目标，Menu 没有这个形态，壳的归属另立 ⑰（推荐复用 _Message Action Item 并升为公开件 —— 实测 24×24 / padding Space/x2 / radius 6 裸值 / 图标 16，默认图标本来就是 Oreo Icon/copy）。",
         "Ledger 绑的 Color/Text/Tertiary 是 #8a8a8a，而本库 Theme 同名 token 是 #838383（其余同名颜色两边一致）—— Meta 和全部行内图标都压在这一档上，疑为 remote 副本，需在 Figma 里确认变量所属集合。",
-        "2026-12-09 复核：11-29 的 6220:* 节点全部不在了；Ledger 图标换成本地 23 个 Lucide/*（Lucide original，16px 下 1.0px）而不是 Oreo Icon/*；三套母版的变量都来自本地 Theme，文字是 Mona Sans + Body/Small；Collapsed run 证实为 remote: true，画的是时间戳与折叠入口，说明页仍用它而不是 Ledger/Row 的 Quiet / Divider；Oreo Icon/* 现在读到 stroke 1.667 / 48，4.8 的尺寸前提待核；说明页仍有 121 个 Frame 2147…、26 个 Prompt 命名的非实例图层、0 个 ❖ Message 实例。"
+        "2026-12-09 复核：11-29 的 6220:* 节点全部不在了；Ledger 图标换成本地 23 个 Lucide/*（11 个「… · Lucide original」分组，16px 下 1.0px）而不是 Oreo Icon/*；三套母版的变量都来自本地 Theme，文字是 Mona Sans + Body/Small；Collapsed run 证实为 remote: true；它不是 12-01 记录所说的会话气泡，画的是时间戳与折叠入口，说明页仍用它而不是 Ledger/Row 的 Quiet / Divider；Oreo Icon/* 现在读到 stroke 1.667 / 48，4.8 的尺寸前提待核；说明页仍有 121 个 Frame 2147…、26 个 Prompt 命名的非实例图层、0 个 ❖ Message 实例。"
       ],
       "lessons": [
         "get_metadata 返回 invalid node selection 只说明该节点不挂在任何 canvas 页下（Figma 就是这样存外部库组件的本地 stub），不等于母版被删；要判断存在与归属，改用 get_design_context 读使用它的节点，它会给出主组件名、node id 和组件描述。",
@@ -37,7 +37,7 @@
         "search_design_system 返回的 assetId 里那段 node id 不一定能在当前文件取到，引用前先用 get_metadata 验一次。",
         "推荐值不要来自对「正要否定的那个现状」的测量：本文栽过两次（行内图标降 14 是对齐正要删的旧集的 chevron；给 Message 加 Size: Compact 是照判定为错误的重复气泡反推）。原则——被判定为错误的件，它的具体数值不再有规格效力。"
       ],
-      "status": "已部分被后续改动取代（2026-12-09 复核）：11-29 只读审计，未改 Figma。之后 Ledger 先被一次无记录的重建改成 8 套 6347:* 母版，再由 12-01 另一 session 简化为 3 套 / 11 变体（Ledger/Row 用 Status: Default / Error / Quiet × State + 8 个属性），本文定的 ③ A1 被取代。12-09 重算 17 项决策：已解决或被取代 7 项（③④⑤⑨⑫⑬⑯）；已定但没（完全）落地 3 项（① chip 状态、⑦ 母版已删但转写气泡是 detach 的、⑩ 进行中走 loader + shimmer）；仍开着 7 项（②⑥⑧⑪⑭⑮⑰，其中 ②⑥⑰ 题面已变，⑰ 转给还没建的展开面组件）。见文首第 0 节。",
+      "status": "已部分被后续改动取代（2026-12-09 复核）：11-29 只读审计，未改 Figma。之后 Ledger 先被一次无记录的重建改成 8 套 6347:* 母版，再由 12-01 另一 session 简化为 3 套 / 11 变体（Ledger/Row 用 Status: Default / Error / Quiet × State + 8 个属性），本文定的 ③ A1 被取代。12-09 重算 17 项决策：已解决或被取代 7 项（③④⑤⑨⑫⑬⑯）；已定但没（完全）落地 3 项（① chip 状态、⑦ 母版已删但转写气泡是 detach 的、⑩ 进行中走 loader + shimmer）；仍开着 7 项（②⑥⑧⑪⑭⑮⑰，其中 ②⑥⑰ 题面已变，⑰ 已移交给展开面组件、不再是 Ledger 的事）。见文首第 0 节。",
       "limits": "只读，未读原型交互与 Smart Animate；无 Dark Oreo 截图；外部件的库归属是依据 node id 空间与组件描述推断，MCP 侧读不到归属字段；笔画只实测 5 个图标；未核查两个待删母版在本文件之外的实例；代码侧无 ledger 组件，没有视觉比对。12-09 复核只用只读脚本读属性与绑定，没有截新图；S7 / ⑮ 头像与说明 section 里上下文图层的变量没有复核。",
       "evidence": "evidence/figma-ledger-20261129/",
       "path": "records/2026-11-29-figma-ledger-audit.md"
