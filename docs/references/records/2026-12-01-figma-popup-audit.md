@@ -182,4 +182,4 @@ Notice 的两个 TEXT 属性是 **0/2 绑定** —— 面板上两个输入框�
 
 ## 后续修订
 
-（暂无）
+- 2026-12-09 复核（只读，合入前）：用同一套读取脚本重读四套母版的 `componentPropertyDefinitions` 与子层 `componentPropertyReferences`，PU1–PU7 涉及的节点 id、属性 key 与绑定状态与 12-01 读数逐条一致，Figma 期间未被改动。Dialog / Notice 的 `description` 现场读为空字符串（12-01 记为 `null`），含义相同。
